@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import type {
   Book,
   ReadingPreferences as Preferences,
+  Reader,
   User,
 } from "../shared/types";
 import { api, json } from "./api";
-import { Cover, ErrorMessage, Icon } from "./components";
+import { Avatar, Cover, ErrorMessage, Icon } from "./components";
+import { ReaderName } from "./ShelvesBadge";
 
 type SearchResult = { items: Book[] };
 
@@ -90,6 +92,7 @@ export function ReadingPreferences({
   const [results, setResults] = useState<Book[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
+  const [readerMatches, setReaderMatches] = useState<Reader[]>([]);
   const orbitAnchor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -110,6 +113,7 @@ export function ReadingPreferences({
     setError("");
     setChosen([]);
     setGenres([]);
+    setReaderMatches([]);
     if (!user) return;
     const controller = new AbortController();
     api<Preferences>("/preferences", { signal: controller.signal })
@@ -180,6 +184,15 @@ export function ReadingPreferences({
       );
       await onSaved();
       setCompleted(true);
+      api<{ items: Reader[] }>("/readers")
+        .then((data) =>
+          setReaderMatches(
+            data.items
+              .filter((reader) => reader.reason?.startsWith("Enjoyed"))
+              .slice(0, 3),
+          ),
+        )
+        .catch(() => setReaderMatches([]));
       setNotice(
         "Your reading orbit is ready. Picks, readers, and posts now follow your taste.",
       );
@@ -220,6 +233,51 @@ export function ReadingPreferences({
           <OrbitScene books={chosen} notice={notice} />
         ) : null}
       </div>
+      {notice && readerMatches.length ? (
+        <section
+          className="taste-reader-next"
+          aria-label="Readers for your orbit"
+        >
+          <div className="taste-reader-next-heading">
+            <div>
+              <span className="section-kicker">NEXT IN YOUR ORBIT</span>
+              <h3>Meet readers who loved your books</h3>
+            </div>
+            <a href="#readers">
+              Explore the reading circle <Icon name="arrowUpRight" />
+            </a>
+          </div>
+          <div className="taste-reader-next-track">
+            {readerMatches.map((reader) => (
+              <a
+                href={`#reader/${reader.id}`}
+                key={reader.id}
+                className="taste-reader-next-card"
+              >
+                <Avatar
+                  name={reader.displayName}
+                  src={
+                    reader.avatarVersion
+                      ? `/api/readers/${reader.id}/images/avatar?v=${reader.avatarVersion}`
+                      : undefined
+                  }
+                />
+                <span>
+                  <strong>
+                    <ReaderName
+                      name={reader.displayName}
+                      verified={reader.isAdmin}
+                    />
+                  </strong>
+                  <small>@{reader.username}</small>
+                  <em>{reader.reason}</em>
+                </span>
+                <Icon name="arrowUpRight" />
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {!user ? (
         <div className="taste-guest">
           <div className="taste-guest-covers" aria-hidden="true">

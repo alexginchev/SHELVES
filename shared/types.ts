@@ -108,6 +108,7 @@ export type User = {
 };
 export type Book = {
   id: string;
+  workId?: string | null;
   title: string;
   author: string;
   genre: string;

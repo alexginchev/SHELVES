@@ -95,6 +95,10 @@ const { auditLayout } = require("./layout.cjs");
       .getByRole("link", { name: "Open A Book to Discover 1", exact: true })
       .waitFor();
     assert((await page.title()).includes("Shelves"));
+    await page
+      .getByRole("region", { name: "Cookie and region choices" })
+      .getByRole("button", { name: "English by default" })
+      .click();
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page
       .getByRole("button", { name: "New here? Create an account" })
@@ -214,7 +218,8 @@ const { auditLayout } = require("./layout.cjs");
       .getByRole("button", { name: /^(Add to my library|Update reading)/ })
       .click();
     await page.getByLabel("Reading status").selectOption("Currently reading");
-    await page.getByLabel("Your rating").selectOption("5");
+    await page.locator('.star-rating-options label[title="5 stars"]').click();
+    assert(await page.getByRole("radio", { name: "5 stars" }).isChecked());
     await page.getByLabel("Page reached").fill("120");
     await page
       .getByLabel("Your private review")
@@ -576,7 +581,7 @@ const { auditLayout } = require("./layout.cjs");
     await page
       .getByRole("button", { name: "Write a public review", exact: true })
       .click();
-    await page.getByLabel("Public star rating").selectOption("5");
+    await page.locator('.star-rating-options label[title="5 stars"]').click();
     await page
       .getByLabel("Public review", { exact: true })
       .fill("Public plot detail from the final chapter.");
@@ -605,7 +610,7 @@ const { auditLayout } = require("./layout.cjs");
         .isVisible(),
     );
     await page.getByRole("button", { name: "Edit my public review" }).click();
-    await page.getByLabel("Public star rating").selectOption("3");
+    await page.locator('.star-rating-options label[title="3 stars"]').click();
     await page
       .getByRole("button", { name: "Save public review changes" })
       .click();
@@ -642,7 +647,7 @@ const { auditLayout } = require("./layout.cjs");
     await page2
       .getByRole("button", { name: "Write a public review", exact: true })
       .click();
-    await page2.getByLabel("Public star rating").selectOption("5");
+    await page2.locator('.star-rating-options label[title="5 stars"]').click();
     await page2
       .getByLabel("Public review", { exact: true })
       .fill("A second perspective on this story.");

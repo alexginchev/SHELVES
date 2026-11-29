@@ -1,5 +1,7 @@
-import { leisureNovel, normalizedText } from "./book-quality.ts";
+import { leisureNovel } from "./book-quality.ts";
 import { bookMetadata, searchGoogleBooks } from "./google-books.ts";
+import { linkBookWorks } from "./work-linking.ts";
+import { workIdentity } from "../shared/book-identity.ts";
 import type { Store } from "./store.ts";
 import type { Book } from "../shared/types.ts";
 
@@ -29,11 +31,12 @@ export async function discoverNovels(
     startIndex,
     fields: DISCOVERY_FIELDS,
   });
+  const linked = await linkBookWorks(db, result.items);
   const seen = new Set<string>();
   const items: Book[] = [];
-  for (const book of result.items) {
+  for (const book of linked) {
     const metadata = await bookMetadata(db, book.id);
-    const work = `${normalizedText(book.title)}\0${normalizedText(book.author)}`;
+    const work = workIdentity(book);
     if (!leisureNovel(book, metadata, true) || seen.has(work)) continue;
     seen.add(work);
     items.push(book);

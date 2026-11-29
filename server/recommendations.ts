@@ -19,7 +19,6 @@ type Candidate = Book & {
 };
 const identity = (text: string) =>
   text.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
-const workKey = workIdentity;
 // Stable for one day and one reader: reloading does not shuffle the shelf,
 // while equally scored books do not occupy the same slots forever.
 function dailyOrder(book: Book, userId: string, day: number) {
@@ -173,6 +172,22 @@ export async function recommendations(
         userId,
       )
     : [];
+  const metadataRows = await db.all<{ book_id: string; details: string }>(
+    "SELECT book_id,details FROM book_metadata",
+  );
+  const metadata = new Map<string, BookMetadata>();
+  for (const row of metadataRows) {
+    try {
+      metadata.set(row.book_id, JSON.parse(row.details) as BookMetadata);
+    } catch {
+      // A malformed historical row cannot establish edition identity.
+    }
+  }
+  const workKey = (book: Book) =>
+    workIdentity({
+      ...book,
+      workId: metadata.get(book.id)?.workId || book.workId,
+    });
   const seen = new Set([...excluded, ...favorites].map(workKey)),
     authorCounts = new Map<string, number>(),
     genreCounts = new Map<string, number>();
@@ -199,12 +214,6 @@ export async function recommendations(
         series.position <= (completedSeries.get(series.series) || 0) + 1)
     );
   };
-  const metadataRows = await db.all<{ book_id: string; details: string }>(
-    "SELECT book_id,details FROM book_metadata",
-  );
-  const metadata = new Map(
-    metadataRows.map((r) => [r.book_id, JSON.parse(r.details) as BookMetadata]),
-  );
   const liked = userId
     ? await db.all<Book>(
         `SELECT b.* FROM books b WHERE EXISTS
@@ -293,18 +302,18 @@ export async function recommendations(
       );
   const result: Recommendation[] = [];
   const day = Math.floor(Date.now() / 86400000);
+  const rank = (book: Candidate) =>
+    book.score +
+    (themeMatch.get(book.id)?.strength || 0) -
+    (negativeTheme.get(book.id) || 0) -
+    (genreCounts.get(book.genre) || 0) * 0.5 +
+    // Rotate close matches across days without outweighing strong taste evidence.
+    (dailyOrder(book, userId, day) % 1000) / 700;
   while (remaining.length && result.length < 24) {
     // A small diversity penalty preserves strong matches while letting other genres surface.
     remaining.sort(
       (a, b) =>
-        b.score +
-          (themeMatch.get(b.id)?.strength || 0) -
-          (negativeTheme.get(b.id) || 0) -
-          (genreCounts.get(b.genre) || 0) * 0.5 -
-          (a.score +
-            (themeMatch.get(a.id)?.strength || 0) -
-            (negativeTheme.get(a.id) || 0) -
-            (genreCounts.get(a.genre) || 0) * 0.5) ||
+        rank(b) - rank(a) ||
         dailyOrder(a, userId, day) - dailyOrder(b, userId, day) ||
         a.title.localeCompare(b.title) ||
         a.id.localeCompare(b.id),
@@ -366,7 +375,11 @@ export async function recommendations(
                           ? "Rated highly in public community reviews"
                           : starterReasons[book.id] ||
                             `A ${book.genre.toLowerCase()} story to explore`;
-    result.push({ ...book, reason });
+    result.push({
+      ...book,
+      workId: metadata.get(book.id)?.workId || null,
+      reason,
+    });
   }
   return result;
 }

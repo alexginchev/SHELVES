@@ -18,6 +18,7 @@
     "supabase:check": "node --env-file=.env.supabase --import tsx server/check-supabase.ts",
     "test:postgres": "node --env-file=.env.supabase --import tsx --import ./tests/postgres-env.ts --test tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts",
     "db:migrate": "node --env-file=.env.supabase --env-file-if-exists=.env --import tsx server/migrate.ts",
+    "catalog:link-works": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/backfill-works.ts",
     "test:browser:postgres": "npm run build && node --env-file=.env.supabase --import tsx --import ./tests/postgres-env.ts tests/browser.cjs",
     "test:editions:browser": "npm run build && node tests/editions-browser.cjs",
     "test:inbox:browser": "npm run build && node tests/inbox-browser.cjs",

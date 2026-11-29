@@ -284,11 +284,13 @@ async function runSearch(
       cached = { at: Number(row.fetchedAt), items: stored.slice(0, 10) };
       // Detail lookups may have enriched these editions since this search was cached.
       for (const item of cached.items) {
+        const latest = await bookMetadata(db, item.book.id);
         item.book = {
           ...((await db.get<Book>(
             "SELECT * FROM books WHERE id=?",
             item.book.id,
           )) || item.book),
+          workId: latest?.workId || null,
         };
       }
     } catch {
@@ -628,6 +630,8 @@ async function saveVolume(tx: Store, incoming: Imported): Promise<Imported> {
     b.year ||= previous.year;
   }
   if (old) {
+    metadata.workId = old.workId;
+    metadata.workLookupAt = old.workLookupAt;
     for (const field of ["authors", "tags", "identifiers"] as const) {
       if (!metadata[field].length)
         Object.assign(metadata, { [field]: old[field] });
@@ -662,7 +666,7 @@ async function saveVolume(tx: Store, incoming: Imported): Promise<Imported> {
   for (const name of metadata.authors)
     await tx.run("INSERT INTO book_authors VALUES (?,?)", b.id, name);
 
-  return { book: b, metadata };
+  return { book: { ...b, workId: metadata.workId || null }, metadata };
 }
 const detailRequests = new WeakMap<
   Store,

@@ -4,6 +4,8 @@ import { testDatabase } from "./database.ts";
 import { recommendations } from "../server/recommendations.ts";
 import { library, saveReading, stats } from "../server/services.ts";
 import { workIdentity } from "../shared/book-identity.ts";
+import { linkBookWorks } from "../server/work-linking.ts";
+import type { Book } from "../shared/types.ts";
 import {
   recommendationSubjects,
   refreshRecommendationPool,
@@ -121,6 +123,224 @@ test("translated editions share a reading state and series picks follow order", 
     assert.equal((await library(db, "series-reader"))[0].status, "Finished");
     assert.equal((await stats(db, "series-reader")).finished, 1);
   } finally {
+    await db.close();
+  }
+});
+
+test("verified ISBN work links connect different-language editions", async () => {
+  const db = await testDatabase();
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  try {
+    await db.run(
+      "INSERT INTO users (id,email,username,display_name,password_hash) VALUES (?,?,?,?,?)",
+      "work-reader",
+      "work@example.test",
+      "work_reader",
+      "Reader",
+      "unused",
+    );
+    const editions = [
+      ["gb_english", "The Night Garden", "M. Vale", "9780140328721", "en"],
+      ["gb_bulgarian", "Нощната градина", "М. Вейл", "9780439554930", "bg"],
+    ];
+    for (const [id, title, author, isbn, language] of editions) {
+      await db.run(
+        "INSERT INTO books VALUES (?,?,?,?,?,?,?,?,?)",
+        id,
+        title,
+        author,
+        "Fantasy",
+        300,
+        "A magical garden changes the lives of three friends in an old city.",
+        `https://books.google.com/books/content?id=${id}`,
+        "sage",
+        2024,
+      );
+      await db.run(
+        "INSERT INTO book_metadata VALUES (?,?)",
+        id,
+        JSON.stringify({
+          authors: [author],
+          tags: ["Fantasy"],
+          publisher: "Story Press",
+          publishedDate: "2024",
+          language,
+          identifiers: [{ type: "ISBN_13", identifier: isbn }],
+          providerId: id,
+        }),
+      );
+    }
+    globalThis.fetch = async (input) => {
+      calls++;
+      assert.equal(new URL(String(input)).hostname, "openlibrary.org");
+      return new Response(
+        JSON.stringify(
+          Object.fromEntries(
+            editions.map(([, , , isbn]) => [
+              `ISBN:${isbn}`,
+              { details: { works: [{ key: "/works/OL12345W" }] } },
+            ]),
+          ),
+        ),
+      );
+    };
+    const books = await db.all<Book>(
+      "SELECT * FROM books WHERE id IN (?,?) ORDER BY id",
+      "gb_english",
+      "gb_bulgarian",
+    );
+    const linked = await linkBookWorks(db, books);
+    assert.equal(calls, 1);
+    assert.equal(workIdentity(linked[0]), workIdentity(linked[1]));
+    await linkBookWorks(db, books);
+    assert.equal(calls, 1, "successful work lookups are cached");
+    await saveReading(db, "work-reader", "gb_english", {
+      status: "Finished",
+      page: 300,
+      rating: 5,
+      review: "",
+      shelfIds: [],
+    });
+    assert.equal((await library(db, "work-reader")).length, 1);
+    assert.equal((await library(db, "work-reader"))[0].book.workId, "OL12345W");
+    assert(
+      !(await recommendations(db, "work-reader")).some(
+        (book) => book.id === "gb_bulgarian",
+      ),
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    await db.close();
+  }
+});
+
+test("missing work evidence keeps editions separate and provider errors do not block reading", async () => {
+  const db = await testDatabase();
+  const originalFetch = globalThis.fetch;
+  try {
+    await db.run(
+      "INSERT INTO users (id,email,username,display_name,password_hash) VALUES (?,?,?,?,?)",
+      "uncertain-reader",
+      "uncertain@example.test",
+      "uncertain_reader",
+      "Reader",
+      "unused",
+    );
+    for (const [id, title, isbn] of [
+      ["gb_odd_one", "The Mirror House", "9780140328721"],
+      ["gb_odd_two", "Къщата с огледала", "9780439554930"],
+    ]) {
+      await db.run(
+        "INSERT INTO books VALUES (?,?,?,?,?,?,?,?,?)",
+        id,
+        title,
+        "Unknown author",
+        "Fiction",
+        220,
+        "An old house holds a secret that changes the lives of its visitors.",
+        null,
+        "sage",
+        2020,
+      );
+      await db.run(
+        "INSERT INTO book_metadata VALUES (?,?)",
+        id,
+        JSON.stringify({
+          identifiers: [{ type: "ISBN_13", identifier: isbn }],
+          providerId: id,
+        }),
+      );
+    }
+    globalThis.fetch = async () =>
+      new Response("rate limited", { status: 429 });
+    const first = await db.all<Book>(
+      "SELECT * FROM books WHERE id IN (?,?)",
+      "gb_odd_one",
+      "gb_odd_two",
+    );
+    const linked = await linkBookWorks(db, first);
+    assert.notEqual(workIdentity(linked[0]), workIdentity(linked[1]));
+    await saveReading(db, "uncertain-reader", "gb_odd_one", {
+      status: "Finished",
+      page: 220,
+      rating: 4,
+      review: "",
+      shelfIds: [],
+    });
+    assert.equal((await library(db, "uncertain-reader")).length, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+    await db.close();
+  }
+});
+
+test("nearby recommendations rotate across days without changing a daily page", async () => {
+  const db = await testDatabase();
+  const realNow = Date.now;
+  try {
+    await db.run(
+      "INSERT INTO users (id,email,username,display_name,password_hash) VALUES (?,?,?,?,?)",
+      "rotation-reader",
+      "rotation@example.test",
+      "rotation_reader",
+      "Reader",
+      "unused",
+    );
+    await db.run(
+      "INSERT INTO reading_preferences (user_id,genres) VALUES (?,?)",
+      "rotation-reader",
+      JSON.stringify(["Fantasy"]),
+    );
+    for (let index = 0; index < 9; index++) {
+      const id = `gb_rotation_${index}`;
+      await db.run(
+        "INSERT INTO books VALUES (?,?,?,?,?,?,?,?,?)",
+        id,
+        `The Lantern Path ${index}`,
+        `Writer ${index}`,
+        "Fantasy",
+        320,
+        "In a mountain village, an old map sends friends across a hidden valley to find a missing library and uncover the truth about their families.",
+        `https://books.google.com/books/content?id=${id}`,
+        "sage",
+        2024,
+      );
+      await db.run(
+        "INSERT INTO book_metadata VALUES (?,?)",
+        id,
+        JSON.stringify({
+          language: "en",
+          tags: ["Fiction / Fantasy"],
+          publisher: "Story Press",
+          identifiers: [],
+        }),
+      );
+    }
+    const day = Math.floor(realNow() / 86400000);
+    const heads: string[] = [];
+    for (let offset = 0; offset < 7; offset++) {
+      Date.now = () => (day + offset) * 86400000;
+      const first = (await recommendations(db, "rotation-reader", "en"))
+        .slice(0, 3)
+        .map((book) => book.id)
+        .join(",");
+      if (offset === 0)
+        assert.equal(
+          (await recommendations(db, "rotation-reader", "en"))
+            .slice(0, 3)
+            .map((book) => book.id)
+            .join(","),
+          first,
+        );
+      heads.push(first);
+    }
+    assert(
+      new Set(heads).size > 1,
+      "nearby picks should not stay fixed all week",
+    );
+  } finally {
+    Date.now = realNow;
     await db.close();
   }
 });

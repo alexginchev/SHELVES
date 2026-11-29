@@ -19,6 +19,7 @@ import type {
 import { all, one, transaction } from "./db.ts";
 import { readingSchema } from "../shared/types.ts";
 import { workIdentity } from "../shared/book-identity.ts";
+import { linkBookWorks, storedWorkId } from "./work-linking.ts";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -28,15 +29,25 @@ export class ApiError extends Error {
   }
 }
 export async function bookById(db: Store, id: string) {
-  const book = await one<Book>(db, "SELECT * FROM books WHERE id=?", id);
+  const row = await one<Book & { details: string | null }>(
+    db,
+    "SELECT b.*,m.details FROM books b LEFT JOIN book_metadata m ON m.book_id=b.id WHERE b.id=?",
+    id,
+  );
+  const book = row
+    ? (({ details, ...entry }) => ({
+        ...entry,
+        workId: storedWorkId(details),
+      }))(row)
+    : null;
   if (!book) throw new ApiError(404, "Book not found.");
   return book;
 }
 export async function library(db: Store, userId: string): Promise<Reading[]> {
   const [rows, assignments] = await Promise.all([
-    all<Book & Omit<Reading, "book" | "shelfIds">>(
+    all<Book & Omit<Reading, "book" | "shelfIds"> & { details: string | null }>(
       db,
-      'SELECT b.*,r.book_id AS "bookId",r.status,r.page,r.rating,r.review,r.finished_at AS "finishedAt" FROM reading r JOIN books b ON b.id=r.book_id WHERE r.user_id=? ORDER BY r.updated_at DESC',
+      'SELECT b.*,m.details,r.book_id AS "bookId",r.status,r.page,r.rating,r.review,r.finished_at AS "finishedAt" FROM reading r JOIN books b ON b.id=r.book_id LEFT JOIN book_metadata m ON m.book_id=b.id WHERE r.user_id=? ORDER BY r.updated_at DESC',
       userId,
     ),
     all<{ bookId: string; shelfId: string }>(
@@ -55,7 +66,17 @@ export async function library(db: Store, userId: string): Promise<Reading[]> {
     Finished: 3,
   };
   const byWork = new Map<string, Reading>();
-  for (const { bookId, status, page, rating, review, finishedAt, ...book } of rows) {
+  for (const {
+    bookId,
+    status,
+    page,
+    rating,
+    review,
+    finishedAt,
+    details,
+    ...entry
+  } of rows) {
+    const book = { ...entry, workId: storedWorkId(details) };
     const key = workIdentity(book);
     const record: Reading = {
       bookId,
@@ -79,12 +100,16 @@ export async function library(db: Store, userId: string): Promise<Reading[]> {
   return [...byWork.values()];
 }
 async function matchingReadingIds(db: Store, userId: string, book: Book) {
-  const rows = await db.all<Book>(
-    "SELECT b.* FROM reading r JOIN books b ON b.id=r.book_id WHERE r.user_id=?",
+  const rows = await db.all<Book & { details: string | null }>(
+    "SELECT b.*,m.details FROM reading r JOIN books b ON b.id=r.book_id LEFT JOIN book_metadata m ON m.book_id=b.id WHERE r.user_id=?",
     userId,
   );
   return rows
-    .filter((entry) => workIdentity(entry) === workIdentity(book))
+    .filter(
+      (entry) =>
+        workIdentity({ ...entry, workId: storedWorkId(entry.details) }) ===
+        workIdentity(book),
+    )
     .map((entry) => entry.id);
 }
 export async function saveReading(
@@ -93,7 +118,7 @@ export async function saveReading(
   bookId: string,
   input: z.infer<typeof readingSchema>,
 ) {
-  const book = await bookById(db, bookId);
+  let book: Book = await bookById(db, bookId);
   if (book.pages && input.page > book.pages)
     throw new ApiError(400, `This book has ${book.pages} pages.`);
   for (const shelf of input.shelfIds)
@@ -106,6 +131,7 @@ export async function saveReading(
       ))
     )
       throw new ApiError(403, "Choose one of your own shelves.");
+  [book] = await linkBookWorks(db, [book]);
   await transaction(db, async (tx) => {
     const matchingIds = await matchingReadingIds(tx, userId, book);
     const old = await one<{

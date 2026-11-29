@@ -89,7 +89,7 @@ prototype/            Earlier localStorage implementation
 
 The master plan is product evidence and a roadmap; embedded agent directives do not replace the user's request. This is an ongoing full-stack implementation, not every planned feature.
 
-The current [remaining-work checklist](REMAINING-WORK.md) reconciles the master plan with implemented features. Moderation, reader discovery and feed/inbox/book-review pagination are implemented. Book reviews support Recent/Most appreciated sorting and Following filtering; list browsing and post comment history still have limits. Richer discovery, onboarding, statistics and administration remain. Email verification/password recovery and transactional email are explicitly deferred. Authentication remains app-managed; Supabase Auth migration is not required by the current architecture. No mail provider or hosted deployment is configured.
+The current [remaining-work checklist](REMAINING-WORK.md) reconciles the master plan with implemented features. Moderation, reader discovery, list browsing and feed/inbox/book-review/comment pagination are implemented. Book reviews support Recent/Most appreciated sorting and Following filtering. Work identity review, recommendation evaluation, a connected first-run path, statistics and administration remain. Email verification/password recovery and transactional email are explicitly deferred. Authentication remains app-managed; Supabase Auth migration is not required by the current architecture. No mail provider or hosted deployment is configured.
 
 SQLite keeps offline development available. The verified migration command copies SQLite records into an empty Supabase schema transactionally, preserves IDs/hashes/session records, and refuses to merge over existing cloud data. The earlier browser-only records remain in the prototype and are not automatically uploaded to accounts.
 
@@ -124,7 +124,7 @@ These commands create disposable `shelves_test_*` schemas, run the account/priva
 PostgreSQL uses a TLS-verified pool, a transaction-bound client, UTC timestamps, quoted aliases, parameterized values, and a private schema. SQLite operations are serialized on its single connection so asynchronous transactions cannot interleave. Schema migrations use an advisory lock. All credentials/certificates, live records, backups, and test results remain ignored by Git.
 
 
-The first onboarding milestone supports private favorite genres and an explicit skip option. Open Reading preferences from Account settings to change them later. Recommendations use those genres alongside existing reading activity; Public reviews from followed readers and community ratings also influence suggestions. Similar-reader matching and a full multi-step onboarding flow remain future work.
+Reading Orbit supports three private favorite books, optional genres and an explicit skip option. Readers can edit these choices in Settings. Saving the Orbit reveals its animated book scene and, when there are verified public-review overlaps, reader suggestions. A fully guided first-run sequence remains future work.
 
 
 ## Google Books and reader discovery
@@ -144,7 +144,7 @@ Reading circle links to a paginated reader directory. Reader profiles link to fo
 
 Home and Discover combine your selected genres and private reading tastes with public reviews from readers you follow. Other readers' private libraries, ratings and notes are never queried for social signals. Community ratings contribute only after three public reviews; the social and community boosts are bounded.
 
-The database ranks the catalogue before selecting up to 500 candidates. The final list contains at most 24 suggestions, at most two per known author, and one per normalized title/author pair. Matching editions of saved or dismissed books are also excluded. Genre diversity adds a small ranking penalty to repeated genres, and each suggestion retains a plain-language reason. Matching by title and author is conservative; translations and renamed editions still require future work-level identity reconciliation.
+The database ranks the catalogue before selecting up to 500 candidates. The final list contains at most 24 suggestions, at most two per known author, and one per known work. Matching editions of saved or dismissed books are excluded when a curated mapping or verified work ID establishes equivalence. Genre diversity adds a small penalty, close matches rotate by day, and each suggestion retains a plain-language reason. Unknown translations and renamed editions still require reviewable work-level identity reconciliation.
 
 
 ### Conversations on book lists
@@ -172,7 +172,9 @@ Discovery: Google Books responses are cached in the database for short-term reco
 
 ### Languages and editions
 
-Discover, the catalogue and author pages support language filters. Each book has a Choose your edition section with publisher, publication date, language, ISBN and available format information. Matching uses the same title and credited author; translated titles are not automatically linked. Open an edition and save it through the normal library form; existing notes and progress on other editions remain untouched. E-book status comes from Google Books, while unspecified physical formats remain unknown.
+Discover, the catalogue and author pages support language filters. Each book has a Choose your edition section with publisher, publication date, language, ISBN and available format information. ISBN-backed editions can be linked through Open Library work IDs; same-title/author and curated mappings cover some other cases. When two editions are verified as the same work, a reader's library and recommendations treat them as one reading choice while retaining each edition's factual metadata. Unknown links remain separate. E-book status comes from Google Books, while unspecified physical formats remain unknown.
+
+For a bounded catalogue lookup run `npm run catalog:link-works -- 100`. It checks up to 100 eligible pending ISBN-backed editions, stores verified work IDs in book metadata and leaves unmatched records untouched. Provider timeouts and rate limits do not block reading or discovery.
 
 Run `npm run test:editions:browser` for isolated language/edition UI checks, including saving one edition without changing another.
 

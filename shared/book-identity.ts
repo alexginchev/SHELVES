@@ -43,9 +43,10 @@ export function seriesPosition(book: Pick<Book, "title" | "author">) {
       }
     : null;
 }
-export function workIdentity(book: Pick<Book, "title" | "author">) {
+export function workIdentity(book: Pick<Book, "title" | "author" | "workId">) {
   const series = seriesPosition(book);
   if (series?.series === "acotar" && series.position > 0)
     return `acotar:${series.position}`;
+  if (/^OL\d+W$/.test(String(book.workId))) return `openlibrary:${book.workId}`;
   return `${clean(book.title)}\0${clean(book.author)}`;
 }
