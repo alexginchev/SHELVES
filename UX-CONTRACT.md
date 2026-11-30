@@ -78,6 +78,8 @@ Desktop uses horizontal main navigation with a quick shelves menu. Below 861px, 
 
 Profile banners and avatars with uploaded images open in a full-screen dialog by click or keyboard activation. The owner sees separate change and remove controls on hover/focus, or persistently on touch layouts; another reader cannot change the image. Removal requires confirmation. When no image exists, the owner's image surface opens the upload picker. The dialog closes by its button or Escape, restores focus, and keeps image proportions within the viewport. Upload validation and persistence stay on the existing server endpoints. Settings contains no duplicate image editor or self-link.
 
+Reusable post book chips use the same theme surface and text tokens on Home, profile walls and book reviews. The browser test checks their computed foreground and background colors in both themes at 4.5:1 or better, including links inside the chip. New text-bearing surfaces should join this contrast check before release.
+
 ## Public reader profiles
 
 `#reader/:id` is shareable and survives reload. Posts, review authors and reader discovery link to it. The server exposes only public name, username, bio, follower/following counts and the latest 50 public posts. No email, reading statistics, private records or shelves are included. Follow/unfollow requires an account and refreshes server state. Self profiles link to private profile settings. Unavailable profiles retain navigation and offer retry.

@@ -1478,11 +1478,14 @@ body {
 .social-home .post-card:nth-of-type(n) {
   border-top-width: 1px;
 }
-.post-book-preview,
-.book-reviews .post-card :is(.post-book-chip, .post-book-preview) {
+/* A reusable chip owns its surface and text pair on every post route. */
+.post-card :is(.post-book-chip, .post-book-preview) {
   background: var(--paper-deep);
   color: var(--ink);
   border-color: var(--line);
+}
+.post-card :is(.post-book-chip, .post-book-preview) a {
+  color: inherit;
 }
 .post-feed-reason,
 .post-card :is(.post-meta, .post-actions) {

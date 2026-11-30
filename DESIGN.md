@@ -41,6 +41,8 @@ Dark mode uses charcoal, slightly raised surfaces, neutral rules, and warm foreg
 
 Keep accent colors for focus, status and book jackets. Use the ordinary foreground and muted tones for readable text. Decorative titles can be low contrast because the same title is available in the description and controls.
 
+Every reusable content surface must set its background and foreground together with theme tokens, including linked text. Do not introduce a fixed light or dark background inside a theme-aware component. Browser regression checks the rendered text-to-surface contrast in both themes at a minimum of 4.5:1; add new shared chips and panels to that check when they carry text.
+
 ## Typography
 
 Cabinet Grotesk Medium carries interface text and descriptions. Extrabold carries headings and the title behind the shelf. Wrap long titles and author names in the readable layer. The oversized decorative title can extend beyond the visible scene.

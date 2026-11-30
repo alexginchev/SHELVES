@@ -848,7 +848,9 @@ fieldset {
 }
 .post-book-chip {
   border-radius: 8px;
-  background: #eee8dc;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+  color: var(--ink);
   padding: 12px;
   font-size: 12px;
   overflow-wrap: anywhere;

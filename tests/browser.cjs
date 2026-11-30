@@ -10,6 +10,7 @@ const { join } = require("node:path");
 const { randomUUID } = require("node:crypto");
 const assert = require("node:assert/strict");
 const { auditLayout } = require("./layout.cjs");
+const { assertSurfaceContrast } = require("./surface-contrast.cjs");
 (async () => {
   const dir = mkdtempSync(join(tmpdir(), "shelves-browser-"));
   mkdirSync("test-results", { recursive: true });
@@ -428,6 +429,7 @@ const { auditLayout } = require("./layout.cjs");
       .locator(".profile-wall .post-copy")
       .filter({ hasText: "A new chapter today." })
       .waitFor();
+    await assertSurfaceContrast(page, ".profile-wall .post-book-chip");
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       const portrait = await page
@@ -664,6 +666,7 @@ const { auditLayout } = require("./layout.cjs");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
     await page.reload();
     await page.getByRole("button", { name: "Edit my public review" }).waitFor();
+    await assertSurfaceContrast(page, ".book-reviews .post-book-chip");
     await page
       .locator(".community-score")
       .getByText("5.0", { exact: true })
@@ -1511,6 +1514,7 @@ const { auditLayout } = require("./layout.cjs");
         "library search, clearing and sorting",
         "public reader profiles, follow/unfollow and reload",
         "profile image viewing, owner replacement/removal and reader view-only controls",
+        "profile and review book-chip text contrast in dark and light themes",
         `${layoutChecks.length} route/viewport layout checks`,
         "curated lists: ordering, private access, publication, reload and deletion",
         "account password change, validation, session revocation, deletion/cancel and mobile layouts",
