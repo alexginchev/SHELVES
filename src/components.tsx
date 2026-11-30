@@ -62,6 +62,13 @@ export function Icon({ name }: { name: string }) {
       </>
     ),
     close: <path d="M5 5l14 14M19 5 5 19" />,
+    camera: (
+      <>
+        <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+        <circle cx="12" cy="13" r="3.5" />
+      </>
+    ),
+    expand: <path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" />,
     check: <path d="m4 12 5 5L20 6" />,
     arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
     arrowUp: <path d="M12 20V4m-6 6 6-6 6 6" />,

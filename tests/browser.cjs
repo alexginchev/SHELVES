@@ -320,6 +320,56 @@ const { auditLayout } = require("./layout.cjs");
     await page.goto(base + "/#profile");
     await page.locator(".profile-banner img").waitFor();
     await page.locator(".profile-portrait img").waitFor();
+    await page.getByRole("button", { name: "View banner full screen" }).click();
+    await page
+      .getByRole("dialog", { name: "Profile banner" })
+      .getByRole("img")
+      .waitFor();
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("dialog", { name: "Profile banner" })
+      .waitFor({ state: "hidden" });
+    await page
+      .getByRole("button", { name: "View profile picture full screen" })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Profile picture" })
+      .getByRole("img")
+      .waitFor();
+    await page.getByRole("button", { name: "Close dialog" }).click();
+    await page
+      .getByRole("dialog", { name: "Profile picture" })
+      .waitFor({ state: "hidden" });
+    const oldAvatar = await page
+      .locator(".profile-portrait img")
+      .getAttribute("src");
+    await page.locator(".profile-portrait").hover();
+    const avatarChooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Change profile picture" }).click();
+    await (await avatarChooser).setFiles({
+      name: "replacement.png",
+      mimeType: "image/png",
+      buffer: uploadImage,
+    });
+    await page.getByText("Profile picture updated.", { exact: true }).waitFor();
+    assert.notEqual(
+      await page.locator(".profile-portrait img").getAttribute("src"),
+      oldAvatar,
+    );
+    const oldBanner = await page.locator(".profile-banner img").getAttribute("src");
+    await page.locator(".profile-banner").hover();
+    const bannerChooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Change banner" }).click();
+    await (await bannerChooser).setFiles({
+      name: "replacement-banner.png",
+      mimeType: "image/png",
+      buffer: uploadImage,
+    });
+    await page.getByText("Banner updated.", { exact: true }).waitFor();
+    assert.notEqual(
+      await page.locator(".profile-banner img").getAttribute("src"),
+      oldBanner,
+    );
     const beforeProgress = await (
       await page.request.get(`${base}/api/snapshot`)
     ).json();
@@ -738,6 +788,20 @@ const { auditLayout } = require("./layout.cjs");
     await page2
       .getByRole("heading", { name: "First Reader", exact: true })
       .waitFor();
+    assert.equal(
+      await page2.getByRole("button", { name: "Change banner" }).count(),
+      0,
+    );
+    assert.equal(
+      await page2.getByRole("button", { name: "Change profile picture" }).count(),
+      0,
+    );
+    await page2.getByRole("button", { name: "View banner full screen" }).click();
+    await page2
+      .getByRole("dialog", { name: "Profile banner" })
+      .getByRole("img")
+      .waitFor();
+    await page2.keyboard.press("Escape");
     assert.equal(await page2.locator(".feed-column .post-card").count(), 1);
     assert(
       !(await page2
@@ -1395,6 +1459,7 @@ const { auditLayout } = require("./layout.cjs");
         "shelf rename, bookmark, delete/cancel and preserved private records",
         "library search, clearing and sorting",
         "public reader profiles, follow/unfollow and reload",
+        "profile image fullscreen viewing, owner replacement and reader view-only controls",
         `${layoutChecks.length} route/viewport layout checks`,
         "curated lists: ordering, private access, publication, reload and deletion",
         "account password change, validation, session revocation, deletion/cancel and mobile layouts",

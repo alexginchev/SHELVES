@@ -1,43 +1,179 @@
 import { ReaderName } from "./ShelvesBadge";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { User, Reader } from "../shared/types";
 import { api } from "./api";
-import { Avatar, ErrorMessage } from "./components";
+import { Avatar, Dialog, ErrorMessage, Icon } from "./components";
 export const profileImage = (id: string, kind: string, version: string) =>
   `/api/readers/${encodeURIComponent(id)}/images/${kind}?v=${encodeURIComponent(version)}`;
+type ImageKind = "avatar" | "banner";
+function imageError(file: File) {
+  return ["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
+    file.size <= 5 * 1024 * 1024
+    ? ""
+    : "Choose a JPEG, PNG or WebP image up to 5 MB.";
+}
+async function uploadImage(kind: ImageKind, file: File) {
+  const error = imageError(file);
+  if (error) throw new Error(error);
+  await api(`/me/images/${kind}`, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  });
+}
 export function ProfileIdentity({
   reader,
   followers,
   following,
   actions,
+  onImageSaved,
 }: {
   reader: User | Reader;
   followers: number;
   following: number;
   actions?: ReactNode;
+  onImageSaved?: () => Promise<void>;
 }) {
+  const [viewer, setViewer] = useState<ImageKind | null>(null);
+  const [busy, setBusy] = useState<ImageKind | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const avatarInput = useRef<HTMLInputElement>(null);
+  const bannerInput = useRef<HTMLInputElement>(null);
+  const avatarSrc = reader.avatarVersion
+    ? profileImage(reader.id, "avatar", reader.avatarVersion)
+    : null;
+  const bannerSrc = reader.bannerVersion
+    ? profileImage(reader.id, "banner", reader.bannerVersion)
+    : null;
+  const choose = (kind: ImageKind) =>
+    (kind === "avatar" ? avatarInput : bannerInput).current?.click();
+  async function change(kind: ImageKind, file?: File) {
+    if (!file || busy || !onImageSaved) return;
+    setError("");
+    setNotice("");
+    setBusy(kind);
+    try {
+      await uploadImage(kind, file);
+      await onImageSaved();
+      setNotice(
+        kind === "avatar" ? "Profile picture updated." : "Banner updated.",
+      );
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Could not update your image.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
   return (
     <section className="view-panel profile-identity">
       <div className="profile-banner">
-        {reader.bannerVersion ? (
-          <img
-            src={profileImage(reader.id, "banner", reader.bannerVersion)}
-            alt="Profile banner"
-          />
+        {bannerSrc || onImageSaved ? (
+          <button
+            type="button"
+            className="profile-image-open profile-banner-open"
+            aria-label={bannerSrc ? "View banner full screen" : "Add banner"}
+            disabled={!bannerSrc && !!busy}
+            onClick={() => (bannerSrc ? setViewer("banner") : choose("banner"))}
+          >
+            {bannerSrc ? (
+              <img src={bannerSrc} alt="" />
+            ) : (
+              <div className="profile-banner-default" aria-hidden="true" />
+            )}
+            <span className="profile-banner-hint">
+              <Icon name={bannerSrc ? "expand" : "camera"} />
+              {bannerSrc ? "View banner" : "Add banner"}
+            </span>
+          </button>
         ) : (
           <div className="profile-banner-default" aria-hidden="true" />
         )}
+        {onImageSaved ? (
+          <>
+            <button
+              type="button"
+              className="profile-banner-edit"
+              aria-label={bannerSrc ? "Change banner" : "Add banner image"}
+              title={bannerSrc ? "Change banner" : "Add banner"}
+              disabled={!!busy}
+              onClick={() => choose("banner")}
+            >
+              <Icon name="camera" /> <span>{bannerSrc ? "Change" : "Add"}</span>
+            </button>
+            <input
+              ref={bannerInput}
+              className="profile-image-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-label="Upload new banner"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void change("banner", file);
+                event.target.value = "";
+              }}
+            />
+          </>
+        ) : null}
       </div>
       <div className="profile-identity-body">
         <div className="profile-portrait">
-          <Avatar
-            name={reader.displayName}
-            src={
-              reader.avatarVersion
-                ? profileImage(reader.id, "avatar", reader.avatarVersion)
-                : undefined
-            }
-          />
+          {avatarSrc || onImageSaved ? (
+            <button
+              type="button"
+              className="profile-image-open profile-avatar-open"
+              aria-label={
+                avatarSrc
+                  ? "View profile picture full screen"
+                  : "Add profile picture"
+              }
+              disabled={!avatarSrc && !!busy}
+              onClick={() =>
+                avatarSrc ? setViewer("avatar") : choose("avatar")
+              }
+            >
+              <Avatar name={reader.displayName} src={avatarSrc || undefined} />
+              <span className="profile-avatar-hint">
+                <Icon name={avatarSrc ? "expand" : "camera"} />
+              </span>
+            </button>
+          ) : (
+            <Avatar name={reader.displayName} />
+          )}
+          {onImageSaved ? (
+            <>
+              <button
+                type="button"
+                className="profile-avatar-edit"
+                aria-label={
+                  avatarSrc
+                    ? "Change profile picture"
+                    : "Add profile picture image"
+                }
+                title={
+                  avatarSrc ? "Change profile picture" : "Add profile picture"
+                }
+                disabled={!!busy}
+                onClick={() => choose("avatar")}
+              >
+                <Icon name="camera" />
+              </button>
+              <input
+                ref={avatarInput}
+                className="profile-image-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Upload new profile picture"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void change("avatar", file);
+                  event.target.value = "";
+                }}
+              />
+            </>
+          ) : null}
         </div>
         <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-4">
           <div className="min-w-0 w-full sm:flex-1">
@@ -74,7 +210,28 @@ export function ProfileIdentity({
           </div>
           {actions}
         </div>
+        {busy ? <p role="status">Updating image…</p> : null}
+        <ErrorMessage message={error} />
+        {notice ? <p role="status">{notice}</p> : null}
       </div>
+      {viewer && (viewer === "avatar" ? avatarSrc : bannerSrc) ? (
+        <Dialog
+          title={viewer === "avatar" ? "Profile picture" : "Profile banner"}
+          className="profile-photo-dialog"
+          onClose={() => setViewer(null)}
+        >
+          <img
+            src={(viewer === "avatar" ? avatarSrc : bannerSrc)!}
+            alt={`${reader.displayName}'s ${viewer === "avatar" ? "profile picture" : "banner"}`}
+          />
+          <div className="profile-photo-caption">
+            <span>
+              {reader.displayName} ·{" "}
+              {viewer === "avatar" ? "Profile picture" : "Banner"}
+            </span>
+          </div>
+        </Dialog>
+      ) : null}
     </section>
   );
 }
@@ -135,26 +292,14 @@ export function ProfileImages({
     if (busy) return;
     setError("");
     setNotice("");
-    if (
-      file &&
-      (!["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-        file.size > 5 * 1024 * 1024)
-    ) {
-      setError("Choose a JPEG, PNG or WebP image up to 5 MB.");
+    if (file && imageError(file)) {
+      setError(imageError(file));
       return;
     }
     setBusy(kind);
     try {
-      await api(
-        `/me/images/${kind}`,
-        file
-          ? {
-              method: "PUT",
-              headers: { "Content-Type": file.type },
-              body: file,
-            }
-          : { method: "DELETE" },
-      );
+      if (file) await uploadImage(kind as ImageKind, file);
+      else await api(`/me/images/${kind}`, { method: "DELETE" });
       await onSaved();
       setNotice(file ? "Profile image updated." : "Profile image removed.");
     } catch (e) {

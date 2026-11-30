@@ -9,6 +9,7 @@ export function ReaderPage({
   id,
   wallOnly = false,
   user,
+  onImageSaved,
   revision,
   busy,
   onFollow,
@@ -19,6 +20,7 @@ export function ReaderPage({
   id: string;
   wallOnly?: boolean;
   user: User | null;
+  onImageSaved?: () => Promise<void>;
   revision: number;
   busy: boolean;
   onFollow: (following: boolean) => void;
@@ -78,6 +80,7 @@ export function ReaderPage({
             reader={reader}
             followers={profile.followers}
             following={profile.followingCount}
+            onImageSaved={reader.id === user?.id ? onImageSaved : undefined}
             actions={
               <div className="profile-follow-actions">
                 {reader.id === user?.id ? (

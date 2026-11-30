@@ -838,6 +838,7 @@ export function App() {
                   key={readerId}
                   id={readerId}
                   user={data.user}
+                  onImageSaved={refresh}
                   revision={revision}
                   busy={busy}
                   onFollow={(following) =>
@@ -1642,6 +1643,7 @@ export function App() {
                       reader={data.user}
                       followers={data.stats?.followers || 0}
                       following={data.stats?.following || 0}
+                      onImageSaved={refresh}
                       actions={
                         <a
                           className="profile-settings-link"

@@ -2058,3 +2058,153 @@ body {
 @media (max-width: 480px) {
   .taste-ai-choice p { margin-left: 0; }
 }
+
+/* Profile media remains a single visual surface; its actions appear on intent. */
+.profile-banner { position: relative; }
+.profile-image-open {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.profile-image-open:focus-visible,
+.profile-banner-edit:focus-visible,
+.profile-avatar-edit:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
+.profile-banner-open { position: relative; width: 100%; height: 100%; text-align: left; }
+.profile-banner-open > img,
+.profile-banner-open > .profile-banner-default { width: 100%; height: 100%; }
+.profile-banner-open > img { display: block; object-fit: cover; }
+.profile-banner-hint {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: rgb(17 20 22 / 78%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+}
+.profile-banner-hint svg { width: 16px; height: 16px; }
+.profile-banner:hover .profile-banner-hint,
+.profile-banner-open:focus-visible .profile-banner-hint { opacity: 1; transform: translateY(0); }
+.profile-banner-edit,
+.profile-avatar-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  background: rgb(17 20 22 / 83%);
+  color: #fff;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 22%);
+  cursor: pointer;
+}
+.profile-banner-edit:hover,
+.profile-avatar-edit:hover { background: rgb(17 20 22 / 95%); }
+.profile-banner-edit svg,
+.profile-avatar-edit svg { width: 17px; height: 17px; }
+.profile-banner-edit {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  z-index: 1;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.profile-banner:hover .profile-banner-edit,
+.profile-banner-edit:focus-visible { opacity: 1; }
+.profile-avatar-open { position: relative; width: 104px; height: 104px; border-radius: 50%; }
+.profile-avatar-open .avatar { display: block; }
+.profile-avatar-hint {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(17 20 22 / 58%);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+.profile-avatar-hint svg { width: 24px; height: 24px; }
+.profile-avatar-open:hover .profile-avatar-hint,
+.profile-avatar-open:focus-visible .profile-avatar-hint { opacity: 1; }
+.profile-avatar-edit {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.profile-portrait:hover .profile-avatar-edit,
+.profile-avatar-edit:focus-visible { opacity: 1; }
+.profile-image-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.book-dialog.profile-photo-dialog {
+  width: min(94vw, 1100px);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(12px, 2vw, 22px);
+  border-radius: 16px;
+  background: var(--paper);
+}
+.profile-photo-dialog > img {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 152px);
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--paper-deep);
+}
+.profile-photo-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+@media (hover: none) {
+  .profile-banner-hint,
+  .profile-banner-edit,
+  .profile-avatar-edit { opacity: 1; transform: none; }
+}
+@media (max-width: 600px) {
+  .profile-banner-hint,
+  .profile-banner-edit,
+  .profile-avatar-edit { opacity: 1; transform: none; }
+  .profile-avatar-open { width: 80px; height: 80px; }
+  .profile-avatar-edit { width: 34px; height: 34px; }
+  .profile-banner-hint { left: 12px; top: 12px; }
+  .profile-banner-edit { right: 12px; top: 12px; }
+}
