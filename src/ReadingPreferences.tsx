@@ -81,6 +81,7 @@ export function ReadingPreferences({
   starters: Book[];
 }) {
   const [genres, setGenres] = useState<string[]>([]);
+  const [aiEnabled, setAiEnabled] = useState(false);
   const [chosen, setChosen] = useState<Book[]>([]);
   const [completed, setCompleted] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -113,6 +114,7 @@ export function ReadingPreferences({
     setError("");
     setChosen([]);
     setGenres([]);
+    setAiEnabled(false);
     setReaderMatches([]);
     if (!user) return;
     const controller = new AbortController();
@@ -120,6 +122,7 @@ export function ReadingPreferences({
       .then((data) => {
         if (controller.signal.aborted) return;
         setGenres(data.genres);
+        setAiEnabled(data.aiEnabled);
         setChosen(data.books);
         setCompleted(data.completed);
         setLoaded(true);
@@ -180,8 +183,27 @@ export function ReadingPreferences({
     try {
       await api(
         "/preferences",
-        json("PUT", { genres, bookIds: chosen.map((book) => book.id) }),
+        json("PUT", {
+          genres,
+          bookIds: chosen.map((book) => book.id),
+          aiEnabled,
+        }),
       );
+      let aiReady = false;
+      if (aiEnabled) {
+        setNotice(
+          "Your orbit is saved. Finding real books for your next chapter…",
+        );
+        try {
+          const result = await api<{ items: Book[] }>(
+            "/recommendations/ai/refresh",
+            { method: "POST", signal: AbortSignal.timeout(60000) },
+          );
+          aiReady = result.items.length > 0;
+        } catch {
+          // The Orbit is saved even if either book provider is unavailable.
+        }
+      }
       await onSaved();
       setCompleted(true);
       api<{ items: Reader[] }>("/readers")
@@ -194,11 +216,42 @@ export function ReadingPreferences({
         )
         .catch(() => setReaderMatches([]));
       setNotice(
-        "Your reading orbit is ready. Picks, readers, and posts now follow your taste.",
+        aiEnabled
+          ? aiReady
+            ? "Your reading orbit is ready. Verified book picks are waiting on Home."
+            : "Your orbit is saved. New book picks are still being checked; you can try again here."
+          : "Your reading orbit is ready. Picks, readers, and posts now follow your taste.",
       );
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not save your books.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function refreshPicks() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("Checking a new set of real books…");
+    try {
+      const result = await api<{ items: Book[] }>(
+        "/recommendations/ai/refresh",
+        { method: "POST", signal: AbortSignal.timeout(60000) },
+      );
+      await onSaved();
+      setNotice(
+        result.items.length
+          ? "Your new book picks are ready on Home."
+          : "No new books could be verified right now. Try again shortly.",
+      );
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Could not refresh book picks.",
       );
     } finally {
       setBusy(false);
@@ -452,8 +505,39 @@ export function ReadingPreferences({
               ))}
             </fieldset>
           </details>
+          <div className="taste-ai-choice">
+            <label htmlFor="taste-ai-enabled">
+              <span className="taste-ai-mark">
+                <Icon name="sparkles" />
+              </span>
+              <span>
+                <strong>Find books beyond this shelf</strong>
+                <small>
+                  Use your Orbit to suggest real books, then check each one
+                  against Google Books.
+                </small>
+              </span>
+              <input
+                id="taste-ai-enabled"
+                type="checkbox"
+                checked={aiEnabled}
+                disabled={busy}
+                onChange={(event) => setAiEnabled(event.target.checked)}
+              />
+            </label>
+            <p>
+              When on, Shelves sends your chosen book titles and authors,
+              genres, ratings and More/Pass choices to Groq. Your name, email
+              and private notes are never sent. Turn this off to remove your
+              saved AI picks.
+            </p>
+          </div>
           <div className="taste-footer">
-            <p>Your choices stay private. You can change them any time.</p>
+            <p>
+              {aiEnabled
+                ? "Your Orbit stays yours. You can turn these suggestions off any time."
+                : "Your choices stay private. You can change them any time."}
+            </p>
             <div>
               <button
                 type="button"
@@ -472,6 +556,16 @@ export function ReadingPreferences({
                 <a className="outline-btn" href="#discover">
                   Explore your picks
                 </a>
+              )}
+              {completed && aiEnabled && (
+                <button
+                  type="button"
+                  className="outline-btn"
+                  disabled={busy}
+                  onClick={() => void refreshPicks()}
+                >
+                  Check new book picks <Icon name="refresh" />
+                </button>
               )}
             </div>
           </div>

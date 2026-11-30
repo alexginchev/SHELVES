@@ -28,8 +28,12 @@ async function lockUser(db: Store, id: string) {
 
 export function accountRoutes(app: Express, db: Store) {
   app.get("/api/preferences", async (_req, res) => {
-    const row = await db.get<{ genres: string; book_ids: string }>(
-      "SELECT genres,book_ids FROM reading_preferences WHERE user_id=?",
+    const row = await db.get<{
+      genres: string;
+      book_ids: string;
+      ai_enabled: number;
+    }>(
+      "SELECT genres,book_ids,ai_enabled FROM reading_preferences WHERE user_id=?",
       owner(res),
     );
     const bookIds: string[] = row ? JSON.parse(row.book_ids) : [];
@@ -42,6 +46,7 @@ export function accountRoutes(app: Express, db: Store) {
     const byId = new Map(books.map((book) => [book.id, book]));
     res.json({
       genres: row ? JSON.parse(row.genres) : [],
+      aiEnabled: !!row?.ai_enabled,
       bookIds,
       books: bookIds.map((id) => byId.get(id)).filter(Boolean),
       completed: !!row,
@@ -63,11 +68,14 @@ export function accountRoutes(app: Express, db: Store) {
           );
       }
       await tx.run(
-        "INSERT INTO reading_preferences (user_id,genres,book_ids) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET genres=excluded.genres,book_ids=excluded.book_ids",
+        "INSERT INTO reading_preferences (user_id,genres,book_ids,ai_enabled) VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET genres=excluded.genres,book_ids=excluded.book_ids,ai_enabled=excluded.ai_enabled",
         id,
         JSON.stringify(data.genres),
         JSON.stringify(data.bookIds),
+        data.aiEnabled ? 1 : 0,
       );
+      if (!data.aiEnabled)
+        await tx.run("DELETE FROM ai_recommendation_cache WHERE user_id=?", id);
     });
     res.json({ ...data, completed: true });
   });

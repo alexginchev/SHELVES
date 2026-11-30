@@ -1539,7 +1539,13 @@ test("private reading preferences persist and influence recommendations", async 
     );
     assert.deepEqual(
       await (await call("/preferences", "GET", undefined, cookies[0])).json(),
-      { genres: [], bookIds: [], books: [], completed: false },
+      {
+        genres: [],
+        aiEnabled: false,
+        bookIds: [],
+        books: [],
+        completed: false,
+      },
     );
     for (const genres of [
       ["invalid"],
@@ -1557,11 +1563,23 @@ test("private reading preferences persist and influence recommendations", async 
     );
     assert.deepEqual(
       await (await call("/preferences", "GET", undefined, cookies[0])).json(),
-      { genres: ["Fantasy"], bookIds: [], books: [], completed: true },
+      {
+        genres: ["Fantasy"],
+        aiEnabled: false,
+        bookIds: [],
+        books: [],
+        completed: true,
+      },
     );
     assert.deepEqual(
       await (await call("/preferences", "GET", undefined, cookies[1])).json(),
-      { genres: [], bookIds: [], books: [], completed: false },
+      {
+        genres: [],
+        aiEnabled: false,
+        bookIds: [],
+        books: [],
+        completed: false,
+      },
     );
     const suggestions = await recommendations(db, userId);
     assert.equal(suggestions[0].genre, "Fantasy");
@@ -1581,7 +1599,7 @@ test("private reading preferences persist and influence recommendations", async 
     await call("/preferences", "PUT", { genres: [] }, cookies[0]);
     assert.deepEqual(
       await (await call("/preferences", "GET", undefined, cookies[0])).json(),
-      { genres: [], bookIds: [], books: [], completed: true },
+      { genres: [], aiEnabled: false, bookIds: [], books: [], completed: true },
     );
     assert(
       !(await recommendations(db, userId)).some((b) =>
@@ -1620,7 +1638,13 @@ test("private reading preferences persist and influence recommendations", async 
     );
     assert.deepEqual(
       await (await call("/preferences", "GET", undefined, cookies[1])).json(),
-      { genres: [], bookIds: [], books: [], completed: false },
+      {
+        genres: [],
+        aiEnabled: false,
+        bookIds: [],
+        books: [],
+        completed: false,
+      },
     );
     const firstPicks = await recommendations(db, userId);
     assert(firstPicks.length > 0);
@@ -1633,6 +1657,47 @@ test("private reading preferences persist and influence recommendations", async 
       !JSON.stringify(await (await call(`/readers/${userId}`)).json()).includes(
         '"bookIds"',
       ),
+    );
+    assert.equal(
+      (
+        await call(
+          "/preferences",
+          "PUT",
+          { genres: [], bookIds: favoriteIds, aiEnabled: true },
+          cookies[0],
+        )
+      ).status,
+      200,
+    );
+    assert.equal(
+      (
+        (await (
+          await call("/preferences", "GET", undefined, cookies[0])
+        ).json()) as { aiEnabled: boolean }
+      ).aiEnabled,
+      true,
+    );
+    await db.run(
+      "INSERT INTO ai_recommendation_cache (user_id,fingerprint,items,generated_at) VALUES (?,?,?,?)",
+      userId,
+      "old",
+      "[]",
+      Date.now(),
+    );
+    await call(
+      "/preferences",
+      "PUT",
+      { genres: [], bookIds: favoriteIds, aiEnabled: false },
+      cookies[0],
+    );
+    assert.equal(
+      (
+        await db.get<{ n: number }>(
+          "SELECT count(*) AS n FROM ai_recommendation_cache WHERE user_id=?",
+          userId,
+        )
+      )?.n,
+      0,
     );
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));

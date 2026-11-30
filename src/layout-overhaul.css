@@ -2013,3 +2013,48 @@ body {
     white-space: normal;
   }
 }
+
+.taste-ai-choice {
+  margin: 22px 0;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-deep);
+}
+.taste-ai-choice label {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.taste-ai-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--sage-pale);
+  color: var(--ink);
+}
+.taste-ai-mark svg { width: 19px; height: 19px; }
+.taste-ai-choice label > span:nth-child(2) { display: grid; gap: 4px; min-width: 0; }
+.taste-ai-choice strong { color: var(--ink); }
+.taste-ai-choice small, .taste-ai-choice p { color: var(--ink-soft); line-height: 1.5; }
+.taste-ai-choice input { width: 22px; height: 22px; margin: 0; accent-color: var(--sage); }
+.taste-ai-choice label:focus-within { outline: 2px solid var(--coral); outline-offset: 6px; border-radius: 5px; }
+.taste-ai-choice p { margin: 14px 0 0 50px; font-size: 12px; }
+.recommendation-provenance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.recommendation-provenance svg { width: 17px; height: 17px; color: var(--coral); }
+.recommendation-provenance a { color: var(--ink); text-decoration: underline; }
+@media (max-width: 480px) {
+  .taste-ai-choice p { margin-left: 0; }
+}

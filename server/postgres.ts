@@ -39,6 +39,7 @@ export async function openPostgres(schema = schemaName()): Promise<Store> {
         "lists",
         "list_books",
         "reading_preferences",
+        "ai_recommendation_cache",
         "book_metadata",
         "book_authors",
         "list_comments",

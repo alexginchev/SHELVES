@@ -12,12 +12,14 @@ The application is functional but the full master plan is not complete. “Imple
 - Email verification, password recovery and transactional email remain explicitly deferred. Do not install a provider as part of another milestone.
 - Separate catalogue editions retain their own factual metadata. Reading state and recommendations group editions only when a curated mapping or verified Open Library work ID establishes the same work; unknown translations remain separate until reviewed.
 
-## Current milestone and next steps — 29 November 2026
+## Current milestone and next steps — 30 November 2026
 
 - [x] Three-book Reading Orbit with private taste anchors, optional genres, animation and a post-save path to readers with overlapping public book reviews.
 - [x] Home book/reader discovery when the social feed is sparse, plus public-review overlap in recommendation ranking.
 - [x] Verify ISBN checksums, batch lookup catalogue editions against Open Library work identifiers, persist work IDs in book metadata, and use those IDs when merging a reader's editions and excluding already-read works from recommendations. The eligible pending ISBN-backed catalogue was processed on the configured database; titles without usable ISBN/work evidence were not forced together.
 - [x] Keep a bounded best-effort provider lookup and local metadata cache so a timeout or rate limit does not prevent saving or browsing.
+- [x] Add an opt-in Groq → Google Books recommendation path with structured proposals, verified editions, work/series exclusions, a per-reader cache, explicit provider states and a visible Shelves fallback. Synthetic live-provider smoke check and disposable PostgreSQL tests pass.
+- [ ] **Next: recommendation evaluation.** Build a consented, repeatable taste fixture set and measure relevance, duplicate works, language, series order and novelty across refreshes. Record recommendation impressions and explicit feedback; tune proposal diversity and grounding from those results. Current quality checks cannot prove taste relevance or cover every unnamed series.
 - [ ] **Next: identity review.** Add a reviewable work/series mapping workflow for titles without ISBNs, translated/renamed editions and provider records with no work ID. Provide a way to correct a false link. Expand series-order protection beyond the curated ACOTAR mapping, with regression fixtures for translated editions and later volumes.
 - [ ] **Then: recommendation quality.** Evaluate a fixed, consented reader/book fixture set for repetition, work duplication, series order, language, and general reading relevance. Track recommendation impressions and explicit feedback so rotation can be measured rather than inferred from reloads. Tune candidate generation and diversify from verified work-level signals.
 - [ ] **Then: connected onboarding.** Make the path from favorite books to relevant readers and first feed/book actions explicit for new accounts, with skip/edit controls and browser verification at desktop and mobile sizes. Favorite authors may follow if they add value beyond selected books.

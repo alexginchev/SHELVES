@@ -4,16 +4,16 @@ Read this first when continuing on the main PC. API keys and the local database 
 
 ## Saved in this checkpoint
 
-- Based on main commit `c8344ba` (Link verified book editions and finish Orbit discovery), downloaded on 30 November.
+- The earlier visual/authentication checkpoint was based on `c8344ba`. This checkpoint adds the optional Groq → Google Books recommendation pipeline on top of current main.
 - Breathing variable-font greeting in the sign-in/registration form, using the user-supplied Typeforward TF Mix font, served locally. Live names, stable text geometry and reduced-motion fallback are implemented.
 - Successful sign-in/registration now shows a personalized welcome and animated stack of books. Continue reading/Escape skips it; normal auto-dismiss is 2.8 seconds, reduced motion is static and dismisses after 0.9 seconds. Failed sign-in retains the form/error. Existing route is preserved.
 - Fixed unreadable All posts / Reviews profile filters using theme colors. Both selected and unselected labels meet the tested 4.5:1 text contrast threshold in light/dark themes. Welcome button hover contrast is also covered.
 - `EXTERNAL_SOURCES.md` records external UI sources, CodePen credits, fonts, local files and retained licence/attribution records. Linked from README and the master plan. The success book stack is custom Shelves CSS.
 - Added `npm run test:auth:browser` for isolated authentication/welcome/filter checks.
 
-Validation on this PC: production build, 34 active API tests (one migration test skipped), focused welcome/filter browser tests and the full app browser regression with 66 route/viewport checks passed. The broad browser test initially timed out in list sharing and passed on rerun. Local SQLite was used; cloud deployment was not tested.
+Validation on this PC: production build, 38 active API tests (one migration test skipped), the full app browser regression with 66 route/viewport checks, and focused recommendation tests against a disposable Supabase PostgreSQL schema passed. A live Groq → Google Books check with synthetic preferences in an in-memory database returned five verified titles. Cloud deployment was not tested.
 
-## Groq recommendation direction — agreed, NOT implemented
+## Groq recommendation path — implemented on this PC
 
 The user rejected using AI only to rerank the existing algorithm's shortlist. The intended flow is:
 
@@ -24,7 +24,7 @@ The user rejected using AI only to rerank the existing algorithm's shortlist. Th
 5. Ask Groq for replacements when titles cannot be verified or are excluded. Keep unverified suggestions separate from real catalogue records.
 6. Cache verified recommendations and refresh after meaningful taste changes. Use the last verified result during provider failures rather than silently filling it with poor matches from the old recommender.
 
-There is no Groq SDK/client, recommendation endpoint integration, taste-profile storage, generation/resolution pipeline or job/cache implementation yet. Existing recommendation behavior is still active. Keep the Groq key server-side; minimize external user data and define the disclosure/settings before enabling AI processing of reading preferences. Never send private journal text, names, emails or passwords by default.
+The server implementation is in `server/groq-recommendations.ts`, with an explicit AI switch in Reading Orbit. Keys stay server-side. The model receives only book titles/authors, genres, ratings and More/Pass choices; it receives no name, email or private notes. Structured suggestions must match real Google Books records and pass quality, language, exclusion and known-series checks. Verified picks are cached per reader; the ordinary recommender remains a visibly labeled fallback while checking or when a provider fails. A live test using an in-memory synthetic reader returned five verified titles. SQLite and disposable PostgreSQL tests pass. Broader relevance evaluation with real consented readers remains open.
 
 ## What must be configured again on the main PC
 
@@ -36,17 +36,14 @@ GROQ_API_KEY=your_own_groq_key
 GOOGLE_BOOKS_API_KEY=your_own_google_books_key
 ```
 
-- A Groq key was added only to this PC's ignored `.env`. A real minimal request to `openai/gpt-oss-20b` succeeded with HTTP 200 and an OK reply. No reading data was sent. Reconfigure/test Groq on the main PC using its own key; do not paste keys into chat or tracked files.
-- No Google Books key is currently configured on this PC. The `GOOGLE_BOOKS_API_KEY` lines in the examples are blank. An earlier diagnostic mistakenly counted a following comment as a value; the corrected check confirmed no key. Add or retain the real key in the main PC's private environment and test Google Books there.
-- This PC has no `.env.supabase` and uses its own ignored `data/shelves.db`. Preserve the main PC's existing database/Supabase settings and data. Do not copy this PC's database over them.
+- This PC's ignored environment files have working Groq and Google Books keys, and its configured Supabase connection passes disposable-schema tests. Keep keys out of chat and tracked files. Other PCs need their own private configuration.
+- Preserve each PC's existing database/Supabase settings and data. Do not copy a local SQLite database over them.
 - Restart the server after changing environment variables. Usual startup: `npm install`, then `npm run dev`; local URL is `http://127.0.0.1:3000`.
 
 ## Continue here
 
-1. Pull the latest main and preserve the main PC's local `.env` / `.env.supabase`.
-2. Add/test Groq and confirm Google Books works with the main PC's configuration.
-3. Implement the Groq-generates → Google-Books-resolves pipeline described above, with validated structured output, grounded matches, timeouts, per-user caching, request coalescing and provider failure handling. Do not expose keys in a `VITE_` variable.
-4. Test with a fixed set of reader tastes and disliked books. Verify recommendation relevance, language, duplicates, series order, invented-title rejection and failed lookup replacement before enabling it broadly.
-5. Update the project plan and external-source register as the integration becomes real.
+1. Enable the AI choice in Reading Orbit for a test account, save three favorites, and review Home/Discover picks. Do not enable it for existing accounts automatically.
+2. Expand series/work identity mappings for records without verified identifiers, then evaluate recommendations with a consented taste fixture set. Check relevance, repetition, language fallback, duplicate editions, later volumes and replacement behavior.
+3. Measure provider latency, token usage and cache hit rate before rollout. Keep Groq and Google keys in private server environment files, never `VITE_` variables.
 
 The unfinished Bulgarian localization and earlier statistics experiments are not part of the current main implementation. Their prior checkpoint remains locally on `codex/reading-stats-bulgarian-wip-2026-11-24` / `backup/checkpoint-before-main-2026-11-30`; that old checkpoint's push did not succeed. Do not assume it is available on the main PC or reapply it over current main automatically.

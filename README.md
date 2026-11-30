@@ -1,10 +1,12 @@
 # Shelves
 
-For the current checkpoint, main-PC setup and unfinished Groq recommendation work, read [HANDOFF.md](HANDOFF.md). Local `.env` secrets and database files are not transferred by Git.
+For setup and the current Groq recommendation workflow, read [HANDOFF.md](HANDOFF.md). Local `.env` secrets and database files are not transferred by Git.
 
 External interface credits, including the Home book display and breathing sign-in greeting, are recorded in [External sources](EXTERNAL_SOURCES.md).
 
 A working full-stack social reading application using the watercolor design from the supplied ZIP. React/TypeScript/Vite render the interface; Express/TypeScript handle authentication, validation, authorization, book search, recommendations, and persistent records. Supabase PostgreSQL is the active configured database; SQLite remains available for offline development.
+
+Optional AI recommendations are enabled per reader in Reading Orbit. The server sends only chosen book titles/authors, genres, ratings and More/Pass book choices to Groq, then verifies each proposed title and edition through Google Books before display. Identity, private notes and journal text stay out of the model request. The server excludes saved/dismissed works, poor-quality editions and known later series volumes. Verified picks are cached per reader; switching AI off removes that cache. Home labels the existing Shelves recommender when it serves picks during provider checks or failures.
 
 ## Run locally
 

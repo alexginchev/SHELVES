@@ -128,6 +128,9 @@ type Snapshot = {
   bookLanguagePreference: string;
   books: Book[];
   recommendations: Recommendation[];
+  recommendationSource: "groq" | "shelves";
+  recommendationStatus:
+    "off" | "ready" | "refreshing" | "stale" | "unavailable";
   posts: Post[];
   readers: Reader[];
   library: Reading[];
@@ -142,6 +145,8 @@ const empty: Snapshot = {
   bookLanguagePreference: "",
   books: [],
   recommendations: [],
+  recommendationSource: "shelves",
+  recommendationStatus: "off",
   posts: [],
   readers: [],
   library: [],
@@ -264,6 +269,15 @@ export function App() {
       if (version === generation.current) setLoading(false);
     }
   }, []);
+  useEffect(() => {
+    if (!data.user || data.recommendationStatus !== "refreshing") return;
+    let checks = 0;
+    const timer = window.setInterval(() => {
+      if (!document.hidden && checks++ < 10) void refresh();
+      if (checks >= 10) window.clearInterval(timer);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [data.user?.id, data.recommendationStatus, refresh]);
   useEffect(() => {
     const update = () => {
       void refresh();
@@ -649,12 +663,33 @@ export function App() {
           {view === "home" &&
           !loading &&
           (!error || data.recommendations.length > 0) ? (
-            <FeaturedShelf
-              recommendations={data.recommendations}
-              theme={theme}
-              onTheme={setTheme}
-              onOpen={openBookPage}
-            />
+            <>
+              {data.user && data.recommendationStatus !== "off" ? (
+                <div className="recommendation-provenance" role="status">
+                  <Icon name="sparkles" />
+                  <span>
+                    {data.recommendationStatus === "refreshing"
+                      ? data.recommendationSource === "groq"
+                        ? "Updating your verified book picks…"
+                        : "Finding new books. Showing Shelves picks while we check them."
+                      : data.recommendationStatus === "stale"
+                        ? "Showing your last verified picks while new ones are unavailable."
+                        : data.recommendationStatus === "unavailable"
+                          ? "New book picks are unavailable. Showing Shelves picks for now."
+                          : "Book picks shaped by your reading orbit."}
+                  </span>
+                  {data.recommendationStatus === "unavailable" ? (
+                    <a href="#preferences">Try again in Reading Orbit</a>
+                  ) : null}
+                </div>
+              ) : null}
+              <FeaturedShelf
+                recommendations={data.recommendations}
+                theme={theme}
+                onTheme={setTheme}
+                onOpen={openBookPage}
+              />
+            </>
           ) : null}
           <div
             className={`content-grid ${view === "home" ? "social-home" : ""} ${view === "terms" || view === "cookies" ? "information-grid" : ""} ${view === "author" || view === "shelves" || view === "discover" || view === "profile" || view === "reader" || ["lists", "list", "community", "readers", "journal"].includes(view) ? "collection-layout" : ""}`}

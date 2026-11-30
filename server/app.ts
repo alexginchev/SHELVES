@@ -1,6 +1,7 @@
 import { editionRoutes } from "./editions.ts";
 import { createHomeFeed } from "./home-feed.ts";
-import { recommendationsWithRefresh } from "./recommendation-pool.ts";
+import { recommendationsWithStatus } from "./recommendation-pool.ts";
+import { refreshAIRecommendations } from "./groq-recommendations.ts";
 import { discoverNovels } from "./discovery.ts";
 import { languageExpression, languageSchema } from "./book-language.ts";
 import { safetyRoutes, assertInteraction } from "./social-safety.ts";
@@ -154,7 +155,7 @@ export function createApp(db: Store) {
     const requestedLanguage = languageSchema.parse(req.query.language);
     const [
       books,
-      recs,
+      recResult,
       posts,
       readers,
       records,
@@ -167,7 +168,7 @@ export function createApp(db: Store) {
         db,
         "SELECT * FROM books ORDER BY CASE WHEN id LIKE 'seed-%' THEN 0 ELSE 1 END,id LIMIT 100",
       ),
-      recommendationsWithRefresh(
+      recommendationsWithStatus(
         db,
         me?.id,
         bookLanguagePreference || requestedLanguage,
@@ -189,7 +190,9 @@ export function createApp(db: Store) {
       user: me || null,
       bookLanguagePreference,
       books,
-      recommendations: recs,
+      recommendations: recResult.items,
+      recommendationSource: recResult.source,
+      recommendationStatus: recResult.status,
       posts,
       readers,
       library: records,
@@ -531,24 +534,51 @@ export function createApp(db: Store) {
     if (!result.changes) throw new ApiError(404, "Shelf not found.");
     res.status(204).end();
   });
-  app.get("/api/recommendations", async (_req, res) =>
+  app.get("/api/recommendations", async (_req, res) => {
+    const result = await recommendationsWithStatus(
+      db,
+      (res.locals.user as User | undefined)?.id,
+      (res.locals.user as User | undefined)
+        ? (
+            await db.get<{ preferred_book_language: string }>(
+              "SELECT preferred_book_language FROM users WHERE id=?",
+              (res.locals.user as User).id,
+            )
+          )?.preferred_book_language ||
+            languageSchema.parse(_req.query.language)
+        : languageSchema.parse(_req.query.language),
+    );
     res.json({
-      items: await recommendationsWithRefresh(
-        db,
-        (res.locals.user as User | undefined)?.id,
-        (res.locals.user as User | undefined)
-          ? (
-              await db.get<{ preferred_book_language: string }>(
-                "SELECT preferred_book_language FROM users WHERE id=?",
-                (res.locals.user as User).id,
-              )
-            )?.preferred_book_language ||
-              languageSchema.parse(_req.query.language)
-          : languageSchema.parse(_req.query.language),
-      ),
-      algorithmVersion: "expanded-catalogue-v4",
-    }),
-  );
+      ...result,
+      algorithmVersion:
+        result.source === "groq" ? "groq-google-v1" : "expanded-catalogue-v4",
+    });
+  });
+  const aiLimiter = rateLimit({
+    windowMs: 15 * 60000,
+    limit: 3,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Please wait before refreshing your book picks again." },
+  });
+  app.post("/api/recommendations/ai/refresh", aiLimiter, async (_req, res) => {
+    const me = user(res);
+    const saved = await db.get<{ preferred_book_language: string }>(
+      "SELECT preferred_book_language FROM users WHERE id=?",
+      me.id,
+    );
+    const language =
+      saved?.preferred_book_language ||
+      languageSchema.parse(_req.query.language) ||
+      "en";
+    const result = await refreshAIRecommendations(db, me.id, language);
+    if (!result)
+      throw new ApiError(
+        400,
+        "Turn on tailored suggestions in Reading Orbit first.",
+      );
+    res.json(result);
+  });
   app.put("/api/settings/book-language", async (req, res) => {
     const me = user(res);
     const language = languageSchema.parse(req.body?.language);

@@ -1,5 +1,6 @@
 import { discoverNovels } from "./discovery.ts";
 import { recommendations } from "./recommendations.ts";
+import { aiRecommendations } from "./groq-recommendations.ts";
 import type { Store } from "./store.ts";
 import { readingGenres } from "../shared/genres.ts";
 
@@ -150,11 +151,7 @@ export async function refreshRecommendationPool(
 }
 
 /** Keep API latency bounded while the shared catalogue grows in the background. */
-export async function recommendationsWithRefresh(
-  db: Store,
-  userId = "",
-  language = "",
-) {
+async function catalogueRecommendations(db: Store, userId = "", language = "") {
   const preferred = language || "en";
   if (
     !process.env.GOOGLE_BOOKS_API_KEY?.trim() ||
@@ -182,4 +179,30 @@ export async function recommendationsWithRefresh(
   return items.length || preferred === "en"
     ? items
     : recommendations(db, userId, "en");
+}
+
+export async function recommendationsWithStatus(
+  db: Store,
+  userId = "",
+  language = "",
+) {
+  const preferred = language || "en";
+  const ai = userId ? await aiRecommendations(db, userId, preferred) : null;
+  if (ai?.items.length)
+    return { items: ai.items, source: "groq" as const, status: ai.status };
+  const items = await catalogueRecommendations(db, userId, preferred);
+  return {
+    items,
+    source: "shelves" as const,
+    status: ai?.status || "off",
+  };
+}
+
+/** Compatibility for callers that only need the book list. */
+export async function recommendationsWithRefresh(
+  db: Store,
+  userId = "",
+  language = "",
+) {
+  return (await recommendationsWithStatus(db, userId, language)).items;
 }

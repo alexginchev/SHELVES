@@ -40,6 +40,7 @@ export const readingSchema = z.object({
 export const shelfSchema = z.object({ name: z.string().trim().min(1).max(60) });
 
 export const preferencesSchema = z.object({
+  aiEnabled: z.boolean().default(false),
   genres: z
     .array(z.enum(readingGenres))
     .max(5)
@@ -57,6 +58,7 @@ export const preferencesSchema = z.object({
     .default([]),
 });
 export type ReadingPreferences = {
+  aiEnabled: boolean;
   genres: string[];
   bookIds: string[];
   books: Book[];
