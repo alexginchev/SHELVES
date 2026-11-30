@@ -35,6 +35,7 @@ export function ProfileIdentity({
   onImageSaved?: () => Promise<void>;
 }) {
   const [viewer, setViewer] = useState<ImageKind | null>(null);
+  const [removeKind, setRemoveKind] = useState<ImageKind | null>(null);
   const [busy, setBusy] = useState<ImageKind | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -67,6 +68,27 @@ export function ProfileIdentity({
       setBusy(null);
     }
   }
+  async function remove() {
+    if (!removeKind || busy || !onImageSaved) return;
+    const kind = removeKind;
+    setError("");
+    setBusy(kind);
+    try {
+      await api(`/me/images/${kind}`, { method: "DELETE" });
+      await onImageSaved();
+      setViewer(null);
+      setRemoveKind(null);
+      setNotice(
+        kind === "avatar" ? "Profile picture removed." : "Banner removed.",
+      );
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Could not remove your image.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
   return (
     <section className="view-panel profile-identity">
       <div className="profile-banner">
@@ -93,16 +115,34 @@ export function ProfileIdentity({
         )}
         {onImageSaved ? (
           <>
-            <button
-              type="button"
-              className="profile-banner-edit"
-              aria-label={bannerSrc ? "Change banner" : "Add banner image"}
-              title={bannerSrc ? "Change banner" : "Add banner"}
-              disabled={!!busy}
-              onClick={() => choose("banner")}
-            >
-              <Icon name="camera" /> <span>{bannerSrc ? "Change" : "Add"}</span>
-            </button>
+            <div className="profile-banner-actions">
+              {bannerSrc ? (
+                <button
+                  type="button"
+                  className="profile-banner-remove"
+                  aria-label="Remove banner"
+                  title="Remove banner"
+                  disabled={!!busy}
+                  onClick={() => {
+                    setError("");
+                    setRemoveKind("banner");
+                  }}
+                >
+                  <Icon name="trash" />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="profile-banner-edit"
+                aria-label={bannerSrc ? "Change banner" : "Add banner image"}
+                title={bannerSrc ? "Change banner" : "Add banner"}
+                disabled={!!busy}
+                onClick={() => choose("banner")}
+              >
+                <Icon name="camera" />{" "}
+                <span>{bannerSrc ? "Change" : "Add"}</span>
+              </button>
+            </div>
             <input
               ref={bannerInput}
               className="profile-image-file"
@@ -144,6 +184,21 @@ export function ProfileIdentity({
           )}
           {onImageSaved ? (
             <>
+              {avatarSrc ? (
+                <button
+                  type="button"
+                  className="profile-avatar-remove"
+                  aria-label="Remove profile picture"
+                  title="Remove profile picture"
+                  disabled={!!busy}
+                  onClick={() => {
+                    setError("");
+                    setRemoveKind("avatar");
+                  }}
+                >
+                  <Icon name="trash" />
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="profile-avatar-edit"
@@ -211,7 +266,7 @@ export function ProfileIdentity({
           {actions}
         </div>
         {busy ? <p role="status">Updating image…</p> : null}
-        <ErrorMessage message={error} />
+        {!removeKind ? <ErrorMessage message={error} /> : null}
         {notice ? <p role="status">{notice}</p> : null}
       </div>
       {viewer && (viewer === "avatar" ? avatarSrc : bannerSrc) ? (
@@ -232,25 +287,58 @@ export function ProfileIdentity({
           </div>
         </Dialog>
       ) : null}
+      {removeKind ? (
+        <Dialog
+          title={`Remove ${removeKind === "avatar" ? "profile picture" : "banner"}?`}
+          onClose={() => {
+            setRemoveKind(null);
+            setError("");
+          }}
+        >
+          <h2>
+            Remove {removeKind === "avatar" ? "profile picture" : "banner"}?
+          </h2>
+          <p>
+            The image will disappear from your profile. You can add another one
+            later.
+          </p>
+          <ErrorMessage message={error} />
+          <div className="profile-remove-actions">
+            <button
+              type="button"
+              className="outline-btn"
+              disabled={!!busy}
+              onClick={() => {
+                setRemoveKind(null);
+                setError("");
+              }}
+            >
+              Keep image
+            </button>
+            <button
+              type="button"
+              className="outline-btn danger-button"
+              disabled={!!busy}
+              onClick={() => void remove()}
+            >
+              <Icon name="trash" /> Remove image
+            </button>
+          </div>
+        </Dialog>
+      ) : null}
     </section>
   );
 }
-export function ProfileManagement({
-  user,
-  onSaved,
-}: {
-  user: User;
-  onSaved: () => Promise<void>;
-}) {
+export function ProfileManagement({ user }: { user: User }) {
   return (
     <section
       className="view-panel profile-management"
       aria-labelledby="profile-management-title"
     >
-      <span className="section-kicker">YOUR SPACE, YOUR SETTINGS</span>
-      <h2 id="profile-management-title">Profile & account</h2>
+      <span className="section-kicker">YOUR CIRCLE, YOUR CHOICE</span>
+      <h2 id="profile-management-title">Community controls</h2>
       <p className="view-intro">
-        Personalise your profile and manage your experience on Shelves.
+        Manage the readers and conversations in your space.
       </p>
       <nav className="profile-management-links" aria-label="Profile management">
         <a href="#safety">
@@ -267,109 +355,7 @@ export function ProfileManagement({
             <span>Review reported content and manage community safety.</span>
           </a>
         ) : null}
-        <a href="#settings">
-          <strong>
-            Account settings <span aria-hidden="true">↗</span>
-          </strong>
-          <span>Password, active sessions and account controls.</span>
-        </a>
       </nav>
-      <ProfileImages user={user} onSaved={onSaved} />
     </section>
-  );
-}
-export function ProfileImages({
-  user,
-  onSaved,
-}: {
-  user: User;
-  onSaved: () => Promise<void>;
-}) {
-  const [busy, setBusy] = useState(""),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState("");
-  async function change(kind: string, file?: File) {
-    if (busy) return;
-    setError("");
-    setNotice("");
-    if (file && imageError(file)) {
-      setError(imageError(file));
-      return;
-    }
-    setBusy(kind);
-    try {
-      if (file) await uploadImage(kind as ImageKind, file);
-      else await api(`/me/images/${kind}`, { method: "DELETE" });
-      await onSaved();
-      setNotice(file ? "Profile image updated." : "Profile image removed.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not update your image.");
-    } finally {
-      setBusy("");
-    }
-  }
-  return (
-    <div className="profile-image-editor">
-      <h3>Profile picture & banner</h3>
-      <p>
-        Upload a profile picture and a banner. Images are public and
-        centre-cropped. JPEG, PNG or WebP, up to 5 MB.
-      </p>
-      <div className="profile-upload-grid">
-        {(["avatar", "banner"] as const).map((kind) => (
-          <div className="profile-upload-card" key={kind}>
-            <div className={`profile-upload-preview preview-${kind}`}>
-              {user[kind === "avatar" ? "avatarVersion" : "bannerVersion"] ? (
-                <img
-                  src={profileImage(
-                    user.id,
-                    kind,
-                    user[
-                      kind === "avatar" ? "avatarVersion" : "bannerVersion"
-                    ]!,
-                  )}
-                  alt={
-                    kind === "avatar"
-                      ? "Current profile picture"
-                      : "Current banner"
-                  }
-                />
-              ) : (
-                <span>
-                  {kind === "avatar"
-                    ? user.displayName.slice(0, 1).toUpperCase()
-                    : "A life between the pages."}
-                </span>
-              )}
-            </div>
-            <label>
-              {kind === "avatar" ? "Profile picture" : "Profile banner"}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={!!busy}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) void change(kind, file);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            {user[kind === "avatar" ? "avatarVersion" : "bannerVersion"] ? (
-              <button
-                className="plain-link"
-                disabled={!!busy}
-                onClick={() => void change(kind)}
-              >
-                Remove {kind === "avatar" ? "profile picture" : "banner"}
-              </button>
-            ) : null}
-          </div>
-        ))}
-      </div>
-      {busy ? <p role="status">Updating image…</p> : null}
-      <ErrorMessage message={error} />
-      {notice ? <p role="status">{notice}</p> : null}
-    </div>
   );
 }

@@ -755,7 +755,7 @@ export function App() {
                         <h2>Profile & reading goal</h2>
                         <ProfileForm user={data.user} onSaved={saved} />
                       </section>
-                      <ProfileManagement user={data.user} onSaved={saved} />
+                      <ProfileManagement user={data.user} />
                     </>
                   ) : null}
                   <AccountSettings

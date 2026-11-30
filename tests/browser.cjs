@@ -299,25 +299,43 @@ const { auditLayout } = require("./layout.cjs");
     await page.getByLabel(/Reading goal for/).fill("12");
     await page.getByRole("button", { name: "Save profile" }).click();
     await page.getByText("Your profile and goal are saved.").waitFor();
+    assert.equal(await page.locator(".profile-image-editor").count(), 0);
+    assert.equal(
+      await page
+        .locator(".profile-management")
+        .getByRole("link", { name: /Account settings/ })
+        .count(),
+      0,
+    );
     const sharp = require("sharp");
     const uploadImage = await sharp({
       create: { width: 800, height: 500, channels: 3, background: "#8d9f87" },
     })
       .png()
       .toBuffer();
-    await page.getByLabel("Profile picture", { exact: true }).setInputFiles({
+    await page.goto(base + "/#profile");
+    const firstAvatarChooser = page.waitForEvent("filechooser");
+    await page
+      .getByRole("button", { name: "Add profile picture image" })
+      .click();
+    await (
+      await firstAvatarChooser
+    ).setFiles({
       name: "portrait.png",
       mimeType: "image/png",
       buffer: uploadImage,
     });
-    await page.getByText("Profile image updated.", { exact: true }).waitFor();
-    await page.getByLabel("Profile banner", { exact: true }).setInputFiles({
+    await page.getByText("Profile picture updated.", { exact: true }).waitFor();
+    const firstBannerChooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Add banner image" }).click();
+    await (
+      await firstBannerChooser
+    ).setFiles({
       name: "banner.png",
       mimeType: "image/png",
       buffer: uploadImage,
     });
-    await page.getByText("Profile image updated.", { exact: true }).waitFor();
-    await page.goto(base + "/#profile");
+    await page.getByText("Banner updated.", { exact: true }).waitFor();
     await page.locator(".profile-banner img").waitFor();
     await page.locator(".profile-portrait img").waitFor();
     await page.getByRole("button", { name: "View banner full screen" }).click();
@@ -346,7 +364,9 @@ const { auditLayout } = require("./layout.cjs");
     await page.locator(".profile-portrait").hover();
     const avatarChooser = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: "Change profile picture" }).click();
-    await (await avatarChooser).setFiles({
+    await (
+      await avatarChooser
+    ).setFiles({
       name: "replacement.png",
       mimeType: "image/png",
       buffer: uploadImage,
@@ -356,11 +376,15 @@ const { auditLayout } = require("./layout.cjs");
       await page.locator(".profile-portrait img").getAttribute("src"),
       oldAvatar,
     );
-    const oldBanner = await page.locator(".profile-banner img").getAttribute("src");
+    const oldBanner = await page
+      .locator(".profile-banner img")
+      .getAttribute("src");
     await page.locator(".profile-banner").hover();
     const bannerChooser = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: "Change banner" }).click();
-    await (await bannerChooser).setFiles({
+    await (
+      await bannerChooser
+    ).setFiles({
       name: "replacement-banner.png",
       mimeType: "image/png",
       buffer: uploadImage,
@@ -793,10 +817,14 @@ const { auditLayout } = require("./layout.cjs");
       0,
     );
     assert.equal(
-      await page2.getByRole("button", { name: "Change profile picture" }).count(),
+      await page2
+        .getByRole("button", { name: "Change profile picture" })
+        .count(),
       0,
     );
-    await page2.getByRole("button", { name: "View banner full screen" }).click();
+    await page2
+      .getByRole("button", { name: "View banner full screen" })
+      .click();
     await page2
       .getByRole("dialog", { name: "Profile banner" })
       .getByRole("img")
@@ -826,6 +854,29 @@ const { auditLayout } = require("./layout.cjs");
     await page2
       .getByRole("heading", { name: "First Reader", exact: true })
       .waitFor();
+    await page.goto(`${base}/#profile`);
+    await page.locator(".profile-portrait").hover();
+    await page.getByRole("button", { name: "Remove profile picture" }).click();
+    await page
+      .getByRole("dialog", { name: "Remove profile picture?" })
+      .getByRole("button", { name: "Keep image" })
+      .click();
+    assert.equal(await page.locator(".profile-portrait img").count(), 1);
+    await page.getByRole("button", { name: "Remove profile picture" }).click();
+    await page
+      .getByRole("dialog", { name: "Remove profile picture?" })
+      .getByRole("button", { name: "Remove image" })
+      .click();
+    await page.getByText("Profile picture removed.", { exact: true }).waitFor();
+    assert.equal(await page.locator(".profile-portrait img").count(), 0);
+    await page.locator(".profile-banner").hover();
+    await page.getByRole("button", { name: "Remove banner" }).click();
+    await page
+      .getByRole("dialog", { name: "Remove banner?" })
+      .getByRole("button", { name: "Remove image" })
+      .click();
+    await page.getByText("Banner removed.", { exact: true }).waitFor();
+    assert.equal(await page.locator(".profile-banner img").count(), 0);
     await page.goto(`${base}/#catalog`);
     await page
       .getByRole("button", { name: "Apply filters", exact: true })
@@ -1459,7 +1510,7 @@ const { auditLayout } = require("./layout.cjs");
         "shelf rename, bookmark, delete/cancel and preserved private records",
         "library search, clearing and sorting",
         "public reader profiles, follow/unfollow and reload",
-        "profile image fullscreen viewing, owner replacement and reader view-only controls",
+        "profile image viewing, owner replacement/removal and reader view-only controls",
         `${layoutChecks.length} route/viewport layout checks`,
         "curated lists: ordering, private access, publication, reload and deletion",
         "account password change, validation, session revocation, deletion/cancel and mobile layouts",

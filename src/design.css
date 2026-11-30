@@ -360,9 +360,6 @@
   .profile-management-links a {
     @apply rounded-xl p-4;
   }
-  .profile-management .profile-upload-grid {
-    @apply grid-cols-1;
-  }
   .profile-management .view-intro {
     @apply text-sm;
   }

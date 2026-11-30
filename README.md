@@ -24,7 +24,7 @@ Optional: copy `.env.example` to `.env` to change the port, host, or database lo
 ## Implemented end to end
 
 - Register, sign in, sign out, and resume a session after reloading.
-- Manage account settings from your profile: change a password, sign out all sessions, or permanently delete your account with password and typed confirmation. Password changes require signing in again on all devices.
+- Open Settings from the profile gear to change a password, sign out all sessions, or permanently delete your account with password and typed confirmation. Password changes require signing in again on all devices.
 - Browse starter books and search Google Books for real editions, covers, descriptions, authors, categories and publication dates. Search results are saved in the database.
 - Browse the stored catalogue by title/author, genre and publication years, sort results and move through 12-book pages. Filters and page survive reload and browser Back.
 - Save reading status, page progress, a 1–5 star rating, and a private review.
@@ -164,7 +164,7 @@ Making a list private hides its comments from everyone except its owner and paus
 
 Profiles now feature a public banner, profile photo, bio, follower links and a wall of public posts/reviews. The owner's profile has a Write a post action, private reading summary, currently-reading cards and collapsible editing controls. The home composer stays in its existing position and creates ordinary posts without a type dropdown.
 
-Profile photos and banners accept static JPEG/PNG/WebP up to 5 MB and 25 megapixels. Sharp decodes, centre-crops, strips metadata and stores resized JPEGs (384px square photos; 1600×500 banners) in the private database. Public image routes serve the processed image; matching version URLs cache for five minutes. Replacements get a fresh version; removal and account deletion remove stored images. Storage buckets are not required for this first upload implementation.
+Profile photos and banners can be viewed full screen and added, changed, or removed directly on the owner's profile; other readers can only view them. Removal asks for confirmation. Settings has no duplicate image editor. Images accept static JPEG/PNG/WebP up to 5 MB and 25 megapixels. Sharp decodes, centre-crops, strips metadata and stores resized JPEGs (384px square photos; 1600×500 banners) in the private database. Public image routes serve the processed image; matching version URLs cache for five minutes. Replacements get a fresh version; removal and account deletion remove stored images. Storage buckets are not required for this first upload implementation.
 
 Currently-reading cards offer Update progress. Page updates preserve private ratings, notes and shelf membership. Sharing is off by default; opting in creates a book-linked progress post with an optional public note. The profile wall currently shows the most recent 50 public posts through the existing feed service; wall pagination and image repositioning remain future enhancements.
 

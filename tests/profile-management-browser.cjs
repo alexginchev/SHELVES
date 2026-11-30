@@ -49,9 +49,9 @@ const { auditLayout } = require("./layout.cjs");
       200,
     );
 
-    await page.goto(base + "/#profile");
+    await page.goto(base + "/#settings");
     const panel = page.getByRole("region", {
-      name: "Profile & account",
+      name: "Community controls",
       exact: true,
     });
     await panel.waitFor();
@@ -60,58 +60,63 @@ const { auditLayout } = require("./layout.cjs");
       1,
     );
     assert.equal(await page.locator(".profile-management").count(), 1);
+    assert.equal(
+      await panel.getByRole("link", { name: /Account settings/ }).count(),
+      0,
+    );
+    assert.equal(await page.locator(".profile-image-editor").count(), 0);
+    await page
+      .getByRole("heading", { name: "Keep your reading life secure." })
+      .waitFor();
     assert.equal(await page.locator(".profile-edit[open]").count(), 0);
     const image = await require("sharp")({
       create: { width: 800, height: 500, channels: 3, background: "#8d9f87" },
     })
       .png()
       .toBuffer();
-    await panel.getByLabel("Profile picture", { exact: true }).setInputFiles({
+    await page.goto(base + "/#profile");
+    await page.getByLabel("Upload new profile picture").setInputFiles({
       name: "portrait.png",
       mimeType: "image/png",
       buffer: image,
     });
-    await panel
-      .getByAltText("Current profile picture", { exact: true })
-      .waitFor();
-    await panel.getByLabel("Profile banner", { exact: true }).setInputFiles({
+    await page.locator(".profile-portrait img").waitFor();
+    await page.getByLabel("Upload new banner").setInputFiles({
       name: "banner.png",
       mimeType: "image/png",
       buffer: image,
     });
-    await panel.getByAltText("Current banner", { exact: true }).waitFor();
+    await page.locator(".profile-banner img").waitFor();
     await page.reload();
-    await panel.getByAltText("Current banner", { exact: true }).waitFor();
+    await page.locator(".profile-banner img").waitFor();
     mkdirSync("test-results", { recursive: true });
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
-      await auditLayout(page, "profile management " + width);
-      await panel.screenshot({
-        path: "test-results/profile-management-" + width + ".png",
+      await auditLayout(page, "profile media " + width);
+      await page.screenshot({
+        path: "test-results/profile-media-" + width + ".png",
       });
     }
-    await panel.getByLabel("Profile picture", { exact: true }).setInputFiles({
+    await page.getByLabel("Upload new profile picture").setInputFiles({
       name: "bad.txt",
       mimeType: "text/plain",
       buffer: Buffer.from("invalid"),
     });
-    await panel.getByRole("alert").waitFor();
-    assert.equal(
-      await panel
-        .getByAltText("Current profile picture", { exact: true })
-        .count(),
-      1,
-    );
+    await page.locator(".profile-identity").getByRole("alert").waitFor();
+    assert.equal(await page.locator(".profile-portrait img").count(), 1);
+    await page.goto(base + "/#settings");
     await panel
       .getByRole("link", { name: /Muted and blocked readers/ })
       .click();
     assert(page.url().endsWith("#safety"));
-    await page.goto(base + "/#profile");
+    await page.goto(base + "/#settings");
     await panel.getByRole("link", { name: /Community reports/ }).click();
     assert(page.url().endsWith("#moderation"));
-    await page.goto(base + "/#profile");
-    await panel.getByRole("link", { name: /Account settings/ }).click();
-    assert(page.url().endsWith("#settings"));
+    await page.goto(base + "/#settings");
+    assert.equal(
+      await panel.getByRole("link", { name: /Account settings/ }).count(),
+      0,
+    );
     const other = await browser.newContext();
     assert.equal(
       (
@@ -128,9 +133,9 @@ const { auditLayout } = require("./layout.cjs");
       201,
     );
     const otherPage = await other.newPage();
-    await otherPage.goto(base + "/#profile");
+    await otherPage.goto(base + "/#settings");
     await otherPage
-      .getByRole("heading", { name: "Profile & account", exact: true })
+      .getByRole("heading", { name: "Community controls", exact: true })
       .waitFor();
     assert.equal(
       await otherPage
@@ -140,18 +145,16 @@ const { auditLayout } = require("./layout.cjs");
       0,
     );
     await page.goto(base + "/#home");
-    await page
-      .getByRole("heading", { name: "Currently reading", exact: true })
-      .waitFor();
+    await page.locator(".profile-management").waitFor({ state: "hidden" });
     assert.equal(await page.locator(".profile-management").count(), 0);
     assert.deepEqual(errors, []);
     console.log(
       JSON.stringify({
         passed: true,
         checks: [
-          "dedicated profile links",
+          "community controls without a self-link",
           "admin report visibility",
-          "visible photo and banner uploads",
+          "profile-only photo and banner uploads",
           "reload persistence",
           "invalid upload retains photo",
           "desktop/mobile layout",
