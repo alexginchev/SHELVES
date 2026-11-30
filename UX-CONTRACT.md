@@ -1,5 +1,9 @@
 # Shelves UX Contract
 
+## Successful sign-in welcome — 30 November 2026
+
+AuthDialog shows a short personalized welcome only after the login/register API succeeds and onUser finishes refreshing the account snapshot. Registration says Welcome to Shelves; returning readers see Welcome back. The confirmed display name is rendered as text. A custom CSS book stack uses the existing warm accent, sage and foreground palette. Continue reading or Escape dismisses immediately; otherwise the dialog closes after 2.8 seconds, or 0.9 seconds with reduced motion and no animation. The timer is cleaned up when the dialog unmounts. Existing route and underlying book flows are preserved, and failed authentication retains the form and error instead of showing the welcome. This replaces the redundant success toast. Shared feed filter groups use theme tokens for selected/unselected labels in both themes. Browser evidence: tests/auth-welcome-browser.cjs.
+
 ## Lists and complete note history — 10 November 2026
 
 Lists now use server-filtered 20-item numbered pages. `scope=all|mine` and `page` persist in the hash URL; changing scope resets to page one, and the server clamps out-of-range pages after deletions. Visibility and reader safety apply before counting or limiting. `GET /api/lists` returns `{items,total,page,pages}`. NumberedPages owns the cancellable, timed request and shared previous/next controls for list browsing, the catalogue picker and Add to list. These pages reflect live ordering rather than a frozen snapshot.

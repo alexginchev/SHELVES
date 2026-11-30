@@ -259,6 +259,14 @@ body {
   margin-left: -8px;
 }
 
+@font-face {
+  font-family: "Shelves Breathe";
+  src: url("/fonts/tf-mix-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 .auth-greeting > p {
   width: 100%;
   margin: 0;
@@ -274,6 +282,44 @@ body {
   color: var(--brand-accent);
   font-size: 0.85em;
   overflow-wrap: anywhere;
+}
+
+.auth-greeting .auth-breathe {
+  font-family: "Shelves Breathe", var(--sans);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.auth-greeting .auth-breathe-line {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.auth-breathe-line > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/* Keep the widest weight in the layout so the form never moves as text breathes. */
+.auth-breathe-measure {
+  visibility: hidden;
+  font-variation-settings: "wght" 900;
+}
+.auth-breathe-ink {
+  animation: shelves-letter-breathe 3s ease-in-out infinite;
+}
+@keyframes shelves-letter-breathe {
+  from,
+  to {
+    font-variation-settings: "wght" 100;
+  }
+  50% {
+    font-variation-settings: "wght" 900;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-breathe-ink {
+    animation: none;
+    font-variation-settings: "wght" 600;
+  }
 }
 
 .auth-entry {

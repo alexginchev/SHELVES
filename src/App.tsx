@@ -1874,7 +1874,6 @@ export function App() {
           onClose={() => setAuth(false)}
           onUser={async () => {
             await refresh();
-            setNotice("Welcome to your reading nook.");
           }}
         />
       ) : null}

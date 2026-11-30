@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Book, Reading, Shelf, User, Post } from "../shared/types";
 import { Dialog, ErrorMessage, Form, Icon } from "./components";
 import { BrandMark } from "./SiteIdentity";
@@ -23,6 +23,20 @@ export function AuthDialog({
   const [username, setUsername] = useState("");
   const [identifier, setIdentifier] = useState("");
   const [lastEdited, setLastEdited] = useState<"name" | "username">("name");
+  const [welcomeUser, setWelcomeUser] = useState<User | null>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!welcomeUser) return;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const timer = window.setTimeout(
+      () => closeRef.current(),
+      reduced ? 900 : 2800,
+    );
+    return () => window.clearTimeout(timer);
+  }, [welcomeUser]);
   const greeting = register
     ? lastEdited === "name"
       ? name.trim() || username.trim()
@@ -54,13 +68,47 @@ export function AuthDialog({
         }),
       );
       await onUser(result.user);
-      onClose();
+      setWelcomeUser(result.user);
     } catch (error) {
       setError(errorText(error));
     } finally {
       setBusy(false);
     }
   }
+  if (welcomeUser)
+    return (
+      <Dialog
+        title={register ? "Welcome to Shelves" : "Welcome back"}
+        onClose={onClose}
+        className="auth-welcome-dialog"
+      >
+        <div className="auth-welcome">
+          <div className="auth-welcome-books" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="auth-welcome-copy" role="status">
+            <span className="section-kicker">
+              {register ? "A NEW CHAPTER" : "BACK BETWEEN THE PAGES"}
+            </span>
+            <h2>
+              {register ? "Welcome to Shelves," : "Welcome back,"}
+              <strong>{welcomeUser.displayName}.</strong>
+            </h2>
+            <p>Your next chapter is waiting.</p>
+          </div>
+          <button
+            type="button"
+            className="primary-btn"
+            autoFocus
+            onClick={onClose}
+          >
+            Continue reading <Icon name="arrowUpRight" />
+          </button>
+        </div>
+      </Dialog>
+    );
   return (
     <Dialog
       title={register ? "Join Shelves" : "Welcome back"}
@@ -70,8 +118,19 @@ export function AuthDialog({
       <div className="auth-layout">
         <div className="auth-greeting">
           <BrandMark />
-          <p>
-            Hello, <strong>{greeting || "reader"}</strong>
+          <p className="auth-breathe">
+            <span className="auth-breathe-line">
+              <span className="auth-breathe-measure" aria-hidden="true">
+                Hello,
+              </span>
+              <span className="auth-breathe-ink">Hello,</span>
+            </span>{" "}
+            <strong className="auth-breathe-line">
+              <span className="auth-breathe-measure" aria-hidden="true">
+                {greeting || "reader"}
+              </span>
+              <span className="auth-breathe-ink">{greeting || "reader"}</span>
+            </strong>
           </p>
         </div>
         <div className="auth-entry">

@@ -1,5 +1,9 @@
 # SHELVES — Master Project Plan
 
+**Current handoff:** [HANDOFF.md](HANDOFF.md) records the 30 November checkpoint, local-only API configuration and the agreed Groq-generated / Google Books-verified recommendation pipeline, which is not implemented yet.
+
+**External source register:** [EXTERNAL_SOURCES.md](EXTERNAL_SOURCES.md) records adapted UI elements, original demo/download links, local implementation files and retained attribution/licence notes. It includes the animated Home book display and sign-in greeting.
+
 > **Project type:** Social book discovery, tracking, reviewing, and community platform  
 > **Core inspiration:** Goodreads-style book platform with a significantly more modern UI, stronger social features, better discovery, richer profiles, and cleaner UX  
 > **Recommended stack:** React + TypeScript + Vite, Node.js + Express, Supabase PostgreSQL/Auth/Storage/Realtime, Google Books/Open Library APIs
