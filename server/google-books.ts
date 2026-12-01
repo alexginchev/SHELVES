@@ -74,6 +74,31 @@ const searchResponse = z
     ...result,
     totalItems: result.totalItems ?? result.items?.length ?? 0,
   }));
+const googleRejectionCodes = new Set([
+  "API_KEY_HTTP_REFERRER_BLOCKED",
+  "API_KEY_IP_ADDRESS_BLOCKED",
+  "API_KEY_SERVICE_BLOCKED",
+  "API_KEY_INVALID",
+  "RATE_LIMIT_EXCEEDED",
+  "QUOTA_EXCEEDED",
+  "RESOURCE_EXHAUSTED",
+  "USER_RATE_LIMIT_EXCEEDED",
+  "DAILY_LIMIT_EXCEEDED",
+]);
+function googleRejectionCode(value: unknown): string {
+  const error = (value as { error?: { details?: unknown[]; errors?: unknown[] } })
+    ?.error;
+  const candidates = [
+    ...(Array.isArray(error?.details) ? error.details : []),
+    ...(Array.isArray(error?.errors) ? error.errors : []),
+  ];
+  for (const candidate of candidates) {
+    const reason = (candidate as { reason?: unknown })?.reason;
+    if (typeof reason === "string" && googleRejectionCodes.has(reason))
+      return reason;
+  }
+  return "UNKNOWN";
+}
 function plainText(value: string) {
   return value
     .replace(/<[^>]*>/g, " ")
@@ -325,13 +350,28 @@ async function runSearch(
         response = await fetchVolumes(url, key, deadline, 1);
       }
       if (!response.ok) {
-        await response.body?.cancel();
-        // Do not expose upstream error bodies: they may contain infrastructure details.
-        if (response.status === 401 || response.status === 403)
+        // Read only a known machine code. Never log the upstream body or API key.
+        const reason =
+          response.status === 401 || response.status === 403
+            ? googleRejectionCode(await response.json().catch(() => null))
+            : "UNKNOWN";
+        if (response.status !== 401 && response.status !== 403)
+          await response.body?.cancel();
+        if (response.status === 401 || response.status === 403) {
+          console.warn("Google Books request rejected", {
+            status: response.status,
+            reason,
+          });
+          if (/QUOTA|RATE_LIMIT|RESOURCE_EXHAUSTED/.test(reason))
+            throw new ApiError(
+              503,
+              "Google Books has reached its request limit. Please try again later.",
+            );
           throw new ApiError(
             503,
             "Google Books access is blocked by the server’s API configuration. Please contact the Shelves administrator.",
           );
+        }
         if (response.status === 429)
           throw new ApiError(
             503,

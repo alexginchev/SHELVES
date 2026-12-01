@@ -1963,6 +1963,21 @@ test("Google Books editions, author filters and public reader directory", async 
         message,
       );
     }
+    globalThis.fetch = async (input, init) =>
+      String(input).startsWith("https://www.googleapis.com/")
+        ? new Response(
+            JSON.stringify({
+              error: {
+                details: [{ reason: "QUOTA_EXCEEDED" }],
+              },
+            }),
+            { status: 403 },
+          )
+        : originalFetch(input, init);
+    await assert.rejects(
+      searchGoogleBooks(db, "uncached-quota-error"),
+      /request limit/,
+    );
   } finally {
     globalThis.fetch = originalFetch;
     if (originalKey === undefined) delete process.env.GOOGLE_BOOKS_API_KEY;

@@ -38,11 +38,11 @@ const { mkdirSync, writeFileSync } = require("node:fs");
       ) {
         responseChecks.push(
           (async () => {
+            const body = await response.json().catch(() => null);
             if (
               url.pathname === "/api/books/discover" &&
               response.status() === 503
             ) {
-              const body = await response.json().catch(() => null);
               if (
                 body?.error === "Google Books search is not configured yet."
               ) {
@@ -54,7 +54,12 @@ const { mkdirSync, writeFileSync } = require("node:fs");
                 return;
               }
             }
-            failedApi.push({ path: url.pathname, status: response.status() });
+            failedApi.push({
+              path: url.pathname,
+              genre: url.searchParams.get("genre"),
+              status: response.status(),
+              reason: typeof body?.error === "string" ? body.error : null,
+            });
           })(),
         );
       }
