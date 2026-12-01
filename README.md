@@ -1,6 +1,6 @@
 # Shelves
 
-For Render hosting, secret configuration, staging checks and database precautions,
+For Render hosting, secret configuration, hosted checks and database precautions,
 read [DEPLOYMENT.md](DEPLOYMENT.md). The root `render.yaml` prepares one web service
 using your existing Supabase database; no credentials are stored in that file.
 

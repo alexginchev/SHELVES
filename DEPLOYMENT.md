@@ -5,14 +5,14 @@ entered privately in Render; they never belong in Git, even in a private repo.
 
 ## Prepared configuration
 
-`render.yaml` defines one Node 24 staging web service, with a production build and
+`render.yaml` defines one Node 24 web service, with a production build and
 `npm start`. It uses the Free plan for initial testing (it can sleep when idle;
 review the plan before public launch). Automatic deploys are off for this first
-setup. The service is named `shelves-staging`, placed in Render's Frankfurt
-region near the configured Supabase project's London region, and uses the separate
-`shelves_staging` schema in Supabase. It creates no Render database and does not
-change repository visibility. Do not change `DATABASE_SCHEMA` to `shelves`
-until the staging checks and a production backup/restore rehearsal pass.
+setup. The service is named `shelves-web`, placed in Render's Frankfurt region
+near the configured Supabase project's London region, and uses the existing
+`shelves` schema in Supabase. It creates no Render database and does not change
+repository visibility. This choice exposes the same accounts and reading data as
+the current app, so keep the Render URL private until hosted checks pass.
 
 GitHub Actions runs the API/hosting tests and production build on pull requests
 and main-branch pushes. These checks do not use production secrets or databases.
@@ -21,18 +21,23 @@ The host provides PORT. HOST is 0.0.0.0. `/api/ready` checks the database and
 returns 503 when it cannot connect. Production startup refuses SQLite and missing
 Supabase settings, preventing accidental use of an ephemeral hosted database.
 
-## First staging deployment
+## First current-data deployment
 
 1. Review and push the prepared files to GitHub. Connect Render to that repository
    through its Git provider connection (works with private repositories).
 2. Plan the Blueprint in the connected Render workspace with auto-sync disabled.
    Review the planned service name, Free plan, Frankfurt region, and
-   `DATABASE_SCHEMA=shelves_staging` before approving. The plan does not deploy.
+   `DATABASE_SCHEMA=shelves` before approving. The plan does not deploy.
    `render blueprints validate render.yaml --workspace <workspace-id>` is an
    additional check when the separately authenticated Render CLI is available.
-3. Before applying the plan, choose the existing Supabase project with the
-   separate staging schema or a dedicated staging project, then enter these
-   values directly in Render when prompted:
+3. Before applying the plan, confirm a usable backup or take a manual export of
+   the existing Supabase database. The app applies pending SQL migrations at
+   startup. At the 1 December 2026 preflight, the existing `shelves` schema had
+   13 migrations through `013_ai_recommendations.sql`; the next migration
+   (`014_monthly_editions.sql`) creates two new editorial tables. Record the
+   backup or export checkpoint before approving the Render plan.
+4. Enter these values for the same existing Supabase project directly in Render
+   when prompted:
 
 | Setting | What to enter |
 | --- | --- |
@@ -42,10 +47,9 @@ Supabase settings, preventing accidental use of an ephemeral hosted database.
 | GOOGLE_BOOKS_API_KEY | Your server's Google Books API key |
 | GROQ_API_KEY | Your Groq API key |
 
-For stronger isolation, use a separate Supabase staging project. The committed
-Blueprint already selects the empty `shelves_staging` schema if you use the
-existing Supabase project. Do not use real readers' data for initial testing.
-If Render assigns a different service URL than expected,
+Do not paste the connection string or API keys into chat. Do not use `db:migrate`
+or the SQLite import against the populated schema. If Render assigns a different
+service URL than expected,
 update PUBLIC_ORIGIN and redeploy before testing account actions. A custom domain
 also requires updating PUBLIC_ORIGIN to the address readers will actually use.
 
@@ -64,7 +68,7 @@ Keep keys server-side; never put them in VITE_ variables.
 ## Verify before inviting readers
 
 - Confirm `/api/ready` returns 200 with database `postgres`.
-- Create a staging account; sign in, reload, sign out, and verify secure cookies.
+- Sign in with an existing account, reload, sign out, and verify secure cookies.
 - Save a book and confirm it survives a service restart.
 - Check Google Books search. Opt into AI in Reading Orbit and verify Groq picks.
 - Check two client connections have distinct rate-limit identities. The Blueprint
@@ -72,9 +76,9 @@ Keep keys server-side; never put them in VITE_ variables.
   before launch; adjust TRUST_PROXY_HOPS only to a verified topology. Do not set
   blanket trust or add a CDN without reviewing this setting.
 - Review logs for failures without printing credentials.
-- On this Windows PC, set `$env:SMOKE_BASE_URL='https://<actual-staging-host>'`
+- On this Windows PC, set `$env:SMOKE_BASE_URL='https://<actual-render-host>'`
   and run `npm run test:live`. This is read-only and checks public routes at
-  desktop and mobile widths; use a staging account separately for sign-in and
+  desktop and mobile widths; use an existing account separately for sign-in and
   persistence checks.
 
 The readiness endpoint checks Postgres, not third-party API availability. The
@@ -119,9 +123,9 @@ checks. Keys, live model calls and live trend research have not been tested here
 
 ### Existing data
 
-Back up Supabase and verify restore before the first production connection.
-Startup automatically applies pending SQL migrations to DATABASE_SCHEMA. Switching
-to the existing `shelves` schema reuses its accounts and data; it does not import
+Back up Supabase and verify restore access before the first production connection.
+Startup automatically applies pending SQL migrations to DATABASE_SCHEMA. Using
+the existing `shelves` schema reuses its accounts and data; it does not import
 this machine's SQLite records. Never run the SQLite import against populated
 cloud data. Test new migrations on staging first.
 

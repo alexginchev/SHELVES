@@ -1,7 +1,7 @@
-# First deploy is isolated staging. Supabase remains external.
+# First deploy uses the existing Shelves schema in Supabase. Supabase remains external.
 services:
   - type: web
-    name: shelves-staging
+    name: shelves-web
     runtime: node
     region: frankfurt
     plan: free
@@ -20,7 +20,7 @@ services:
       - key: DATABASE_ENGINE
         value: postgres
       - key: DATABASE_SCHEMA
-        value: shelves_staging
+        value: shelves
       # One trusted ingress hop. Verify forwarded IPs on the hosted service.
       - key: TRUST_PROXY_HOPS
         value: "1"
