@@ -1,4 +1,5 @@
 import { editionRoutes } from "./editions.ts";
+import { proxyHops } from "./hosting-config.ts";
 import { createHomeFeed } from "./home-feed.ts";
 import { recommendationsWithStatus } from "./recommendation-pool.ts";
 import { refreshAIRecommendations } from "./groq-recommendations.ts";
@@ -94,6 +95,7 @@ function decodeActivityCursor(
 }
 export function createApp(db: Store) {
   const app = express();
+  app.set("trust proxy", proxyHops());
   const homeFeed = createHomeFeed(db);
   app.disable("x-powered-by");
   app.use((req, res, next) => {
@@ -102,6 +104,15 @@ export function createApp(db: Store) {
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     if (req.path.startsWith("/api")) res.setHeader("Cache-Control", "no-store");
     next();
+  });
+  // Readiness bypasses session lookup and client rate limits for host probes.
+  app.get("/api/ready", async (_req, res) => {
+    try {
+      await db.get("SELECT 1 AS ready");
+      res.json({ status: "ok", database: db.kind });
+    } catch {
+      res.status(503).json({ status: "unavailable" });
+    }
   });
   app.use(
     "/api",

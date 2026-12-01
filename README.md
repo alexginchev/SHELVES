@@ -1,5 +1,9 @@
 # Shelves
 
+For Render hosting, secret configuration, staging checks and database precautions,
+read [DEPLOYMENT.md](DEPLOYMENT.md). The root `render.yaml` prepares one web service
+using your existing Supabase database; no credentials are stored in that file.
+
 For setup and the current Groq recommendation workflow, read [HANDOFF.md](HANDOFF.md). Local `.env` secrets and database files are not transferred by Git.
 
 External interface credits, including the Home book display and breathing sign-in greeting, are recorded in [External sources](EXTERNAL_SOURCES.md).
@@ -61,7 +65,7 @@ npm run build
 npm start
 ```
 
-Express serves the built frontend and `/api` on one origin. Production requires `NODE_ENV=production`, an HTTPS `PUBLIC_ORIGIN`, and an HTTPS reverse proxy. Configure the PostgreSQL connection for cloud operation; a persistent `DATABASE_PATH` is needed only when explicitly using SQLite. Keep database backups. Public deployment and production operations are separate work; see [the readiness checklist](REMAINING-WORK.md#deployment-readiness).
+Express serves the built frontend and `/api` on one origin. Production requires `NODE_ENV=production`, an exact HTTPS `PUBLIC_ORIGIN` without a trailing slash, an HTTPS reverse proxy, and `DATABASE_ENGINE=postgres` with Supabase connection settings. SQLite remains available for local development. Keep database backups. See [the hosting guide](DEPLOYMENT.md) and [the readiness checklist](REMAINING-WORK.md#deployment-readiness).
 
 ## Security
 

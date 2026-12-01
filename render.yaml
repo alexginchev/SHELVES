@@ -1,0 +1,35 @@
+# Supabase remains external; this creates only the app service.
+services:
+  - type: web
+    name: shelves
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_ENGINE
+        value: postgres
+      - key: DATABASE_SCHEMA
+        value: shelves
+      # One trusted ingress hop. Verify forwarded IPs on the hosted service.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_DATABASE_URL
+        sync: false
+      - key: GOOGLE_BOOKS_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

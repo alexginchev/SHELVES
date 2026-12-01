@@ -3,13 +3,10 @@ import { resolve } from "node:path";
 import { existsSync } from "node:fs";
 import { createApp } from "./app.ts";
 import { openRuntimeDatabase } from "./runtime-db.ts";
+import { validateProductionConfig } from "./hosting-config.ts";
 if (!existsSync("dist/index.html"))
   throw new Error("Run npm run build before npm start.");
-if (
-  process.env.NODE_ENV === "production" &&
-  !process.env.PUBLIC_ORIGIN?.startsWith("https://")
-)
-  throw new Error("Production requires an HTTPS PUBLIC_ORIGIN.");
+validateProductionConfig();
 const db = await openRuntimeDatabase();
 const app = createApp(db);
 app.use(express.static(resolve("dist")));
@@ -19,9 +16,20 @@ const server = app.listen(
   process.env.HOST || "127.0.0.1",
   () => console.log(`Shelves ready on port ${process.env.PORT || 3000}`),
 );
-process.on("SIGTERM", () =>
+let stopping = false;
+function stop() {
+  if (stopping) return;
+  stopping = true;
+  setTimeout(() => process.exit(1), 20000).unref();
   server.close(async () => {
-    await db.close();
-    process.exit(0);
-  }),
-);
+    try {
+      await db.close();
+      process.exit(0);
+    } catch {
+      console.error("Database shutdown failed.");
+      process.exit(1);
+    }
+  });
+}
+process.on("SIGTERM", stop);
+process.on("SIGINT", stop);

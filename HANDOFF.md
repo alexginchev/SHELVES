@@ -1,6 +1,45 @@
-# Shelves handoff — 30 November 2026
+# Shelves handoff — 1 December 2026
 
 Read this first when continuing on the main PC. API keys and the local database are deliberately excluded from Git; pulling this commit does not transfer or replace that PC's secrets or reading data.
+
+## Latest checkpoint: Render preparation, paused before hosting
+
+The user asked to save this work to GitHub and continue from the main PC. Leave
+the hosting setup at this checkpoint until they resume. No Render service was
+created or deployed, no cloud settings were changed, and repository visibility
+was not changed.
+
+- Based on main commit `c147426`, added `render.yaml` for one Node 24 web service
+  using external Supabase. Free plan selected for initial testing; automatic
+  deploys disabled. Review plan, region and staging schema before applying.
+- Secrets are placeholders entered privately in Render. No `.env` files, API keys,
+  database credentials or local database records are included in this checkpoint.
+- Added `/api/ready` with a real database query and sanitized 503 response;
+  configurable `TRUST_PROXY_HOPS`; production configuration checks requiring
+  PostgreSQL and an exact HTTPS origin; bounded graceful shutdown.
+- Added hosting tests and a GitHub Actions workflow for tests and production build.
+- `DEPLOYMENT.md` records configuration, staging checks, backups and rollback.
+- Verified production build; 41 tests passed, one cloud migration test skipped;
+  built-server smoke check passed (readiness, HTML, JavaScript); `render.yaml`
+  passed Render's current public JSON schema. Render CLI/platform validation,
+  actual hosted proxy behavior and live Supabase/API connections remain untested.
+
+### Continue from the main PC
+
+1. Inspect that PC's working tree before pulling; preserve its uncommitted work,
+   ignored `.env` / `.env.supabase` files, certificate and reading data.
+2. Pull the latest main without overwriting local work, run `npm ci`, then read
+   `DEPLOYMENT.md`. Local development still uses `npm run dev`.
+3. This session could read the Render plugin skills, but had no Render account
+   tools or Render CLI available. Check the main PC's actual plugin connection;
+   verify access and workspace before creating any resources. Render also needs
+   GitHub provider access to clone the repository.
+4. Validate the Blueprint with Render, choose a staging database/schema and add
+   secrets directly in Render. Do not copy secrets into Git or chat.
+5. Back up the production database before connecting: application startup applies
+   pending database migrations. Then perform the hosted checks in DEPLOYMENT.md.
+
+## Previous checkpoint: 30 November 2026
 
 ## Saved in this checkpoint
 

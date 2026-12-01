@@ -10,7 +10,7 @@
     "dev": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/dev.ts",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/start.ts",
-    "test": "tsx --test tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts tests/groq-recommendations.test.ts",
+    "test": "tsx --test tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts tests/groq-recommendations.test.ts tests/hosting.test.ts",
     "check": "tsc --noEmit",
     "test:browser": "npm run build && node tests/browser.cjs",
     "test:search:browser": "npm run build && node tests/header-search-browser.cjs",
