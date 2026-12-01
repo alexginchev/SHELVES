@@ -1,0 +1,238 @@
+.monthly-edit {
+  min-width: 0;
+  padding: var(--card-padding);
+  margin-block-end: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.monthly-edit a {
+  color: var(--ink);
+}
+.monthly-edit-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.monthly-edit-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+}
+.monthly-edit h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  margin: 0;
+  max-width: 20ch;
+  overflow-wrap: anywhere;
+}
+.monthly-edit-date {
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+  max-width: 10ch;
+  flex-shrink: 0;
+}
+.monthly-edit-intro {
+  margin-block: 18px 24px;
+  line-height: 1.65;
+  max-width: 65ch;
+  color: var(--ink-soft);
+}
+.monthly-edit-genres {
+  border-block-start: 1px solid var(--line);
+}
+.monthly-genre {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 24px;
+  border-block-end: 1px solid var(--line);
+  min-width: 0;
+}
+.monthly-genre-copy {
+  min-width: 0;
+  flex: 1;
+}
+.monthly-genre-name {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+.monthly-genre h3 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+}
+.monthly-genre h3 a {
+  text-decoration: none;
+}
+.monthly-genre h3 a:hover,
+.monthly-genre-read:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.monthly-genre p {
+  line-height: 1.6;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.monthly-genre-status {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.monthly-genre-read {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.monthly-genre-read svg,
+.monthly-edit-evidence svg {
+  width: 15px;
+  height: 15px;
+}
+.monthly-genre-covers {
+  display: flex;
+  width: 152px;
+  flex-shrink: 0;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 8px 0;
+}
+.monthly-genre-covers :is(.real-cover, .paper-cover) {
+  width: 68px;
+  height: 101px;
+  min-width: 0;
+  flex-shrink: 0;
+  margin: 0;
+  margin-inline-start: -24px;
+  transform: rotate(4deg);
+}
+.monthly-genre-covers :is(.real-cover, .paper-cover):first-child {
+  margin-inline-start: 0;
+  transform: rotate(-8deg) translateY(3px);
+}
+.monthly-genre-covers :is(.real-cover, .paper-cover):nth-child(2) {
+  transform: translateY(-6px);
+}
+.monthly-genre-covers .paper-cover {
+  padding: 6px;
+  overflow: hidden;
+}
+.monthly-genre-covers .paper-cover > * {
+  display: none;
+}
+.monthly-genre-covers .paper-cover::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid currentColor;
+  opacity: 0.3;
+}
+.monthly-edit-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+.monthly-edit-byline,
+.monthly-edit-method {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin-block: 16px;
+}
+.monthly-edit-archive {
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 14px;
+  line-height: 1.5;
+}
+.monthly-edit-article {
+  max-width: 65ch;
+  font-size: 16px;
+  line-height: 1.8;
+  margin-block: 22px;
+  overflow-wrap: anywhere;
+}
+.monthly-edit-books {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+  padding: 0;
+  list-style: none;
+  margin-block: 28px;
+}
+.monthly-edit-books > li {
+  min-width: 0;
+}
+.monthly-edit-books .book-tile {
+  height: auto;
+}
+.monthly-edit-evidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  min-height: 44px;
+  line-height: 1.5;
+}
+.monthly-edit-sources {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.monthly-edit-sources summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.monthly-edit-sources li {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.monthly-edit-sources time {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.monthly-edit :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 4px;
+}
+@media (max-width: 560px) {
+  .monthly-edit-heading {
+    gap: 12px;
+  }
+  .monthly-genre {
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .monthly-genre-covers {
+    width: 82px;
+    padding-block-start: 18px;
+  }
+  .monthly-genre-covers :is(.real-cover, .paper-cover) {
+    width: 46px;
+    height: 69px;
+    margin-inline-start: -30px;
+  }
+  .monthly-genre h3 {
+    font-size: 18px;
+  }
+  .monthly-edit-books {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

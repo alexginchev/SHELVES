@@ -56,6 +56,7 @@ import { Catalog } from "./Catalog";
 import { ReaderDirectory } from "./ReaderDirectory";
 import { ExploreShelf, LibraryShelves, LibraryShelf } from "./LibraryShelves";
 import { HomeFeedDiscovery } from "./HomeFeedDiscovery";
+import { MonthlyEditions } from "./MonthlyEditions";
 import { workIdentity } from "../shared/book-identity";
 import { RatingStars } from "./StarRating";
 const views = {
@@ -872,6 +873,7 @@ export function App() {
               ) : null}
               {!loading && view === "home" ? (
                 <>
+                  <MonthlyEditions onBook={openBookPage} />
                   {data.user && data.favoriteBookCount < 3 ? (
                     <a className="taste-invite" href="#preferences">
                       <span className="taste-invite-covers" aria-hidden="true">

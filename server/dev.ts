@@ -1,8 +1,10 @@
 import { createServer } from "vite";
 import { createApp } from "./app.ts";
 import { openRuntimeDatabase } from "./runtime-db.ts";
+import { startMonthlyEditor } from "./monthly-editions.ts";
 const db = await openRuntimeDatabase();
 const app = createApp(db);
+const stopEditor = startMonthlyEditor(db);
 const vite = await createServer({
   server: {
     middlewareMode: true,
@@ -24,6 +26,7 @@ const server = app.listen(
 async function stop() {
   server.close();
   await vite.close();
+  await stopEditor();
   await db.close();
   process.exit(0);
 }

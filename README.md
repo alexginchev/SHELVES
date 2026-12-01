@@ -27,6 +27,10 @@ Optional: copy `.env.example` to `.env` to change the port, host, or database lo
 
 ## Implemented end to end
 
+- Monthly genre articles and 20/30-book lists on Home, prepared for Groq browser
+  research and Google Books verification. Generation is off until configured;
+  see [the monthly hosting setup](DEPLOYMENT.md#monthly-genre-articles-and-lists).
+
 - Register, sign in, sign out, and resume a session after reloading.
 - Open Settings from the profile gear to change a password, sign out all sessions, or permanently delete your account with password and typed confirmation. Password changes require signing in again on all devices.
 - Browse starter books and search Google Books for real editions, covers, descriptions, authors, categories and publication dates. Search results are saved in the database.

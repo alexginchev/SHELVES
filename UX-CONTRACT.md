@@ -38,6 +38,20 @@ Home shows up to four ranked recommendations from the same snapshot as Discover.
 
 ## Canonical UI map
 
+Monthly editions use `src/MonthlyEditions.tsx` for public reading at
+`#home?edition=<genre>&month=YYYY-MM`, existing `api` cancellation/error behavior,
+BookCard/Cover and the shared book-detail route. Native details owns the source
+disclosure. Selection survives reload and browser Back. The article heading takes
+focus on opening; published content is retained on failed refresh with retry.
+Empty genres have no inactive read links. `server/monthly-editions.ts` owns dated,
+source-backed Groq browser research, Google verification, immutable monthly
+publication, durable job leases and failure backoff. Home reads saved editions
+only and cannot trigger paid generation. Public editorial work sends no reader
+preferences or private records to providers. Old editions are explicitly dated;
+20/30-book lists publish only when the requested number passes verification.
+Browser evidence: `tests/monthly-editions-browser.cjs`; service/provider evidence:
+`tests/monthly-editions.test.ts`. Live source relevance still needs evaluation.
+
 | Capability | Canonical owner | Source of truth | Allowed variants | Verification |
 |---|---|---|---|---|
 | Navigation | src/App.tsx hash views | Shared route state and this contract | Sidebar, bottom bar, secondary links | Browser flow and reload |

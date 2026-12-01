@@ -73,6 +73,41 @@ must be tested on Render; local test success does not verify them.
 
 ## Production and rollback
 
+### Monthly genre articles and lists
+
+Home has six public genre editions: Fantasy, Romance, Mystery & thriller,
+Science fiction, Literary fiction and Nonfiction. Generation is prepared but off
+by default. After adding Groq and Google Books keys, set
+`MONTHLY_EDITIONS_ENABLED=true` and `MONTHLY_EDITION_SIZE=20` (or `30`). For a
+Blueprint-managed service, change those non-secret values in render.yaml before
+syncing so a later sync does not revert them. No additional search API key is
+needed: the Groq request explicitly uses its `browser_search` tool with
+`openai/gpt-oss-20b`, then a separate JSON extraction request. Browser search
+availability and charges depend on the Groq account; verify them before enabling.
+Reference: https://console.groq.com/docs/tool-use/built-in-tools/browser-search
+
+The running app checks at startup and every six hours for missing current UTC
+month editions. Already-published genres are skipped. A durable lease prevents
+concurrent jobs; failures back off for 24 hours. Every title needs a dated source
+from that month and a matching English Google Books edition. At least two source
+hosts and the full 20/30 verified unique titles are required before publication.
+Dates and URLs are checked against the research output; this is not independent
+fact-checking of every popularity claim. Evaluate source quality and relevance in
+staging before making a public "top books" claim. Lists are labeled editorial
+selections, not a universal sales chart. No reader records go into this research.
+
+`npm run editorial:refresh` runs one explicit refresh using local private env
+files, even when automatic generation is disabled. A failed refresh keeps previous
+editions with their original dates; Home never generates content per visitor.
+Published editions persist in Supabase across restarts. A sleeping Free service
+checks when it wakes; use an always-on service or an external scheduled command
+when exact calendar timing matters. No cron service has been provisioned.
+
+Run `npm run test:monthly:browser` for fixture-based article/20/30-book/theme/mobile
+checks. Keys, live model calls and live trend research have not been tested here.
+
+### Existing data
+
 Back up Supabase and verify restore before the first production connection.
 Startup automatically applies pending SQL migrations to DATABASE_SCHEMA. Switching
 to the existing `shelves` schema reuses its accounts and data; it does not import

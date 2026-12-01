@@ -1,5 +1,6 @@
 import { editionRoutes } from "./editions.ts";
 import { proxyHops } from "./hosting-config.ts";
+import { monthlyEditions } from "./monthly-editions.ts";
 import { createHomeFeed } from "./home-feed.ts";
 import { recommendationsWithStatus } from "./recommendation-pool.ts";
 import { refreshAIRecommendations } from "./groq-recommendations.ts";
@@ -151,6 +152,10 @@ export function createApp(db: Store) {
   app.get("/api/health", (_req, res) =>
     res.json({ status: "ok", database: db.kind, version: "0.2.0" }),
   );
+  app.get("/api/monthly-editions", async (req, res) => {
+    const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional().parse(req.query.month);
+    res.json(await monthlyEditions(db, month));
+  });
   app.get("/api/auth/me", (_req, res) =>
     res.json({ user: res.locals.user || null }),
   );

@@ -4,11 +4,13 @@ import { existsSync } from "node:fs";
 import { createApp } from "./app.ts";
 import { openRuntimeDatabase } from "./runtime-db.ts";
 import { validateProductionConfig } from "./hosting-config.ts";
+import { startMonthlyEditor } from "./monthly-editions.ts";
 if (!existsSync("dist/index.html"))
   throw new Error("Run npm run build before npm start.");
 validateProductionConfig();
 const db = await openRuntimeDatabase();
 const app = createApp(db);
+const stopEditor = startMonthlyEditor(db);
 app.use(express.static(resolve("dist")));
 app.get("/{*path}", (_req, res) => res.sendFile(resolve("dist/index.html")));
 const server = app.listen(
@@ -23,6 +25,7 @@ function stop() {
   setTimeout(() => process.exit(1), 20000).unref();
   server.close(async () => {
     try {
+      await stopEditor();
       await db.close();
       process.exit(0);
     } catch {

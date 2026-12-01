@@ -49,6 +49,8 @@ export async function openPostgres(schema = schemaName()): Promise<Store> {
         "account_suspensions",
         "moderation_actions",
         "book_search_cache",
+        "monthly_editions",
+        "monthly_editorial_jobs",
       ]);
       const existing = await tx.all<{ name: string }>(
         "SELECT tablename AS name FROM pg_tables WHERE schemaname=?",

@@ -33,3 +33,7 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: MONTHLY_EDITIONS_ENABLED
+        value: "false"
+      - key: MONTHLY_EDITION_SIZE
+        value: "20"

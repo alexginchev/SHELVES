@@ -30,6 +30,8 @@ export const dataTables = [
   "account_suspensions",
   "moderation_actions",
   "book_search_cache",
+  "monthly_editions",
+  "monthly_editorial_jobs",
 ] as const;
 const timeColumns = new Set([
   "created_at",

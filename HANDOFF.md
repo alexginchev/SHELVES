@@ -2,7 +2,39 @@
 
 Read this first when continuing on the main PC. API keys and the local database are deliberately excluded from Git; pulling this commit does not transfer or replace that PC's secrets or reading data.
 
-## Latest checkpoint: Render preparation, paused before hosting
+## Latest checkpoint: monthly genre editions on Home
+
+The user added public monthly genre lists/articles to the Home brief: Groq should
+search for trending books each month, then Google Books verifies real editions.
+This feature is implemented and prepared for keys, without deploying or enabling
+paid generation on this PC.
+
+- Home now has Fantasy, Romance, Mystery & thriller, Science fiction, Literary
+  fiction and Nonfiction editions. Each published edition has an original short
+  article, linked dated sources and 20 or 30 verified unique books.
+- Groq uses `openai/gpt-oss-20b` with the actual `browser_search` tool required,
+  followed by a separate JSON extraction call. The old Compound model is not used.
+- Monthly publications persist in `monthly_editions` (SQLite and Supabase
+  migrations included). Durable job leases and a 24-hour failure backoff prevent
+  duplicate/repeated paid generation. Home reads stored content only.
+- Enable on the main PC or Render with GROQ_API_KEY, GOOGLE_BOOKS_API_KEY,
+  MONTHLY_EDITIONS_ENABLED=true and MONTHLY_EDITION_SIZE=20 (or 30). Automatic
+  generation checks at startup/every six hours, skips published genres and catches
+  up after an idle service wakes. `npm run editorial:refresh` is an explicit run.
+- Without verified content, genres honestly show their first edition is coming
+  soon. Failures keep the previous edition under its original month. No fabricated
+  trend data is shipped. AI source relevance needs live staging evaluation.
+- Verified: production build; 45 tests passed, one cloud migration test skipped;
+  full existing browser regression including 66 route/viewport layout checks;
+  new monthly preview/article, 20/30-book, reload, keyboard, light/dark contrast,
+  320px layout and error/empty/loading/retry browser checks; strict UI audit;
+  Render public-schema validation. Provider tests use mocks. No live Groq search
+  or Supabase connection was tested here because this checkout has no secrets.
+
+Continue with DEPLOYMENT.md. Preserve the main PC's private configuration and data
+before pulling. Hosting remains at the prepared, undeployed checkpoint below.
+
+## Previous checkpoint: Render preparation, paused before hosting
 
 The user asked to save this work to GitHub and continue from the main PC. Leave
 the hosting setup at this checkpoint until they resume. No Render service was
