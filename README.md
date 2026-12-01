@@ -3,6 +3,8 @@
 For Render hosting, secret configuration, hosted checks and database precautions,
 read [DEPLOYMENT.md](DEPLOYMENT.md). The root `render.yaml` prepares one web service
 using your existing Supabase database; no credentials are stored in that file.
+Free Supabase projects need manual exports; `npm run db:backup` creates a checked
+archive of the app schema in ignored `data/backups/`.
 
 For setup and the current Groq recommendation workflow, read [HANDOFF.md](HANDOFF.md). Local `.env` secrets and database files are not transferred by Git.
 

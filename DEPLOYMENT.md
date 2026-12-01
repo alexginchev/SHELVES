@@ -30,8 +30,14 @@ Supabase settings, preventing accidental use of an ephemeral hosted database.
    `DATABASE_SCHEMA=shelves` before approving. The plan does not deploy.
    `render blueprints validate render.yaml --workspace <workspace-id>` is an
    additional check when the separately authenticated Render CLI is available.
-3. Before applying the plan, confirm a usable backup or take a manual export of
-   the existing Supabase database. The app applies pending SQL migrations at
+3. Before applying the plan, run `npm run db:backup` on this PC and copy the
+   resulting `data/backups/*.dump` file and its `.json` checksum manifest to a
+   separate, protected location. This command uses the ignored `.env.supabase`
+   file, requires PostgreSQL 17 command-line tools and the configured Supabase CA
+   certificate, and exports only the app-owned `shelves` schema. The archive is
+   ignored by Git but contains private reader data. It is checked with
+   `pg_restore --list`, a full data decode and SHA-256; a restore into a separate
+   database has not yet been rehearsed. The app applies pending SQL migrations at
    startup. At the 1 December 2026 preflight, the existing `shelves` schema had
    13 migrations through `013_ai_recommendations.sql`; the next migration
    (`014_monthly_editions.sql`) creates two new editorial tables. Record the
