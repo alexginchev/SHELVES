@@ -8,11 +8,11 @@ const points =
   "0,15 4.41,6.07 14.27,4.64 7.13,-2.32 8.82,-12.14 0,-7.5 -8.82,-12.14 -7.13,-2.32 -14.27,4.64 -4.41,6.07";
 const descriptions = [
   "No rating",
-  "Terrible",
-  "Bad",
-  "OK",
+  "Bad read",
+  "Okay",
   "Good",
-  "Excellent",
+  "Great",
+  "Instant classic",
 ];
 const normalise = (value: number) =>
   Number.isFinite(value) ? Math.min(5, Math.max(0, Math.round(value))) : 0;
@@ -91,15 +91,17 @@ export function StarRatingInput({
   label = "Your rating",
   allowNone = true,
   disabled = false,
+  onChange,
+  error = "",
 }: {
   initial?: number;
   label?: string;
   allowNone?: boolean;
   disabled?: boolean;
+  onChange?: (rating: number) => void;
+  error?: string;
 }) {
-  const [rating, setRating] = useState(() =>
-    Math.max(allowNone ? 0 : 1, normalise(initial)),
-  );
+  const [rating, setRating] = useState(() => normalise(initial));
   const [preview, setPreview] = useState<number | null>(null);
   const [burst, setBurst] = useState({
     version: 0,
@@ -120,13 +122,15 @@ export function StarRatingInput({
           : [],
     }));
     setRating(value);
+    onChange?.(value);
   }
   const shown = preview ?? rating;
   return (
     <fieldset
       className="star-rating-input animated-rating"
       disabled={disabled}
-      aria-describedby={`${id}-caption`}
+      aria-describedby={`${id}-caption${error ? ` ${id}-error` : ""}`}
+      aria-invalid={error ? true : undefined}
     >
       <legend>{label}</legend>
       <div
@@ -191,6 +195,11 @@ export function StarRatingInput({
           "Choose your rating"
         )}
       </p>
+      {error && (
+        <p id={`${id}-error`} role="alert" className="form-error">
+          {error}
+        </p>
+      )}
       {allowNone && (
         <label className="animated-rating__none" htmlFor={`${id}-none`}>
           <input

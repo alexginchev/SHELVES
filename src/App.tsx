@@ -1157,13 +1157,6 @@ export function App() {
                           ? "Search results"
                           : "Recommended for you"}
                       </h2>
-                      <p className="view-intro">
-                        {query.trim().length >= 2
-                          ? "Choose a book to see its details and editions."
-                          : data.user
-                            ? "Picks shaped by your reading. Each book includes why it was selected."
-                            : "Start with the Shelves collection, or search for a title you know."}
-                      </p>
                     </div>
                     <a className="plain-link" href="#catalog">
                       Browse catalogue <Icon name="arrowUpRight" />
@@ -1448,9 +1441,6 @@ export function App() {
                       </span>
                       <div>
                         <h2>Your reading circle</h2>
-                        <p className="view-intro">
-                          Find readers through the books you both love.
-                        </p>
                       </div>
                     </div>
                     <div className="community-intro-actions">
@@ -1858,7 +1848,9 @@ export function App() {
                   )}
                 </button>
               </section>
-              {!loading && view === "home" ? <MonthlyEditions variant="rail" onBook={openBookPage} /> : null}
+              {!loading && view === "home" ? (
+                <MonthlyEditions variant="rail" onBook={openBookPage} />
+              ) : null}
             </aside>
           </div>
           <SiteFooter />

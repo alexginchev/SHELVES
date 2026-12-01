@@ -184,12 +184,40 @@ const { auditLayout } = require("./layout.cjs");
         .count(),
       0,
     );
+    assert.equal(await control().locator("input:checked").count(), 0);
+    assert.equal(await control().locator(".is-filled").count(), 0);
+    assert.equal(await control().locator(".is-animating").count(), 0);
+    await dialog
+      .getByLabel("Public review", { exact: true })
+      .fill("A deliberate rating is required.");
+    let publishRequests = 0;
+    page.on("request", (request) => {
+      if (request.method() === "PUT" && request.url().endsWith("/review"))
+        publishRequests++;
+    });
+    await dialog.getByRole("button", { name: /Publish review/ }).click();
+    assert.equal(
+      await dialog.getByRole("alert").textContent(),
+      "Choose a star rating before publishing.",
+    );
+    assert.equal(await control().locator("input:checked").count(), 0);
+    assert.equal(publishRequests, 0);
     assert(
       await dialog
-        .getByRole("radio", { name: "5 stars", exact: true })
-        .isChecked(),
+        .getByRole("radio", { name: "1 star", exact: true })
+        .evaluate((node) => node === document.activeElement),
     );
-    assert.equal(await control().locator(".is-animating").count(), 0);
+    const labels = ["Bad read", "Okay", "Good", "Great", "Instant classic"];
+    for (let index = 0; index < labels.length; index++) {
+      await dialog
+        .locator(`label[title="${index + 1} ${index ? "stars" : "star"}"]`)
+        .click();
+      assert.equal(
+        await control().locator(".animated-rating__caption span").textContent(),
+        labels[index],
+      );
+      assert.equal(await dialog.getByRole("alert").count(), 0);
+    }
     await page.emulateMedia({ reducedMotion: "reduce" });
     await dialog.locator('label[title="1 star"]').click();
     await dialog.locator('label[title="3 stars"]').click();

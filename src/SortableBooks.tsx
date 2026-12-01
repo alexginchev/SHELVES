@@ -174,7 +174,7 @@ export function SortableBooks({
   return (
     <>
       <p className="list-order-hint" id={instructions}>
-        Pull the handle to move a book.
+        Drag to reorder.
         <span className="sortable-books-sr">
           {" "}
           Keyboard: press Space to pick up, use arrow keys to move, Enter to

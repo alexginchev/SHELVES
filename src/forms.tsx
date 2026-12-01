@@ -321,14 +321,12 @@ export function BookDialog({
   }
   return (
     <Dialog title={book.title} onClose={onClose}>
-      <span className="section-kicker">YOUR NEXT CHAPTER</span>
       <h2>{book.title}</h2>
       <p>
         {book.author} · {book.genre}
         {book.year ? ` · ${book.year}` : ""}
         {book.pages ? ` · ${book.pages} pages` : ""}
       </p>
-      <p>{book.description}</p>
       <Form noValidate onSubmit={submit}>
         <label>
           Reading status
@@ -376,10 +374,7 @@ export function BookDialog({
             {s.name}
           </label>
         ))}
-        <p className="local-note">
-          Your reading record, shelves, and review are private. Share a public
-          post separately when you want to.
-        </p>
+        <p className="local-note">Only you can see this reading record.</p>
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
           {busy

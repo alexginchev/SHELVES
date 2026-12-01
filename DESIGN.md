@@ -76,3 +76,8 @@ The shelf occupies the width of the Home stage, with recommendations and actions
 ## Runtime mapping
 
 `src/layout-overhaul.css` owns the final semantic palette, page width, gutters, card padding, and shared responsive spacing. It loads after `src/design.css` so its rules resolve earlier page-specific styles consistently. The light theme maps the same tokens on `html[data-theme="light"]`. `src/design.css` maps them to utilities; `src/app.css` and `src/editorial.css` provide the underlying components and editorial details. The isolated shelf uses its supplied CSS and aligns its canvas, theme and typography through `public/featured-shelf/shelves.css`.
+
+### Rating and copy refinement
+
+New stars are outlined until selected. Captions use Bad read / Okay / Good / Great / Instant classic. Reading dialogs omit the repeated synopsis and decorative kicker, collection editors use short headings, and generic page introductions are removed. Standard status shelves omit duplicate per-book status text; mixed custom shelves retain it.
+

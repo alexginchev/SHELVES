@@ -308,3 +308,8 @@ Lists remains the owner of collection CRUD, scope paging and clipboard feedback.
 
 server/seed-preview.ts is an explicit, idempotent local-only development script, never imported by startup. It creates six fictional readers, eight posts and two comments using preview-prefixed IDs and invalid-domain email addresses, with random unknown password hashes. It refuses production, hosted databases and database paths outside the workspace. Real account records are not updated and no administrator roles are assigned. Seeding the current hosted database requires a separate explicit destination decision. The public feed adds bookCover/bookAuthor from the existing book record; existing spoiler, interaction and privacy semantics remain unchanged. Home/profile/directory badge tests compare the SVG bounds with its inline container at desktop and mobile widths.
 The user selected the isolated local database. The populated preview runs on port 3002 with DATABASE_ENGINE=sqlite, DATABASE_PATH=./data/shelves-preview.db and HMR_PORT=24679; the original application keeps its shared database on port 3000.
+
+## Rating selection and concise copy
+
+New rating controls are blank, including public reviews. Existing saved values load unchanged. The labels are Bad read, Okay, Good, Great and Instant classic for 1 through 5. Public submission requires an explicit rating before any request; the inline error is announced and focus moves to the radio group. Private reading remains optional and clearable. Repeated explanatory copy is omitted from reading and list screens; user-written descriptions, privacy labels and essential action labels remain.
+

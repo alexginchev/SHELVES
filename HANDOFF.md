@@ -2,7 +2,24 @@
 
 Read this first when continuing on the main PC. API keys and the local database are deliberately excluded from Git; pulling this commit does not transfer or replace that PC's secrets or reading data.
 
-## Latest checkpoint: collection spacing and pull-to-reorder
+## Latest checkpoint: blank ratings and quieter reading pages
+
+New private and public ratings start empty. Saved ratings are preserved. The scale
+is 1 Bad read, 2 Okay, 3 Good, 4 Great, 5 Instant classic. Publishing a public
+review requires an explicit selection, with an inline error and focus on the
+stars when missing. Private records can still be saved unrated or cleared.
+
+Reading dialogs omit the repeated synopsis and decorative kicker. Discover,
+community and collection pages omit generic introductions; privacy notes and
+list editor headings are shorter. Status shelves no longer repeat the same
+status below every unrated book; custom shelves retain individual statuses.
+User-written list descriptions, journal notes and book-page summaries remain.
+
+The focused rating browser test covers blank defaults, all five labels,
+missing-rating validation without a publish request, edit persistence, animation,
+keyboard, both themes, narrow layouts, reduced motion and error recovery.
+
+## Previous checkpoint: collection spacing and pull-to-reorder
 
 The user supplied screenshots showing unpadded/tall collection tiles and awkward
 up/down ordering controls. Collection details now use compact numbered rows with

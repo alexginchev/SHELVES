@@ -151,9 +151,7 @@ function ProgressDialog({
             <textarea className="resize-none" name="note" maxLength={600} />
           </label>
         ) : (
-          <p className="local-note">
-            Your progress stays private unless you choose to share it.
-          </p>
+          <p className="local-note">Only you can see this update.</p>
         )}
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>

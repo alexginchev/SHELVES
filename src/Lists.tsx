@@ -103,13 +103,8 @@ export function Lists({
               {current?.title ||
                 (id ? "A reader’s collection" : "Book collections")}
             </h2>
-            {(current?.description || !id) && (
-              <p className="view-intro">
-                {current?.description ||
-                  (id
-                    ? ""
-                    : "Your collections and discoveries from other readers.")}
-              </p>
+            {current?.description && (
+              <p className="view-intro">{current.description}</p>
             )}
           </div>
         </div>
@@ -379,7 +374,7 @@ export function ListEditor({
         if (!busy) onClose();
       }}
     >
-      <h2>{list ? "Shape your collection." : "Start a collection."}</h2>
+      <h2>{list ? "Edit list" : "Create a list"}</h2>
       <Form
         onChange={(e) => {
           if (
@@ -447,10 +442,7 @@ export function ListEditor({
               </option>
             </select>
           </label>
-          <p>
-            Public lists can be viewed without signing in. Your private reading
-            notes stay private.
-          </p>
+          <p>Public lists are visible to everyone.</p>
           <h3>Books in order ({books.length}/50)</h3>
           <SortableBooks books={books} onChange={setBooks} disabled={busy} />
           {!books.length ? (

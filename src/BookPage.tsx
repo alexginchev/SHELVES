@@ -40,9 +40,18 @@ export function PublicReviewDialog({
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const [ratingError, setRatingError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    const rating = Number(data.get("rating"));
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      setRatingError("Choose a star rating before publishing.");
+      e.currentTarget
+        .querySelector<HTMLInputElement>('input[name="rating"]')
+        ?.focus();
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -50,7 +59,7 @@ export function PublicReviewDialog({
         `/books/${book.id}/review`,
         json("PUT", {
           body: data.get("body"),
-          rating: Number(data.get("rating")),
+          rating,
           containsSpoilers: data.get("spoilers") === "on",
         }),
       );
@@ -69,17 +78,18 @@ export function PublicReviewDialog({
       title={mine ? "Edit public review" : "Write a public review"}
       onClose={onClose}
     >
-      <span className="section-kicker">A STORY WORTH SHARING</span>
-      <h2>{mine ? "Revisit your review." : "What stayed with you?"}</h2>
+      <h2>{mine ? "Edit review" : "Write a review"}</h2>
       <p>
         {book.title} · {book.author}
       </p>
       <Form noValidate onSubmit={submit}>
         <StarRatingInput
-          initial={mine?.rating || 5}
+          initial={mine?.rating || 0}
           label="Public star rating"
           allowNone={false}
           disabled={busy}
+          error={ratingError}
+          onChange={() => setRatingError("")}
         />
         <label>
           Public review
@@ -100,10 +110,7 @@ export function PublicReviewDialog({
           />
           This review contains spoilers
         </label>
-        <p className="local-note">
-          This review and its rating are public. Your private journal stays
-          separate. You can edit or delete your public review later.
-        </p>
+        <p className="local-note">Your review and rating will be public.</p>
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
           {busy

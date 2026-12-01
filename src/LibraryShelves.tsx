@@ -61,9 +61,11 @@ function discoveryPage(subject: string, page: number, refresh = false) {
 function ShelfBook({
   record,
   onBook,
+  showStatus,
 }: {
   record: Reading;
   onBook: (book: Book) => void;
+  showStatus: boolean;
 }) {
   const { book, status, rating, page } = record;
   const progress = book.pages
@@ -107,9 +109,9 @@ function ShelfBook({
             {book.pages ? ` of ${book.pages}` : ""}
           </small>
         </span>
-      ) : (
+      ) : showStatus ? (
         <small className="shelf-book-state">{status}</small>
-      )}
+      ) : null}
     </article>
   );
 }
@@ -119,11 +121,13 @@ export function LibraryShelf({
   records,
   onBook,
   onViewAll,
+  showStatus = false,
 }: {
   title: string;
   records: Reading[];
   onBook: (book: Book) => void;
   onViewAll?: () => void;
+  showStatus?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   if (!records.length) return null;
@@ -166,7 +170,12 @@ export function LibraryShelf({
       </div>
       <div className="library-shelf-track" ref={track}>
         {records.map((record) => (
-          <ShelfBook record={record} onBook={onBook} key={record.bookId} />
+          <ShelfBook
+            record={record}
+            onBook={onBook}
+            showStatus={showStatus}
+            key={record.bookId}
+          />
         ))}
       </div>
       <div className="library-shelf-ledge" aria-hidden="true" />
@@ -189,7 +198,12 @@ export function LibraryShelves({
 }) {
   if (selected && customName)
     return (
-      <LibraryShelf title={customName} records={records} onBook={onBook} />
+      <LibraryShelf
+        title={customName}
+        records={records}
+        onBook={onBook}
+        showStatus
+      />
     );
   return (
     <div className="library-shelves">
