@@ -155,9 +155,14 @@ const { auditLayout } = require("./layout.cjs");
       .getByRole("link", { name: "Choose this edition", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Add to my library", exact: false })
+      .getByRole("button", { name: "Update reading", exact: false })
       .click();
     assert(page.url().includes("language=bg"));
+    assert.equal(await page.getByLabel("Page reached").inputValue(), "42");
+    assert.equal(
+      await page.getByLabel("Your private review").inputValue(),
+      "Keep my original notes",
+    );
     await page.getByLabel("Reading status").selectOption("Currently reading");
     await page.getByLabel("Page reached").fill("10");
     await page
@@ -170,10 +175,18 @@ const { auditLayout } = require("./layout.cjs");
       await (await context.request.get(base + "/api/library")).json()
     ).items;
     assert.equal(
-      library.find((r) => r.book.id === "gb_edition_0").review,
+      library.length,
+      1,
+      "Switching editions keeps one reading record per work",
+    );
+    assert.equal(
+      library.find((r) => r.book.id === "gb_edition_0"),
+      undefined,
+    );
+    assert.equal(
+      library.find((r) => r.book.id === "gb_edition_13").review,
       "Keep my original notes",
     );
-    assert.equal(library.find((r) => r.book.id === "gb_edition_0").page, 42);
     assert.equal(library.find((r) => r.book.id === "gb_edition_13").page, 10);
     await editions.locator("summary").first().click();
     await page
@@ -244,7 +257,7 @@ const { auditLayout } = require("./layout.cjs");
           "edition groups and paging",
           "language URL and reload",
           "desktop/mobile layouts",
-          "choose and save distinct edition preserving original notes",
+          "switch preferred edition while preserving private notes and one reading record",
           "no matching language",
           "Google edition import",
           "catalogue and author filters",

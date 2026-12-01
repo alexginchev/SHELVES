@@ -248,7 +248,7 @@ export async function refreshMonthlyEditions(
       const draft = editorialDraftSchema.parse(
         await dependencies.research(genre.name, month, count),
       );
-      const sources = draft.sources.filter((s) => {
+      const datedSources = draft.sources.filter((s) => {
         const time = Date.parse(s.date + "T00:00:00Z");
         return (
           s.date.startsWith(month + "-") &&
@@ -257,6 +257,9 @@ export async function refreshMonthlyEditions(
           time <= Date.now()
         );
       });
+      const sources = [
+        ...new Map(datedSources.map((source) => [source.url, source])).values(),
+      ];
       const publishers = new Set(
         sources.map((s) => new URL(s.url).hostname.replace(/^www\./, "")),
       );
@@ -281,6 +284,16 @@ export async function refreshMonthlyEditions(
       }
       if (books.length < count)
         throw new Error("Not enough verified books for publication.");
+      if (
+        new Set(
+          books.map((item) =>
+            new URL(item.sourceUrl).hostname.replace(/^www\./, ""),
+          ),
+        ).size < 2
+      )
+        throw new Error(
+          "The selected books need evidence from multiple sources.",
+        );
       const edition: MonthlyEdition = {
         month,
         genre: genre.id,
@@ -291,14 +304,27 @@ export async function refreshMonthlyEditions(
         books,
         publishedAt: Date.now(),
       };
-      await db.run(
-        "INSERT INTO monthly_editions (month,genre,payload,published_at) VALUES (?,?,?,?) ON CONFLICT(month,genre) DO NOTHING",
+      const publication = await db.run(
+        "INSERT INTO monthly_editions (month,genre,payload,published_at) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM monthly_editorial_jobs WHERE month=? AND genre=? AND lease_until=? AND lease_until>?) ON CONFLICT(month,genre) DO NOTHING",
         month,
         genre.id,
         JSON.stringify(edition),
         edition.publishedAt,
+        month,
+        genre.id,
+        leaseUntil,
+        Date.now(),
       );
-      report.push({ genre: genre.id, status: "published" });
+      const status = publication.changes
+        ? "published"
+        : (await db.get(
+              "SELECT month FROM monthly_editions WHERE month=? AND genre=?",
+              month,
+              genre.id,
+            ))
+          ? "already-published"
+          : "lease-lost";
+      report.push({ genre: genre.id, status });
     } catch {
       report.push({ genre: genre.id, status: "retry-later" });
       // Do not repeatedly spend on a rate limit, invalid response or thin evidence.

@@ -13,14 +13,21 @@ export function HeaderSearch() {
     [offset, setOffset] = useState(0);
   const [composing, setComposing] = useState(false),
     [revision, setRevision] = useState(0);
-  const [results, setResults] = useState<Results | null>(null),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [response, setResponse] = useState<{
+    key: string;
+    results: Results | null;
+    error: string;
+  } | null>(null);
   const root = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
   const immediate = useRef(false),
     panelId = useId();
   const term = query.trim();
+  const requestKey = JSON.stringify([term, language, offset, revision]);
+  const current = response?.key === requestKey ? response : null;
+  const results = current?.results || null;
+  const error = current?.error || "";
+  const busy = open && !composing && term.length >= 2 && !current;
   useEffect(() => {
     const close = () => setOpen(false);
     const outside = (event: PointerEvent) => {
@@ -34,12 +41,9 @@ export function HeaderSearch() {
     };
   }, []);
   useEffect(() => {
-    setResults(null);
-    setError("");
-    setBusy(false);
+    setResponse(null);
     if (!open || composing || term.length < 2) return;
     const controller = new AbortController();
-    setBusy(true);
     const timer = setTimeout(
       () => {
         api<Results>(
@@ -52,13 +56,12 @@ export function HeaderSearch() {
           },
         )
           .then((data) => {
-            if (!controller.signal.aborted) setResults(data);
+            if (!controller.signal.aborted)
+              setResponse({ key: requestKey, results: data, error: "" });
           })
           .catch((e) => {
-            if (!controller.signal.aborted) setError(e.message);
-          })
-          .finally(() => {
-            if (!controller.signal.aborted) setBusy(false);
+            if (!controller.signal.aborted)
+              setResponse({ key: requestKey, results: null, error: e.message });
           });
       },
       immediate.current ? 0 : 300,
@@ -68,7 +71,7 @@ export function HeaderSearch() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [term, language, offset, composing, revision, open]);
+  }, [requestKey, composing, open]);
   const close = () => {
     input.current?.focus();
     setOpen(false);

@@ -59,7 +59,11 @@ export function MonthlyEditions({
       });
     return () => controller.abort();
   }, [queryMonth, revision, active]);
-  const edition = data?.items.find((item) => item.genre === selected);
+  const edition = data?.items.find(
+    (item) =>
+      item.genre === selected &&
+      (!requestedMonth || item.month === requestedMonth),
+  );
   useEffect(() => {
     if (
       variant === "article" &&

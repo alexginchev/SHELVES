@@ -2,7 +2,37 @@
 
 Read this first when continuing on the main PC. API keys and the local database are deliberately excluded from Git; pulling this commit does not transfer or replace that PC's secrets or reading data.
 
-## Latest checkpoint: monthly genre editions on Home
+## Latest checkpoint: bug fixes and expanded verification
+
+The user requested more tests, a running app and a bug hunt. Added 11 unit/service
+regressions (56 passing tests, one cloud-only migration test skipped), expanded
+monthly/search browser checks, and `npm run test:live` for read-only checks against
+an already-running app. The live smoke script checks 16 route/viewport pairs,
+database readiness, browser exceptions and unexpected API errors. It reports the
+known missing-Google-key fallback separately rather than hiding arbitrary 503s.
+
+Fixed five reproduced bugs:
+- A monthly job could publish after its lease expired or was replaced. The final
+  database write now checks the same unexpired lease atomically.
+- A monthly list could cite only one publisher for its actual selected books while
+  supplying an unused second source. Selection now requires multiple source hosts.
+- Repeated research citations were published twice; source URLs are deduplicated.
+- An archive link for a missing month could show another month's article. Explicit
+  article URLs now require an exact genre/month match; current sidebar fallback
+  behavior is retained.
+- Search pagination could briefly label old results as the new page. Results and
+  errors now belong to their exact query/language/page/retry request key.
+
+Also refreshed older browser test steps for current labels, reader actions menus,
+collapsed conversations, existing cookie preferences, and the established single
+reading record per work when changing editions. These were outdated test steps,
+not reasons to revert current product behavior. Authentication, search, editions,
+notification history, safety/moderation, monthly articles and the full app browser
+regression passed. PostgreSQL coverage now includes monthly-editions tests through
+`npm run test:postgres`, but real cloud/provider checks still need the main PC's
+private configuration. No Render deployment or secret changes were made.
+
+## Previous checkpoint: monthly genre editions on Home
 
 Design follow-up: the user requested the editions under Readers to know, with a
 stronger design. Previews now live in that sidebar position, with a publication

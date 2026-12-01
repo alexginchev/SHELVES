@@ -34,6 +34,10 @@ const { auditLayout } = require("./layout.cjs");
     const ctx = await browser.newContext(),
       other = await browser.newContext(),
       admin = await browser.newContext();
+    for (const context of [ctx, other, admin])
+      await context.addInitScript(() =>
+        localStorage.setItem("shelvesCookieChoice", "essential"),
+      );
     async function register(c, name) {
       const r = await c.request.post(base + "/api/auth/register", {
         headers: { "X-Shelves-Request": "1" },
@@ -79,16 +83,17 @@ const { auditLayout } = require("./layout.cjs");
     assert.equal(note.status(), 201);
     await page.goto(base + "/#home");
     await page
-      .getByRole("button", { name: "Load older posts", exact: true })
+      .getByRole("button", { name: "Load more posts", exact: true })
       .click();
     const older = page
       .locator(".post-card")
       .filter({ hasText: "A public story for moderation testing" });
     await older.waitFor();
     assert.equal(await page.locator(".post-card").count(), 25);
-    await older.getByRole("button", { name: /appreciations/ }).click();
+    await older.getByRole("button", { name: /^Appreciate post/ }).click();
     await older.locator(".like-btn[aria-pressed=true]").waitFor();
     assert.equal(await page.locator(".post-card").count(), 25);
+    await older.locator(".post-conversation > summary").click();
     await older
       .getByRole("button", { name: "Edit comment", exact: true })
       .click();
@@ -131,12 +136,13 @@ const { auditLayout } = require("./layout.cjs");
       .waitFor({ state: "hidden" });
     await page.goto(base + "/#reader/" + b.id);
     await page
-      .getByRole("button", { name: "Load older posts", exact: true })
+      .getByRole("button", { name: "Load more posts", exact: true })
       .click();
     await older.waitFor();
     assert.equal(await page.locator(".post-card").count(), 25);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(base + "/#reader/" + b.id);
+    await page.getByLabel("More reader actions", { exact: true }).click();
     await page
       .getByRole("button", { name: "Mute reader", exact: true })
       .click();

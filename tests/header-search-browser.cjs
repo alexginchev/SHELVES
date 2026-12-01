@@ -69,6 +69,8 @@ async function assertUnifiedSearch(page, label) {
         fail = false;
         return route.abort();
       }
+      if (url.searchParams.get("startIndex") === "10")
+        await new Promise((resolve) => setTimeout(resolve, 300));
       const items =
         term === "missing"
           ? []
@@ -130,6 +132,12 @@ async function assertUnifiedSearch(page, label) {
       });
     }
     await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByText("Finding books…", { exact: true }).waitFor();
+    assert.equal(
+      await page.locator(".quick-search-result").count(),
+      0,
+      "A new search page must not display the old page's books",
+    );
     await page.getByText("Page 2", { exact: true }).waitFor();
     assert.equal(await page.locator(".quick-search-result").count(), 1);
     await page

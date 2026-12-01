@@ -52,6 +52,12 @@ Reading records, shelves, and private reviews are owner-only. Display names, use
 
 ## Verification
 
+With the app already running, `npm run test:live` checks its public pages at
+desktop and phone widths without creating accounts or changing reading data.
+It records expected missing-provider configuration separately from unexpected
+server failures. Fixture browser checks include `npm run test:monthly:browser`
+and `npm run test:search:browser`. Cloud tests require private configuration.
+
 ```powershell
 npm run check
 npm test

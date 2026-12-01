@@ -245,6 +245,32 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
     await page.waitForFunction(
       () => document.activeElement?.id === "monthly-rail-title",
     );
+    await page.goto(base + "/#home?edition=mystery&month=2020-02");
+    section = page.locator(".monthly-article");
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector(".monthly-article")
+          ?.getAttribute("aria-busy") === "false",
+    );
+    assert.equal(
+      await section.locator(".monthly-edit-books > li").count(),
+      0,
+      "An unavailable archive month must not silently open another month's edition",
+    );
+    assert(
+      (await section.textContent()).includes("That edition is not available"),
+    );
+    assert.equal(
+      await page
+        .locator(".monthly-rail")
+        .getByRole("link", { name: /Read Fantasy/ })
+        .count(),
+      1,
+      "An archived article must leave the current sidebar available",
+    );
+    await page.goto(base + "/#home");
+    section = page.locator(".monthly-rail");
     mode = "empty";
     await page.reload();
     await section.getByText("First edition coming soon").first().waitFor();

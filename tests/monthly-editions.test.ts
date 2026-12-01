@@ -5,6 +5,7 @@ import { testDatabase } from "./database.ts";
 import {
   monthlyEditions,
   refreshMonthlyEditions,
+  startMonthlyEditor,
   type EditorialDraft,
 } from "../server/monthly-editions.ts";
 import type { Book } from "../shared/types.ts";
@@ -54,6 +55,253 @@ function book(title: string): Book {
   };
 }
 const options = { month, genres: ["fantasy"] as "fantasy"[] };
+
+test("monthly publication requires source diversity among the books actually selected", async () => {
+  const db = await testDatabase();
+  try {
+    const report = await refreshMonthlyEditions(db, {
+      ...options,
+      dependencies: {
+        research: async () => ({
+          ...draft(),
+          books: draft().books.map((p) => ({
+            ...p,
+            sourceUrl: "https://first.example/chart",
+          })),
+        }),
+        resolve: async (_db, p) => book(p.title),
+      },
+    });
+    assert.equal(report[0].status, "retry-later");
+    assert.deepEqual((await monthlyEditions(db, month)).items, []);
+  } finally {
+    await db.close();
+  }
+});
+
+test("monthly citations are deduplicated before publication", async () => {
+  const db = await testDatabase();
+  try {
+    const report = await refreshMonthlyEditions(db, {
+      ...options,
+      dependencies: {
+        research: async () => ({
+          ...draft(),
+          sources: [...draft().sources, draft().sources[0]],
+        }),
+        resolve: async (_db, p) => book(p.title),
+      },
+    });
+    assert.equal(report[0].status, "published");
+    const sources = (await monthlyEditions(db, month)).items[0].sources;
+    assert.equal(sources.length, 2);
+    assert.equal(new Set(sources.map((s) => s.url)).size, sources.length);
+  } finally {
+    await db.close();
+  }
+});
+
+test("a monthly job that loses its lease cannot publish over its successor", async () => {
+  const db = await testDatabase();
+  let stolen = false;
+  const successorLease = Date.now() + 60 * 60 * 1000;
+  try {
+    const report = await refreshMonthlyEditions(db, {
+      ...options,
+      dependencies: {
+        research: async () => draft(),
+        resolve: async (_db, p) => {
+          if (!stolen) {
+            stolen = true;
+            await db.run(
+              "UPDATE monthly_editorial_jobs SET lease_until=? WHERE month=? AND genre=?",
+              successorLease,
+              month,
+              "fantasy",
+            );
+          }
+          return book(p.title);
+        },
+      },
+    });
+    assert.equal(report[0].status, "lease-lost");
+    assert.deepEqual((await monthlyEditions(db, month)).items, []);
+    assert.equal(
+      Number(
+        (
+          await db.get<{ lease_until: number }>(
+            "SELECT lease_until FROM monthly_editorial_jobs WHERE month=? AND genre=?",
+            month,
+            "fantasy",
+          )
+        )?.lease_until,
+      ),
+      successorLease,
+    );
+  } finally {
+    await db.close();
+  }
+});
+
+test("monthly editions never publish a partial 30-book selection", async () => {
+  const db = await testDatabase();
+  try {
+    const report = await refreshMonthlyEditions(db, {
+      ...options,
+      count: 30,
+      dependencies: {
+        research: async () => draft(),
+        resolve: async (_db, p) =>
+          p.title.endsWith("29") ? null : book(p.title),
+      },
+    });
+    assert.equal(report[0].status, "retry-later");
+    assert.deepEqual((await monthlyEditions(db, month)).items, []);
+  } finally {
+    await db.close();
+  }
+});
+
+test("an expired monthly lease cannot publish even if no successor has started", async () => {
+  const db = await testDatabase();
+  let expired = false;
+  try {
+    const report = await refreshMonthlyEditions(db, {
+      ...options,
+      dependencies: {
+        research: async () => draft(),
+        resolve: async (_db, p) => {
+          if (!expired) {
+            expired = true;
+            await db.run(
+              "UPDATE monthly_editorial_jobs SET lease_until=? WHERE month=? AND genre=?",
+              Date.now() - 1,
+              month,
+              "fantasy",
+            );
+          }
+          return book(p.title);
+        },
+      },
+    });
+    assert.equal(report[0].status, "lease-lost");
+    assert.deepEqual((await monthlyEditions(db, month)).items, []);
+  } finally {
+    await db.close();
+  }
+});
+
+test("Groq rate limits back off without calling Google or publishing an empty edition", async () => {
+  const db = await testDatabase();
+  const previousFetch = globalThis.fetch;
+  const previousGroq = process.env.GROQ_API_KEY,
+    previousGoogle = process.env.GOOGLE_BOOKS_API_KEY;
+  let requests = 0;
+  try {
+    process.env.GROQ_API_KEY = "fixture-groq";
+    process.env.GOOGLE_BOOKS_API_KEY = "fixture-google";
+    globalThis.fetch = async (input) => {
+      requests++;
+      assert.equal(new URL(String(input)).hostname, "api.groq.com");
+      return Response.json({ error: "Provider rate limit" }, { status: 429 });
+    };
+    assert.equal(
+      (await refreshMonthlyEditions(db, options))[0].status,
+      "retry-later",
+    );
+    assert.equal(
+      (await refreshMonthlyEditions(db, options))[0].status,
+      "waiting",
+    );
+    assert.equal(requests, 1);
+    assert.deepEqual((await monthlyEditions(db, month)).items, []);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousGroq === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = previousGroq;
+    if (previousGoogle === undefined) delete process.env.GOOGLE_BOOKS_API_KEY;
+    else process.env.GOOGLE_BOOKS_API_KEY = previousGoogle;
+    await db.close();
+  }
+});
+
+for (const [label, date, url] of [
+  ["impossible calendar dates", "2020-01-99", "https://first.example/chart"],
+  ["future source dates", "2099-01-01", "https://first.example/chart"],
+  ["unencrypted source links", "2020-01-01", "http://first.example/chart"],
+  [
+    "credentials embedded in source links",
+    "2020-01-01",
+    "https://user:password@first.example/chart",
+  ],
+])
+  test(`monthly research rejects ${label} before any Google verification`, async () => {
+    const db = await testDatabase();
+    let verifications = 0;
+    try {
+      const report = await refreshMonthlyEditions(db, {
+        ...options,
+        dependencies: {
+          research: async () => ({
+            ...draft(),
+            sources: [
+              { ...draft().sources[0], date, url },
+              { ...draft().sources[1], date },
+            ],
+          }),
+          resolve: async (_db, p) => {
+            verifications++;
+            return book(p.title);
+          },
+        },
+      });
+      assert.equal(report[0].status, "retry-later");
+      assert.equal(verifications, 0);
+      assert.deepEqual((await monthlyEditions(db, month)).items, []);
+    } finally {
+      await db.close();
+    }
+  });
+
+test("the monthly scheduler stays idle without its explicit opt-in and both keys", async () => {
+  const db = await testDatabase();
+  const previous = {
+    enabled: process.env.MONTHLY_EDITIONS_ENABLED,
+    groq: process.env.GROQ_API_KEY,
+    google: process.env.GOOGLE_BOOKS_API_KEY,
+  };
+  const previousFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    throw Error("No network expected");
+  };
+  try {
+    for (const [enabled, groq, google] of [
+      ["false", "key", "key"],
+      ["true", "", "key"],
+      ["true", "key", ""],
+    ]) {
+      process.env.MONTHLY_EDITIONS_ENABLED = enabled;
+      process.env.GROQ_API_KEY = groq;
+      process.env.GOOGLE_BOOKS_API_KEY = google;
+      await startMonthlyEditor(db)();
+    }
+    assert.equal(calls, 0);
+    assert.deepEqual((await monthlyEditions(db)).items, []);
+  } finally {
+    for (const [name, value] of [
+      ["MONTHLY_EDITIONS_ENABLED", previous.enabled],
+      ["GROQ_API_KEY", previous.groq],
+      ["GOOGLE_BOOKS_API_KEY", previous.google],
+    ]) {
+      if (value === undefined) delete process.env[name!];
+      else process.env[name!] = value;
+    }
+    globalThis.fetch = previousFetch;
+    await db.close();
+  }
+});
 
 test("monthly provider flow requires browser search, then verifies each title with Google", async () => {
   const db = await testDatabase();

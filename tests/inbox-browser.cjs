@@ -35,6 +35,9 @@ const { auditLayout } = require("./layout.cjs");
     const context = await browser.newContext(),
       page = await context.newPage(),
       errors = [];
+    await context.addInitScript(() =>
+      localStorage.setItem("shelvesCookieChoice", "essential"),
+    );
     page.on("pageerror", (e) => errors.push(e.message));
     assert.equal(
       (
