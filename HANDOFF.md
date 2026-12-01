@@ -4,6 +4,13 @@ Read this first when continuing on the main PC. API keys and the local database 
 
 ## Latest checkpoint: monthly genre editions on Home
 
+Design follow-up: the user requested the editions under Readers to know, with a
+stronger design. Previews now live in that sidebar position, with a publication
+masthead, large Cabinet headline, featured cover spread and compact genre index.
+Only selected articles appear in the main column. Below 1200px the sidebar follows
+the feed, retaining Readers to know above the edit; article/genre links remain
+available on phones. Shared Cover and BookCard remain the rendering owners.
+
 The user added public monthly genre lists/articles to the Home brief: Groq should
 search for trending books each month, then Google Books verifies real editions.
 This feature is implemented and prepared for keys, without deploying or enabling

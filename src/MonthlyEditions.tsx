@@ -10,7 +10,13 @@ import { BookCard, Cover, ErrorMessage, Icon } from "./components";
 import type { Book } from "../shared/types";
 import "./monthly-editions.css";
 
-export function MonthlyEditions({ onBook }: { onBook: (book: Book) => void }) {
+export function MonthlyEditions({
+  onBook,
+  variant = "article",
+}: {
+  onBook: (book: Book) => void;
+  variant?: "rail" | "article";
+}) {
   const [data, setData] = useState<EditionResponse | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
@@ -21,17 +27,20 @@ export function MonthlyEditions({ onBook }: { onBook: (book: Book) => void }) {
   const filters = new URLSearchParams(params);
   const selected = filters.get("edition");
   const requestedMonth = filters.get("month");
+  const queryMonth = variant === "article" ? requestedMonth : null;
+  const active = variant === "rail" || Boolean(selected);
   useEffect(() => {
     const update = () => setParams(location.hash.split("?")[1] || "");
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
   useEffect(() => {
+    if (!active) return;
     const controller = new AbortController();
     setBusy(true);
     setError("");
     api<EditionResponse>(
-      `/monthly-editions${requestedMonth ? `?month=${encodeURIComponent(requestedMonth)}` : ""}`,
+      `/monthly-editions${queryMonth ? `?month=${encodeURIComponent(queryMonth)}` : ""}`,
       {
         signal: AbortSignal.any([
           controller.signal,
@@ -49,25 +58,168 @@ export function MonthlyEditions({ onBook }: { onBook: (book: Book) => void }) {
         if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
-  }, [requestedMonth, revision]);
+  }, [queryMonth, revision, active]);
   const edition = data?.items.find((item) => item.genre === selected);
   useEffect(() => {
-    if (!busy && (selected || previousSelection.current))
-      heading.current?.focus();
+    if (
+      variant === "article" &&
+      !busy &&
+      (selected || previousSelection.current)
+    )
+      (selected
+        ? heading.current
+        : document.getElementById("monthly-rail-title")
+      )?.focus();
     if (!busy) previousSelection.current = selected;
-  }, [selected, busy]);
+  }, [selected, busy, variant]);
+
+  if (!active) return null;
+  const retry = error ? (
+    <div className="monthly-edit-error">
+      <ErrorMessage message={error} />
+      <button
+        type="button"
+        className="text-button"
+        onClick={() => setRevision((n) => n + 1)}
+        disabled={busy}
+      >
+        {busy ? "Trying again…" : "Try again"}
+      </button>
+    </div>
+  ) : null;
+
+  if (variant === "rail") {
+    const featured =
+      data?.items.find((item) => item.genre === "fantasy") || data?.items[0];
+    return (
+      <section
+        className="monthly-rail"
+        aria-labelledby="monthly-rail-title"
+        aria-busy={busy}
+      >
+        <header className="monthly-rail-masthead">
+          <span>SHELVES / MONTHLY</span>
+          <span>
+            {data
+              ? new Date(`${data.month}-01T12:00:00Z`).toLocaleDateString(
+                  "en",
+                  { month: "short", year: "numeric", timeZone: "UTC" },
+                )
+              : "THE NEXT ISSUE"}
+          </span>
+        </header>
+        <div className="monthly-rail-heading">
+          <h2 id="monthly-rail-title" tabIndex={-1}>
+            The reading
+            <br />
+            edit<span>.</span>
+          </h2>
+          <p>
+            Good books.
+            <br />A fresh perspective.
+          </p>
+        </div>
+        {busy && !data && (
+          <p className="monthly-rail-status" role="status">
+            Opening this month’s editions…
+          </p>
+        )}
+        {retry}
+        {featured && (
+          <a
+            className="monthly-rail-feature"
+            href={`#home?edition=${featured.genre}&month=${featured.month}`}
+            aria-label={featured.title}
+          >
+            <div className="monthly-rail-feature-art" aria-hidden="true">
+              {featured.books.slice(0, 3).map(({ book }) => (
+                <Cover key={book.id} book={book} />
+              ))}
+            </div>
+            <div className="monthly-rail-feature-copy">
+              <span className="monthly-rail-kicker">
+                IN FOCUS /{" "}
+                {editorialGenres.find((g) => g.id === featured.genre)?.name}
+              </span>
+              <h3>{featured.title}</h3>
+              <span className="monthly-rail-feature-foot">
+                {featured.books.length} books to explore{" "}
+                <Icon name="arrowUpRight" />
+              </span>
+            </div>
+          </a>
+        )}
+        {data && (
+          <div className="monthly-rail-genres">
+            {editorialGenres.map((genre) => {
+              const item = data.items.find(
+                (edition) => edition.genre === genre.id,
+              );
+              const content = (
+                <>
+                  <span className="monthly-rail-genre-copy">
+                    <strong>{genre.name}</strong>
+                    <small>
+                      {item
+                        ? `${item.books.length} books · ${editionLabel(item.month)}`
+                        : "First edition coming soon"}
+                    </small>
+                  </span>
+                  {item ? (
+                    <Icon name="arrowUpRight" />
+                  ) : (
+                    <span className="monthly-rail-wait" aria-hidden="true">
+                      —
+                    </span>
+                  )}
+                </>
+              );
+              return item ? (
+                <a
+                  key={genre.id}
+                  className="monthly-rail-genre"
+                  href={`#home?edition=${genre.id}&month=${item.month}`}
+                  aria-label={`Read ${genre.name}: ${item.title}`}
+                >
+                  {content}
+                </a>
+              ) : (
+                <div key={genre.id} className="monthly-rail-genre is-pending">
+                  {content}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <footer className="monthly-rail-footer">
+          <span className="monthly-rail-colophon" aria-hidden="true">
+            S.
+          </span>
+          <p>
+            A new month. A new shelf.
+            <br />
+            <span>20–30 books in every genre edit.</span>
+          </p>
+        </footer>
+      </section>
+    );
+  }
 
   return (
     <section
-      className="monthly-edit"
+      className="monthly-edit monthly-article"
       aria-labelledby="monthly-edit-title"
       aria-busy={busy}
     >
       <header className="monthly-edit-heading">
         <div>
-          <p className="monthly-edit-eyebrow">THE SHELVES MONTHLY</p>
+          <p className="monthly-edit-eyebrow">
+            THE SHELVES MONTHLY /{" "}
+            {editorialGenres.find((g) => g.id === selected)?.name ||
+              "READING EDITIONS"}
+          </p>
           <h2 id="monthly-edit-title" ref={heading} tabIndex={-1}>
-            {edition ? edition.title : "What’s finding its readers"}
+            {edition ? edition.title : "Opening the reading edit"}
           </h2>
         </div>
         {data && (
@@ -82,27 +234,15 @@ export function MonthlyEditions({ onBook }: { onBook: (book: Book) => void }) {
           : "A monthly reading edit: the books gathering attention, one genre at a time."}
       </p>
       {busy && !data && <p role="status">Opening the monthly editions…</p>}
-      {error && (
-        <div className="monthly-edit-error">
-          <ErrorMessage message={error} />
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => setRevision((n) => n + 1)}
-            disabled={busy}
-          >
-            {busy ? "Trying again…" : "Try again"}
-          </button>
-        </div>
-      )}
+      {retry}
       {edition ? (
         <>
           <a className="monthly-edit-back" href="#home">
             ← All genre editions
           </a>
           <div className="monthly-edit-byline">
-            Researched with Groq · Editions verified with Google Books ·{" "}
-            {edition.books.length} books
+            A Shelves reading edit · {edition.books.length} books · Refreshed
+            monthly
           </div>
           {edition.month !== editionMonth() && (
             <p className="monthly-edit-archive" role="status">
@@ -115,11 +255,6 @@ export function MonthlyEditions({ onBook }: { onBook: (book: Book) => void }) {
               <p key={i}>{paragraph}</p>
             ))}
           </div>
-          <p className="monthly-edit-method">
-            Selections reflect interest in the cited sources, rather than a
-            universal sales ranking. Read the sources for their dates and
-            markets.
-          </p>
           <ol
             className="monthly-edit-books"
             aria-label={`${edition.books.length} ${editorialGenres.find((g) => g.id === edition.genre)?.name} books`}
@@ -141,6 +276,10 @@ export function MonthlyEditions({ onBook }: { onBook: (book: Book) => void }) {
           <details className="monthly-edit-sources">
             <summary>Sources & research notes</summary>
             <p>
+              Selections reflect interest in the linked reporting. Each source
+              supplies its own dates and market.
+            </p>
+            <p>
               AI-researched and written, with linked reporting. Book details are
               matched to Google Books. Published{" "}
               {new Date(edition.publishedAt).toLocaleDateString("en")}.
@@ -161,76 +300,11 @@ export function MonthlyEditions({ onBook }: { onBook: (book: Book) => void }) {
             </ul>
           </details>
         </>
-      ) : data ? (
-        <>
-          {selected && (
-            <p role="status">
-              That edition is not available. Explore the genres below.
-            </p>
-          )}
-          <div className="monthly-edit-genres">
-            {editorialGenres.map((genre) => {
-              const item = data.items.find(
-                (edition) => edition.genre === genre.id,
-              );
-              return (
-                <article
-                  className={`monthly-genre ${item ? "is-published" : ""}`}
-                  key={genre.id}
-                >
-                  <div className="monthly-genre-copy">
-                    <span className="monthly-genre-name">{genre.name}</span>
-                    <h3>
-                      {item ? (
-                        <a
-                          href={`#home?edition=${genre.id}&month=${item.month}`}
-                        >
-                          {item.title}
-                        </a>
-                      ) : (
-                        genre.line
-                      )}
-                    </h3>
-                    {item ? (
-                      <>
-                        <p>{item.introduction}</p>
-                        <a
-                          className="monthly-genre-read"
-                          href={`#home?edition=${genre.id}&month=${item.month}`}
-                        >
-                          Read the edit · {item.books.length} books{" "}
-                          <Icon name="arrowUpRight" />
-                        </a>
-                        {item.month !== data.month && (
-                          <small className="monthly-genre-status">
-                            {editionLabel(item.month)} edition · New edition
-                            coming soon
-                          </small>
-                        )}
-                      </>
-                    ) : (
-                      <p className="monthly-genre-status">
-                        First edition coming soon
-                      </p>
-                    )}
-                  </div>
-                  {item && (
-                    <div className="monthly-genre-covers" aria-hidden="true">
-                      {item.books.slice(0, 3).map(({ book }) => (
-                        <Cover key={book.id} book={book} />
-                      ))}
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-          <p className="monthly-edit-method">
-            New editions each month, with 20–30 books, a short read and sources
-            to explore. Published editions stay available while the next is
-            being researched.
-          </p>
-        </>
+      ) : data && !busy && !error ? (
+        <p role="status">
+          That edition is not available yet. Choose a published genre from the
+          reading edit.
+        </p>
       ) : null}
     </section>
   );

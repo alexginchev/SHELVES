@@ -1858,6 +1858,7 @@ export function App() {
                   )}
                 </button>
               </section>
+              {!loading && view === "home" ? <MonthlyEditions variant="rail" onBook={openBookPage} /> : null}
             </aside>
           </div>
           <SiteFooter />

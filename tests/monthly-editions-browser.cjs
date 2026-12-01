@@ -8,13 +8,13 @@ const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const assert = require("node:assert/strict");
 const { auditLayout } = require("./layout.cjs");
-async function monthlyContrast(page) {
+async function monthlyContrast(page, selector = ".monthly-rail") {
   for (const theme of ["dark", "light"]) {
     await page.evaluate(
       (theme) => (document.documentElement.dataset.theme = theme),
       theme,
     );
-    const failures = await page.locator(".monthly-edit").evaluate((root) => {
+    const failures = await page.locator(selector).evaluate((root) => {
       const luminance = (color) => {
         const c = color
           .match(/[\d.]+/g)
@@ -153,48 +153,42 @@ async function monthlyContrast(page) {
       });
     });
     await page.goto(base + "/#home");
-    const section = page.locator(".monthly-edit");
-    await section.getByText("THE SHELVES MONTHLY").waitFor();
-    await section.locator(".monthly-genre").first().waitFor();
-    assert.equal(await section.locator(".monthly-genre").count(), 6);
+    let section = page.locator(".monthly-rail");
+    await section.getByText("SHELVES / MONTHLY").waitFor();
+    await section.locator(".monthly-rail-genre").first().waitFor();
+    assert.equal(await section.locator(".monthly-rail-genre").count(), 6);
+    assert(
+      await section.evaluate(
+        (e) =>
+          e.parentElement.classList.contains("right-rail") &&
+          e.previousElementSibling.classList.contains("people-card"),
+      ),
+    );
+    assert.equal(await page.locator(".feed-column > .monthly-edit").count(), 0);
     await monthlyContrast(page);
     mkdirSync("test-results", { recursive: true });
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 950 });
       await section.scrollIntoViewIfNeeded();
       await auditLayout(page, `Monthly previews at ${width}`);
-      const overlap = await section
-        .locator(".monthly-genre.is-published")
-        .evaluateAll((rows) =>
-          rows
-            .map((row) => {
-              const copy = row
-                .querySelector(".monthly-genre-copy")
-                .getBoundingClientRect();
-              const jacketLeft = Math.min(
-                ...[...row.querySelectorAll(".monthly-genre-covers > *")].map(
-                  (e) => e.getBoundingClientRect().left,
-                ),
-              );
-              return { copyRight: copy.right, jacketLeft };
-            })
-            .filter((row) => row.copyRight > row.jacketLeft),
-        );
-      assert.deepEqual(
-        overlap,
-        [],
-        `Monthly jackets must not overlap copy at ${width}`,
-      );
       assert(await section.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
       if (width === 390)
         await section.screenshot({
           path: "test-results/monthly-preview-mobile.png",
         });
+      if (width === 1440)
+        await page
+          .locator(".right-rail")
+          .screenshot({ path: "test-results/monthly-sidebar-desktop.png" });
     }
     await page.setViewportSize({ width: 1280, height: 950 });
-    const open = section.getByRole("link", { name: /Fantasy: stories/ });
+    const open = section.getByRole("link", {
+      name: "Fantasy: stories finding their readers",
+      exact: true,
+    });
     await open.focus();
     await page.keyboard.press("Enter");
+    section = page.locator(".monthly-article");
     await section.locator(".monthly-edit-books > li").first().waitFor();
     assert.equal(await section.locator(".monthly-edit-books > li").count(), 20);
     assert.equal(
@@ -208,30 +202,53 @@ async function monthlyContrast(page) {
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 950 });
       await auditLayout(page, `Monthly article at ${width}`);
+      assert(
+        await section
+          .locator(".book-tile")
+          .first()
+          .evaluate(
+            (tile) =>
+              Math.abs(
+                tile.querySelector("h3").getBoundingClientRect().left -
+                  tile.querySelector(":scope > p").getBoundingClientRect().left,
+              ) < 1,
+          ),
+        "Book author aligns with its title",
+      );
       assert(await section.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
     }
     await page.setViewportSize({ width: 1280, height: 950 });
     await section.screenshot({
       path: "test-results/monthly-article-desktop.png",
     });
+    await page.locator("#monthly-edit-title").scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: "test-results/monthly-article-viewport.png",
+    });
     await section.getByText("Sources & research notes").click();
     await section
       .getByRole("link", { name: "A dated bookseller chart from the fixture" })
       .waitFor();
-    await monthlyContrast(page);
+    await monthlyContrast(page, ".monthly-article");
     await section
       .getByRole("link", { name: `Open ${seed.title}`, exact: true })
       .click();
     await page.waitForURL(`**/#book/${seed.id}`);
     await page.goto(base + "/#home");
-    await section.getByRole("link", { name: /Romance: stories/ }).click();
+    section = page.locator(".monthly-rail");
+    await section.getByRole("link", { name: /Read Romance/ }).click();
+    section = page.locator(".monthly-article");
     await section.locator(".monthly-edit-books > li").first().waitFor();
     assert.equal(await section.locator(".monthly-edit-books > li").count(), 30);
     await section.getByRole("link", { name: "← All genre editions" }).click();
+    section = page.locator(".monthly-rail");
+    await page.waitForFunction(
+      () => document.activeElement?.id === "monthly-rail-title",
+    );
     mode = "empty";
     await page.reload();
     await section.getByText("First edition coming soon").first().waitFor();
-    assert.equal(await section.locator(".monthly-genre-read").count(), 0);
+    assert.equal(await section.locator("a.monthly-rail-genre").count(), 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 320, height: 950 });
     await auditLayout(page, "Monthly empty state at 320px with reduced motion");
@@ -240,8 +257,8 @@ async function monthlyContrast(page) {
     await section.getByRole("button", { name: "Try again" }).waitFor();
     mode = "loading";
     await section.getByRole("button", { name: "Try again" }).click();
-    await section.getByText("Opening the monthly editions…").waitFor();
-    await section.locator(".monthly-genre").first().waitFor();
+    await section.getByText("Opening this month’s editions…").waitFor();
+    await section.locator(".monthly-rail-genre").first().waitFor();
     assert.deepEqual(errors, []);
     console.log(
       "Monthly browser checks passed: previews, 20/30-book articles, links, reload, keyboard, themes, narrow layout, empty/error/loading/retry and reduced motion.",

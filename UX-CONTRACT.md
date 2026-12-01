@@ -52,6 +52,13 @@ preferences or private records to providers. Old editions are explicitly dated;
 Browser evidence: `tests/monthly-editions-browser.cjs`; service/provider evidence:
 `tests/monthly-editions.test.ts`. Live source relevance still needs evaluation.
 
+The rail variant owns compact previews directly below Readers to know. The article
+variant renders only for a selected edition in the main Home column; the sidebar
+remains available while reading. Returning to all editions focuses the sidebar
+heading. At narrow widths the sidebar stacks after the feed rather than becoming
+inaccessible. Rail previews always query current editions; viewing an archived
+article does not replace the sidebar with archived results.
+
 | Capability | Canonical owner | Source of truth | Allowed variants | Verification |
 |---|---|---|---|---|
 | Navigation | src/App.tsx hash views | Shared route state and this contract | Sidebar, bottom bar, secondary links | Browser flow and reload |
