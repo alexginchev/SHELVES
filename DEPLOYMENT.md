@@ -50,6 +50,7 @@ Supabase settings, preventing accidental use of an ephemeral hosted database.
 | PUBLIC_ORIGIN | Exact HTTPS app address, without a trailing slash |
 | SUPABASE_URL | Your Supabase project's https://...supabase.co URL |
 | SUPABASE_DATABASE_URL | The private Postgres connection string from Supabase > Connect |
+| SUPABASE_CA_CERT_BASE64 | If needed, a base64 encoding of the project's public PEM CA certificate |
 | GOOGLE_BOOKS_API_KEY | Your server's Google Books API key |
 | GROQ_API_KEY | Your Groq API key |
 
@@ -63,7 +64,10 @@ Use the Supabase Session pooler connection string if the hosting network needs
 IPv4. Use the same project in both Supabase variables. If Supabase requires a
 custom CA, download it from Supabase, add a Render Secret File named
 `supabase-ca.crt`, and set SUPABASE_CA_CERT to `/etc/secrets/supabase-ca.crt`.
-Never disable certificate verification. SUPABASE_PUBLISHABLE_KEY is used by the
+Alternatively, set `SUPABASE_CA_CERT_BASE64` to a base64 encoding of that same
+public PEM certificate in the service Environment page. The app decodes it in
+memory and still verifies the database server certificate. Never disable
+certificate verification. SUPABASE_PUBLISHABLE_KEY is used by the
 optional local diagnostic script, not by the app's runtime database connection.
 
 Blueprint secret prompts apply on initial creation only. Later key changes belong

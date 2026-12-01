@@ -25,6 +25,19 @@ export function supabasePool(schema?: string) {
     );
   for (const key of ["sslmode", "sslcert", "sslkey", "sslrootcert", "options"])
     uri.searchParams.delete(key);
+  let ca: string | undefined;
+  if (process.env.SUPABASE_CA_CERT)
+    ca = readFileSync(process.env.SUPABASE_CA_CERT, "utf8");
+  else if (process.env.SUPABASE_CA_CERT_BASE64) {
+    ca = Buffer.from(process.env.SUPABASE_CA_CERT_BASE64, "base64").toString(
+      "utf8",
+    );
+    if (
+      !ca.includes("-----BEGIN CERTIFICATE-----") ||
+      !ca.includes("-----END CERTIFICATE-----")
+    )
+      throw new Error("Supabase CA certificate is invalid.");
+  }
   const pool = new Pool({
     connectionString: uri.toString(),
     max: 5,
@@ -39,9 +52,7 @@ export function supabasePool(schema?: string) {
     statement_timeout: 15000,
     ssl: {
       rejectUnauthorized: true,
-      ...(process.env.SUPABASE_CA_CERT
-        ? { ca: readFileSync(process.env.SUPABASE_CA_CERT, "utf8") }
-        : {}),
+      ...(ca ? { ca } : {}),
     },
   });
   pool.on("error", (error) =>
