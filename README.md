@@ -52,6 +52,9 @@ Reading records, shelves, and private reviews are owner-only. Display names, use
 
 ## Verification
 
+`npm run test:list-order:browser` checks collection spacing and drag ordering,
+including touch, keyboard, save recovery and automatic dialog scrolling.
+
 With the app already running, `npm run test:live` checks its public pages at
 desktop and phone widths without creating accounts or changing reading data.
 It records expected missing-provider configuration separately from unexpected

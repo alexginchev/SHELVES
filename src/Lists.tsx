@@ -12,6 +12,8 @@ import {
 import { ListBookPicker } from "./ListBookPicker";
 import { PageNavigation, useNumberedPage } from "./NumberedPages";
 import { ListDiscussion } from "./ListDiscussion";
+import { SortableBooks } from "./SortableBooks";
+import "./book-lists.css";
 
 export function Lists({
   id,
@@ -91,7 +93,7 @@ export function Lists({
   }
   return (
     <>
-      <section className="view-panel list-page">
+      <section className={`view-panel list-page ${id ? "list-detail" : ""}`}>
         <div className="visual-page-heading">
           <span className="page-emblem" aria-hidden="true">
             <Icon name="shelves" />
@@ -101,12 +103,14 @@ export function Lists({
               {current?.title ||
                 (id ? "A reader’s collection" : "Book collections")}
             </h2>
-            <p className="view-intro">
-              {current?.description ||
-                (id
-                  ? ""
-                  : "Your collections and discoveries from other readers.")}
-            </p>
+            {(current?.description || !id) && (
+              <p className="view-intro">
+                {current?.description ||
+                  (id
+                    ? ""
+                    : "Your collections and discoveries from other readers.")}
+              </p>
+            )}
           </div>
         </div>
         <div className="list-actions visual-toolbar">
@@ -142,7 +146,9 @@ export function Lists({
               {current.visibility === "private"
                 ? "Private · Only you"
                 : "Public"}{" "}
-              · {current.books.length} books · {current.displayName}
+              · {current.books.length}{" "}
+              {current.books.length === 1 ? "book" : "books"} ·{" "}
+              {current.displayName}
             </span>
           ) : null}
           {current?.userId === user?.id && current ? (
@@ -199,11 +205,22 @@ export function Lists({
           <p role="status">Opening book lists…</p>
         ) : current ? (
           current.books.length ? (
-            <div className="book-grid collection-books">
-              {current.books.map((book) => (
-                <BookCard key={book.id} book={book} onOpen={onBook} />
+            <ol
+              className="list-detail-books"
+              aria-label="Books in this collection"
+            >
+              {current.books.map((book, index) => (
+                <li key={book.id}>
+                  <span
+                    className="list-book-number"
+                    aria-label={`Position ${index + 1}`}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <BookCard book={book} onOpen={onBook} />
+                </li>
               ))}
-            </div>
+            </ol>
           ) : (
             <p className="empty-state">
               No books yet. This collection is waiting for its first story.
@@ -354,11 +371,6 @@ export function ListEditor({
     fieldsDirty ||
     JSON.stringify(books.map((b) => b.id)) !==
       JSON.stringify((list?.books || []).map((b) => b.id));
-  function move(index: number, offset: number) {
-    const next = [...books];
-    [next[index], next[index + offset]] = [next[index + offset], next[index]];
-    setBooks(next);
-  }
   return (
     <Dialog
       title={list ? "Edit book list" : "Create a book list"}
@@ -440,46 +452,7 @@ export function ListEditor({
             notes stay private.
           </p>
           <h3>Books in order ({books.length}/50)</h3>
-          <ol className="list-editor-books">
-            {books.map((book, index) => (
-              <li key={book.id}>
-                <span>
-                  {book.title}
-                  <small>{book.author}</small>
-                </span>
-                <div className="list-actions">
-                  <button
-                    type="button"
-                    className="outline-btn"
-                    disabled={index === 0}
-                    aria-label={`Move ${book.title} up`}
-                    onClick={() => move(index, -1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    className="outline-btn"
-                    disabled={index === books.length - 1}
-                    aria-label={`Move ${book.title} down`}
-                    onClick={() => move(index, 1)}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    className="plain-link"
-                    aria-label={`Remove ${book.title}`}
-                    onClick={() =>
-                      setBooks(books.filter((b) => b.id !== book.id))
-                    }
-                  >
-                    Remove
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <SortableBooks books={books} onChange={setBooks} disabled={busy} />
           {!books.length ? (
             <p>Add books below, or save an empty collection for later.</p>
           ) : null}

@@ -33,6 +33,9 @@ const { auditLayout } = require("./layout.cjs");
     });
     const page = await browser.newPage(),
       errors = [];
+    await page.addInitScript(() =>
+      localStorage.setItem("shelvesCookieChoice", "essential"),
+    );
     page.on("pageerror", (e) => errors.push(e.message));
     const login = await page.request.post(base + "/api/auth/login", {
       headers: { "X-Shelves-Request": "1" },

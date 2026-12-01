@@ -38,6 +38,19 @@ Home shows up to four ranked recommendations from the same snapshot as Discover.
 
 ## Canonical UI map
 
+Collection ordering is owned by `src/SortableBooks.tsx`, reused by ListEditor and
+the existing AddToList create flow. Pointer handles use capture for mouse/touch,
+require actual movement before reordering, preview the insertion slot, scroll the
+dialog near its edges and commit the draft order on release. Pointer cancellation
+or Escape leaves the order unchanged. Keyboard Space picks up; arrows/Home/End
+move; Enter drops; Escape restores the original order; Tab away keeps the draft.
+Focus follows the moved book, and status text announces its position. Remove is
+separate from dragging, controls disable while saving, and the 50-book limit and
+owner-only server authorization are unchanged. Save persists the ordered IDs;
+failed saves retain the arrangement. Collection details render the same order as
+compact numbered rows with inset covers and no blank description block. Evidence:
+`tests/list-order-browser.cjs` and the collection flow in `tests/browser.cjs`.
+
 Book-rating controls are owned by `src/StarRating.tsx` and `src/star-rating.css`.
 StarRatingInput retains native form-associated radios named rating, unique IDs,
 keyboard arrows/Space and a fieldset legend. Hover previews the description and

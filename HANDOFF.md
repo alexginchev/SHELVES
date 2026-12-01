@@ -2,7 +2,24 @@
 
 Read this first when continuing on the main PC. API keys and the local database are deliberately excluded from Git; pulling this commit does not transfer or replace that PC's secrets or reading data.
 
-## Latest checkpoint: animated stars from the supplied CodePen ZIP
+## Latest checkpoint: collection spacing and pull-to-reorder
+
+The user supplied screenshots showing unpadded/tall collection tiles and awkward
+up/down ordering controls. Collection details now use compact numbered rows with
+inset covers, aligned metadata and no reserved blank description space. The editor
+uses `src/SortableBooks.tsx`: grab handles support mouse and touch, visual insertion
+preview, dialog auto-scroll, keyboard reordering and Escape cancellation. Drafts
+remain local until Save list, failed saves retain order, and ownership/50-book
+limits are unchanged. AddToList's create flow reuses the same editor.
+
+`npm run test:list-order:browser` checks single-book spacing, both themes, 320px,
+mouse/touch moves, keyboard pick/move/cancel/drop, save failure/retry, reload,
+removal, reduced motion and a longer list's auto-scroll/cancellation. The main
+browser regression now uses keyboard grabbing instead of removed arrow buttons.
+The older lists browser script sets an existing cookie preference before running
+its unrelated collection/conversation checks.
+
+## Previous checkpoint: animated stars from the supplied CodePen ZIP
 
 The user supplied `animated-star-rating.zip` and requested its animated stars for
 book ratings, plus an entry in the CodePen/external-source register.

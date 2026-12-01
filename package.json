@@ -15,6 +15,7 @@
     "test:monthly:browser": "npm run build && node tests/monthly-editions-browser.cjs",
     "test:live": "node tests/live-smoke.cjs",
     "test:rating:browser": "npm run build && node tests/animated-rating-browser.cjs",
+    "test:list-order:browser": "npm run build && node tests/list-order-browser.cjs",
     "check": "tsc --noEmit",
     "test:browser": "npm run build && node tests/browser.cjs",
     "test:search:browser": "npm run build && node tests/header-search-browser.cjs",

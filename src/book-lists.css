@@ -1,0 +1,301 @@
+.list-detail .visual-page-heading {
+  margin-bottom: 16px;
+  gap: 14px;
+  align-items: flex-start;
+}
+.list-detail .visual-page-heading h2 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 36px);
+}
+.list-detail .visual-page-heading .view-intro {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.list-detail .page-emblem {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+.list-detail .page-emblem svg {
+  width: 23px;
+  height: 23px;
+}
+.list-detail .list-actions.visual-toolbar {
+  margin: 0 0 22px;
+  padding: 0 0 18px;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.list-detail .list-actions.visual-toolbar > span {
+  flex: 1;
+  min-width: 100px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.list-detail .visual-icon-action {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 10px;
+}
+.list-detail-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.list-detail-books > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+.list-book-number {
+  padding-top: 3px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.list-detail-books .book-tile {
+  position: relative;
+  display: block;
+  min-height: 108px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+.list-detail-books .book-open {
+  display: block;
+  padding-left: 90px;
+}
+.list-detail-books .book-open :is(.real-cover, .paper-cover) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 72px;
+  height: 108px;
+  margin: 0;
+  object-fit: cover;
+}
+.list-detail-books .book-tile h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.list-detail-books .book-tile > p {
+  margin: 7px 0 0 90px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.list-detail-books .book-tile > .tag {
+  display: none;
+}
+.list-order-hint {
+  margin: -8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.list-fields > h3 {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.sortable-books.list-editor-books {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  position: relative;
+}
+.sortable-books .sortable-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 36px minmax(0, 1fr) 24px 36px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 10px 10px 4px;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+.sortable-book.is-picked {
+  border-color: var(--brand-accent);
+  background: var(--paper-deep);
+  box-shadow: 0 8px 20px #0002;
+}
+.is-dragging .sortable-book.is-picked {
+  transition: none;
+}
+.book-drag-handle,
+.sortable-book-remove {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.book-drag-handle {
+  width: 44px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.is-picked .book-drag-handle {
+  cursor: grabbing;
+  color: var(--ink);
+}
+.book-drag-handle:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.sortable-book-remove {
+  cursor: pointer;
+}
+.sortable-book-remove svg {
+  width: 16px;
+  height: 16px;
+}
+.sortable-book-remove:hover {
+  color: var(--ink);
+  background: var(--paper-deep);
+}
+.sortable-book :is(button):focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}
+.sortable-book-cover {
+  display: block;
+  width: 36px;
+}
+.sortable-book-cover :is(.real-cover, .paper-cover) {
+  width: 36px;
+  height: 52px;
+  min-width: 0;
+  margin: 0;
+}
+.sortable-book-cover .paper-cover {
+  padding: 3px;
+}
+.sortable-book-cover .paper-cover > * {
+  display: none;
+}
+.sortable-book-cover .paper-cover::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.4;
+}
+.sortable-books .sortable-book-copy {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sortable-book-copy strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.sortable-books .sortable-book-copy small {
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.sortable-books .sortable-book-position {
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sortable-books-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .list-detail-books > li {
+    gap: 10px;
+    padding: 14px;
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .list-detail-books .book-open {
+    padding-left: 76px;
+  }
+  .list-detail-books .book-open :is(.real-cover, .paper-cover) {
+    width: 62px;
+    height: 94px;
+  }
+  .list-detail-books .book-tile {
+    min-height: 94px;
+  }
+  .list-detail-books .book-tile h3 {
+    font-size: 17px;
+  }
+  .list-detail-books .book-tile > p {
+    margin-left: 76px;
+    font-size: 12px;
+  }
+  .sortable-books .sortable-book {
+    grid-template-columns: 44px 28px minmax(0, 1fr) 32px;
+    gap: 6px;
+    padding: 8px 6px 8px 2px;
+  }
+  .sortable-book-cover,
+  .sortable-book-cover :is(.real-cover, .paper-cover) {
+    width: 28px;
+  }
+  .sortable-book-cover :is(.real-cover, .paper-cover) {
+    height: 42px;
+  }
+  .sortable-book-copy strong {
+    font-size: 13px;
+  }
+  .sortable-book-copy small {
+    font-size: 11px;
+  }
+  .sortable-books .sortable-book-position {
+    display: none;
+  }
+  .book-drag-handle {
+    width: 44px;
+  }
+  .sortable-book-remove {
+    width: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sortable-books .sortable-book {
+    transition: none;
+  }
+}

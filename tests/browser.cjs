@@ -983,8 +983,11 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
       .getByRole("button", { name: "Add The Overstory", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Move The Overstory up", exact: true })
-      .click();
+      .getByRole("button", { name: "Reorder The Overstory", exact: true })
+      .focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Enter");
     await page.setViewportSize({ width: 320, height: 740 });
     await auditLayout(page, "list editor 320px");
     await page.screenshot({
@@ -1002,10 +1005,10 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
       .getByRole("button", { name: "Edit list", exact: true })
       .waitFor();
     assert(
-      (await page.locator(".list-page .book-grid").innerText()).indexOf(
+      (await page.locator(".list-detail-books").innerText()).indexOf(
         "The Overstory",
       ) <
-        (await page.locator(".list-page .book-grid").innerText()).indexOf(
+        (await page.locator(".list-detail-books").innerText()).indexOf(
           "The Secret Garden",
         ),
     );
