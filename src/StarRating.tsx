@@ -1,16 +1,85 @@
-import { useState } from "react";
-import { Icon } from "./components";
+import { useId, useState, type CSSProperties } from "react";
+import "./star-rating.css";
 
-export function RatingStars({ rating }: { rating: number }) {
+// Adapted from Jon Kantner's Animated Star Rating (MIT).
+// https://codepen.io/jkantner/pen/BarvVNa
+// Licence: public/credits/animated-star-rating/LICENSE.txt
+const points =
+  "0,15 4.41,6.07 14.27,4.64 7.13,-2.32 8.82,-12.14 0,-7.5 -8.82,-12.14 -7.13,-2.32 -14.27,4.64 -4.41,6.07";
+const descriptions = [
+  "No rating",
+  "Terrible",
+  "Bad",
+  "OK",
+  "Good",
+  "Excellent",
+];
+const normalise = (value: number) =>
+  Number.isFinite(value) ? Math.min(5, Math.max(0, Math.round(value))) : 0;
+
+function StarArtwork({ effects = false }: { effects?: boolean }) {
+  return (
+    <svg
+      className="shelves-rating__star"
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {effects && (
+        <g transform="translate(16,16)">
+          <circle
+            className="shelves-rating__ring"
+            fill="none"
+            strokeWidth="16"
+            r="8"
+          />
+        </g>
+      )}
+      <g strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <g transform="translate(16,16) rotate(180)">
+          <polygon
+            className="shelves-rating__stroke"
+            points={points}
+            fill="none"
+          />
+          <polygon className="shelves-rating__fill" points={points} />
+        </g>
+        {effects && (
+          <g transform="translate(16,16)">
+            {[0, 72, 144, 216, 288].map((angle) => (
+              <polyline
+                key={angle}
+                className="shelves-rating__line"
+                transform={`rotate(${angle})`}
+                points="0 4,0 16"
+              />
+            ))}
+          </g>
+        )}
+      </g>
+    </svg>
+  );
+}
+
+export function RatingStars({
+  rating,
+  className = "",
+}: {
+  rating: number;
+  className?: string;
+}) {
+  const value = normalise(rating);
   return (
     <span
-      className="rating-stars"
+      className={`rating-stars ${className}`}
       role="img"
-      aria-label={`${rating} out of 5 stars`}
+      aria-label={`${value} out of 5 stars`}
     >
       {Array.from({ length: 5 }, (_, index) => (
-        <span className={index < rating ? "filled" : ""} key={index}>
-          <Icon name="star" />
+        <span className={index < value ? "is-filled" : ""} key={index}>
+          <StarArtwork />
         </span>
       ))}
     </span>
@@ -21,46 +90,123 @@ export function StarRatingInput({
   initial = 0,
   label = "Your rating",
   allowNone = true,
+  disabled = false,
 }: {
   initial?: number;
   label?: string;
   allowNone?: boolean;
+  disabled?: boolean;
 }) {
-  const [rating, setRating] = useState(initial);
+  const [rating, setRating] = useState(() =>
+    Math.max(allowNone ? 0 : 1, normalise(initial)),
+  );
+  const [preview, setPreview] = useState<number | null>(null);
+  const [burst, setBurst] = useState({
+    version: 0,
+    from: 0,
+    stars: [] as number[],
+  });
+  const id = useId();
+  function choose(value: number) {
+    setBurst((old) => ({
+      version: old.version + 1,
+      from: rating,
+      stars:
+        value > rating
+          ? Array.from(
+              { length: value - rating },
+              (_, index) => rating + index + 1,
+            )
+          : [],
+    }));
+    setRating(value);
+  }
+  const shown = preview ?? rating;
   return (
-    <fieldset className="star-rating-input">
+    <fieldset
+      className="star-rating-input animated-rating"
+      disabled={disabled}
+      aria-describedby={`${id}-caption`}
+    >
       <legend>{label}</legend>
-      <div className="star-rating-options">
-        {allowNone ? (
-          <label className="star-rating-none">
-            <input
-              type="radio"
-              name="rating"
-              value="0"
-              checked={rating === 0}
-              onChange={() => setRating(0)}
-            />
-            No rating
-          </label>
-        ) : null}
+      <div
+        className="star-rating-options animated-rating__stars"
+        onPointerLeave={() => setPreview(null)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            setPreview(null);
+        }}
+      >
         {[1, 2, 3, 4, 5].map((number) => (
           <label
             key={number}
-            className={number <= rating ? "filled" : ""}
+            htmlFor={`${id}-${number}`}
+            className={`animated-rating__label ${number <= rating ? "is-filled" : ""} ${number <= (preview ?? 0) ? "is-previewed" : ""} ${burst.stars.includes(number) ? "is-animating" : ""}`}
+            style={
+              {
+                "--star-delay": `${Math.max(0, number - burst.from - 1) * 0.05}s`,
+              } as CSSProperties
+            }
             title={`${number} ${number === 1 ? "star" : "stars"}`}
+            onPointerEnter={(event) => {
+              if (!disabled && event.pointerType !== "touch")
+                setPreview(number);
+            }}
+            onAnimationEnd={(event) => {
+              if (event.animationName === "shelvesStarFill")
+                setBurst((old) =>
+                  old.version === burst.version
+                    ? {
+                        ...old,
+                        stars: old.stars.filter((star) => star !== number),
+                      }
+                    : old,
+                );
+            }}
           >
             <input
+              id={`${id}-${number}`}
               type="radio"
               name="rating"
               value={number}
               checked={rating === number}
-              onChange={() => setRating(number)}
+              onChange={() => choose(number)}
+              onFocus={() => setPreview(number)}
               aria-label={`${number} ${number === 1 ? "star" : "stars"}`}
             />
-            <Icon name="star" />
+            <StarArtwork
+              key={burst.stars.includes(number) ? burst.version : "still"}
+              effects
+            />
           </label>
         ))}
       </div>
+      <p className="animated-rating__caption" id={`${id}-caption`}>
+        {shown ? (
+          <>
+            <strong>{shown} / 5</strong>
+            <span>{descriptions[shown]}</span>
+          </>
+        ) : (
+          "Choose your rating"
+        )}
+      </p>
+      {allowNone && (
+        <label className="animated-rating__none" htmlFor={`${id}-none`}>
+          <input
+            id={`${id}-none`}
+            type="radio"
+            name="rating"
+            value="0"
+            checked={rating === 0}
+            onChange={() => {
+              choose(0);
+              setPreview(null);
+            }}
+          />
+          No rating
+        </label>
+      )}
     </fieldset>
   );
 }

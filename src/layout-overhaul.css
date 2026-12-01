@@ -542,22 +542,6 @@ body {
   color: var(--ink-soft);
   font-size: 11px;
 }
-.shelf-rating {
-  display: flex;
-  gap: 2px;
-  margin-top: 8px;
-  color: var(--ink-soft);
-}
-.shelf-rating svg {
-  width: 15px;
-  height: 15px;
-}
-.shelf-rating .filled {
-  color: var(--brand-accent);
-}
-.shelf-rating .filled svg {
-  fill: currentColor;
-}
 .shelf-book-progress {
   display: grid;
   gap: 5px;
@@ -709,82 +693,6 @@ body {
 .profile-settings-link svg {
   width: 20px;
   height: 20px;
-}
-.rating-stars,
-.star-rating-options {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-.rating-stars svg,
-.star-rating-options svg {
-  width: 18px;
-  height: 18px;
-  stroke: currentColor;
-}
-.rating-stars .filled svg,
-.star-rating-options .filled svg {
-  fill: currentColor;
-}
-.rating-stars {
-  color: var(--sage);
-  vertical-align: middle;
-}
-.rating-stars > span:not(.filled) {
-  opacity: 0.35;
-}
-.star-rating-input {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.star-rating-input legend {
-  margin-bottom: 8px;
-  font-weight: 650;
-}
-.star-rating-options {
-  gap: 6px;
-  color: var(--sage);
-}
-.star-rating-options label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 37px;
-  height: 37px;
-  margin: 0;
-  border-radius: 9px;
-  cursor: pointer;
-}
-.star-rating-options label:hover {
-  background: var(--sage-pale);
-}
-.star-rating-options label:focus-within {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-.star-rating-options input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.star-rating-options label:not(.filled) svg {
-  opacity: 0.46;
-}
-.star-rating-options .star-rating-none {
-  width: auto;
-  min-width: 76px;
-  padding: 0 8px;
-  color: var(--ink-soft);
-  font-size: 12px;
-}
-.star-rating-options .star-rating-none:has(input:checked) {
-  background: var(--sage-pale);
-  color: var(--ink);
 }
 .series-trail {
   margin: 22px 0;
@@ -1916,16 +1824,6 @@ body {
   .mobile-secondary > summary svg:last-child,
   .social-home .post-card {
     transition: none;
-  }
-}
-
-@media (max-width: 400px) {
-  .book-dialog .star-rating-input {
-    min-width: 0;
-  }
-  .book-dialog .star-rating-options {
-    display: flex;
-    flex-wrap: wrap;
   }
 }
 

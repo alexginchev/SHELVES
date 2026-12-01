@@ -79,6 +79,7 @@ export function PublicReviewDialog({
           initial={mine?.rating || 5}
           label="Public star rating"
           allowNone={false}
+          disabled={busy}
         />
         <label>
           Public review

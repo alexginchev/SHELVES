@@ -343,7 +343,7 @@ export function BookDialog({
             ))}
           </select>
         </label>
-        <StarRatingInput initial={record?.rating || 0} />
+        <StarRatingInput initial={record?.rating || 0} disabled={busy} />
         <label>
           Page reached
           <input

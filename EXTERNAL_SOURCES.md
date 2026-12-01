@@ -1,6 +1,6 @@
 # Shelves external sources
 
-Source credits for adapted interface elements, fonts and artwork used in Shelves. Updated 30 November 2026. Entries describe the source records retained in the project; unknown original links are marked rather than guessed.
+Source credits for adapted interface elements, fonts and artwork used in Shelves. Updated 1 December 2026. Entries describe the source records retained in the project; unknown original links are marked rather than guessed.
 
 ## Sign-in and registration greeting
 
@@ -20,7 +20,18 @@ Source credits for adapted interface elements, fonts and artwork used in Shelves
 - **Shelves adaptations:** real ranked book data and jackets; book-detail navigation; keyboard interaction; responsive sizing; selected-book state; light/dark theme synchronization; reduced-motion handling.
 - **Licence record:** the demo's retained MIT notice credits Filip Zrnzevic and is stored in `public/featured-shelf/LICENSE.txt`. Keep this notice with the adapted demo. The bundled libraries and fonts have their own source records below.
 
+## Animated book-rating stars
+
+- **Element:** expanding star rings, popping fills and staggered spark rays when selecting a higher book rating.
+- **Creator:** Jon Kantner.
+- **Original demo:** [Animated Star Rating on CodePen](https://codepen.io/jkantner/pen/BarvVNa).
+- **Supplied source:** `animated-star-rating.zip`, provided by the user on 1 December 2026. Its README identifies the original pen and records an iOS Safari fix dated 23 September 2023.
+- **Project files:** `src/StarRating.tsx`, `src/star-rating.css`; shared by private reading ratings and public book reviews. Matching static SVG stars appear in saved shelves, journal entries, book summaries and public review posts.
+- **Shelves adaptations:** React state instead of the demo's global form/reset script; existing ratings and other form fields stay intact; unique input IDs; native keyboard/radio behavior; hover descriptions; optional No rating for private records; required 1–5 public rating; disabled state while saving; 44px star targets; light/dark colors; reduced-motion support. Saved ratings render without an entrance animation.
+- **Licence record:** the supplied MIT notice credits Jon Kantner (2026) and is retained verbatim in `public/credits/animated-star-rating/LICENSE.txt`, alongside the original README. Keep that notice with the adapted geometry and animation keyframes.
+
 ## Assets bundled with the book display
+
 
 | Asset | Source record | Local files | Recorded version or licence information |
 | --- | --- | --- | --- |

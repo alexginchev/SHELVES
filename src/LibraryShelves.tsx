@@ -7,6 +7,7 @@ import type {
 } from "../shared/types";
 import { api } from "./api";
 import { Cover, Icon } from "./components";
+import { RatingStars } from "./StarRating";
 
 const sections: { status: ReadingStatus; title: string }[] = [
   { status: "Currently reading", title: "Currently reading" },
@@ -94,17 +95,7 @@ function ShelfBook({
         <small>{book.author}</small>
       </a>
       {rating > 0 ? (
-        <span
-          className="shelf-rating"
-          role="img"
-          aria-label={`${rating} out of 5 stars`}
-        >
-          {Array.from({ length: 5 }, (_, index) => (
-            <span className={index < rating ? "filled" : ""} key={index}>
-              <Icon name="star" />
-            </span>
-          ))}
-        </span>
+        <RatingStars rating={rating} className="shelf-rating" />
       ) : status === "Currently reading" && page > 0 ? (
         <span
           className="shelf-book-progress"

@@ -6,7 +6,7 @@ using your existing Supabase database; no credentials are stored in that file.
 
 For setup and the current Groq recommendation workflow, read [HANDOFF.md](HANDOFF.md). Local `.env` secrets and database files are not transferred by Git.
 
-External interface credits, including the Home book display and breathing sign-in greeting, are recorded in [External sources](EXTERNAL_SOURCES.md).
+External interface credits, including the Home book display, breathing sign-in greeting and Jon Kantner’s animated rating stars, are recorded in [External sources](EXTERNAL_SOURCES.md).
 
 A working full-stack social reading application using the watercolor design from the supplied ZIP. React/TypeScript/Vite render the interface; Express/TypeScript handle authentication, validation, authorization, book search, recommendations, and persistent records. Supabase PostgreSQL is the active configured database; SQLite remains available for offline development.
 

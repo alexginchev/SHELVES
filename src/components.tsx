@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { RatingStars } from "./StarRating";
 import { CommentActions } from "./CommentActions";
 import { createPortal } from "react-dom";
 import { ReportButton } from "./SocialSafety";
@@ -531,8 +532,7 @@ export function PostCard({
           className="review-rating"
           aria-label={`${post.rating} out of 5 stars`}
         >
-          {"★".repeat(post.rating)}
-          {"☆".repeat(5 - post.rating)}{" "}
+          <RatingStars rating={post.rating} />{" "}
           <span>
             {post.rating}/5{post.editedAt ? " · edited" : ""}
           </span>

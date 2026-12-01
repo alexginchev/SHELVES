@@ -38,6 +38,15 @@ Home shows up to four ranked recommendations from the same snapshot as Discover.
 
 ## Canonical UI map
 
+Book-rating controls are owned by `src/StarRating.tsx` and `src/star-rating.css`.
+StarRatingInput retains native form-associated radios named rating, unique IDs,
+keyboard arrows/Space and a fieldset legend. Hover previews the description and
+outlines without changing the saved value. Increasing a choice animates only the
+new stars; initial values never replay or reset other form fields. Private reading
+offers No rating (0); public review controls omit it and require 1–5. Saving disables
+the group, and reduced motion removes burst/transition effects. RatingStars reuses
+the same SVG geometry as a static accessible image in all rating summaries.
+
 Monthly editions use `src/MonthlyEditions.tsx` for public reading at
 `#home?edition=<genre>&month=YYYY-MM`, existing `api` cancellation/error behavior,
 BookCard/Cover and the shared book-detail route. Native details owns the source

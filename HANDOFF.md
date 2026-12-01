@@ -2,7 +2,36 @@
 
 Read this first when continuing on the main PC. API keys and the local database are deliberately excluded from Git; pulling this commit does not transfer or replace that PC's secrets or reading data.
 
-## Latest checkpoint: bug fixes and expanded verification
+## Latest checkpoint: animated stars from the supplied CodePen ZIP
+
+The user supplied `animated-star-rating.zip` and requested its animated stars for
+book ratings, plus an entry in the CodePen/external-source register.
+
+- `src/StarRating.tsx` and `src/star-rating.css` adapt Jon Kantner's original SVG,
+  expanding rings, popping fill and spark rays. Newly selected stars animate in a
+  50ms stagger. Private ratings and public book reviews use this one control.
+- Saved summaries, shelves, journal entries and public review posts reuse the same
+  static star geometry. Saved values do not replay, and the original demo's global
+  form-reset JavaScript is deliberately replaced with local React state.
+- Retained native keyboard/radio behavior, unique IDs, 44px targets, optional
+  private No rating, required public 1–5, saving-disabled state, reduced motion,
+  and light/dark colors. All five targets stay on one row at 320px.
+- Added `npm run test:rating:browser`, covering animation delays, hover vs saved
+  values, keyboard, themes, mobile layout, persistence, failed-save retry,
+  private/public independence, clear, disabled state, reduced motion and credits.
+- CodePen: https://codepen.io/jkantner/pen/BarvVNa . EXTERNAL_SOURCES.md records the
+  adaptation. The original README and MIT notice are retained under
+  `public/credits/animated-star-rating/`.
+- Verified typecheck, production build with Vite's native config loader, 56 unit/API
+  tests (one cloud test skipped), the main browser regression and focused animated
+  rating checks. The native config loader keeps the build within this Windows
+  sandbox's readable paths. No new app dependency or external service was added.
+
+The preceding bug-fix commit is already on GitHub (`c81b77c`). Its final local Git
+sync was blocked by the approval system's usage limit; that sync was not retried.
+The local working files include both that checkpoint and this stars integration.
+
+## Previous checkpoint: bug fixes and expanded verification
 
 The user requested more tests, a running app and a bug hunt. Added 11 unit/service
 regressions (56 passing tests, one cloud-only migration test skipped), expanded
