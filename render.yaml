@@ -1,8 +1,9 @@
-# Supabase remains external; this creates only the app service.
+# First deploy is isolated staging. Supabase remains external.
 services:
   - type: web
-    name: shelves
+    name: shelves-staging
     runtime: node
+    region: frankfurt
     plan: free
     branch: main
     autoDeployTrigger: "off"
@@ -19,7 +20,7 @@ services:
       - key: DATABASE_ENGINE
         value: postgres
       - key: DATABASE_SCHEMA
-        value: shelves
+        value: shelves_staging
       # One trusted ingress hop. Verify forwarded IPs on the hosted service.
       - key: TRUST_PROXY_HOPS
         value: "1"

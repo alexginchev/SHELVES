@@ -5,10 +5,14 @@ entered privately in Render; they never belong in Git, even in a private repo.
 
 ## Prepared configuration
 
-`render.yaml` defines one Node 24 web service, with a production build and
+`render.yaml` defines one Node 24 staging web service, with a production build and
 `npm start`. It uses the Free plan for initial testing (it can sleep when idle;
 review the plan before public launch). Automatic deploys are off for this first
-setup. It creates no database and does not change repository visibility.
+setup. The service is named `shelves-staging`, placed in Render's Frankfurt
+region near the configured Supabase project's London region, and uses the separate
+`shelves_staging` schema in Supabase. It creates no Render database and does not
+change repository visibility. Do not change `DATABASE_SCHEMA` to `shelves`
+until the staging checks and a production backup/restore rehearsal pass.
 
 GitHub Actions runs the API/hosting tests and production build on pull requests
 and main-branch pushes. These checks do not use production secrets or databases.
@@ -21,12 +25,14 @@ Supabase settings, preventing accidental use of an ephemeral hosted database.
 
 1. Review and push the prepared files to GitHub. Connect Render to that repository
    through its Git provider connection (works with private repositories).
-2. Validate with `render blueprints validate render.yaml` once the Render CLI is
-   installed and authenticated. Local schema validation is a structural check;
-   it does not replace Render's platform validation.
-3. In Render, choose New > Blueprint and select the repository and main branch.
-4. Review the plan and region. Place the service near the Supabase database.
-5. Enter these values when prompted:
+2. Plan the Blueprint in the connected Render workspace with auto-sync disabled.
+   Review the planned service name, Free plan, Frankfurt region, and
+   `DATABASE_SCHEMA=shelves_staging` before approving. The plan does not deploy.
+   `render blueprints validate render.yaml --workspace <workspace-id>` is an
+   additional check when the separately authenticated Render CLI is available.
+3. Before applying the plan, choose the existing Supabase project with the
+   separate staging schema or a dedicated staging project, then enter these
+   values directly in Render when prompted:
 
 | Setting | What to enter |
 | --- | --- |
@@ -36,9 +42,10 @@ Supabase settings, preventing accidental use of an ephemeral hosted database.
 | GOOGLE_BOOKS_API_KEY | Your server's Google Books API key |
 | GROQ_API_KEY | Your Groq API key |
 
-For staging, use a separate Supabase project or change DATABASE_SCHEMA to
-`shelves_staging` in the Blueprint before applying. Do not use real readers' data
-for initial testing. If Render assigns a different service URL than expected,
+For stronger isolation, use a separate Supabase staging project. The committed
+Blueprint already selects the empty `shelves_staging` schema if you use the
+existing Supabase project. Do not use real readers' data for initial testing.
+If Render assigns a different service URL than expected,
 update PUBLIC_ORIGIN and redeploy before testing account actions. A custom domain
 also requires updating PUBLIC_ORIGIN to the address readers will actually use.
 
@@ -65,6 +72,10 @@ Keep keys server-side; never put them in VITE_ variables.
   before launch; adjust TRUST_PROXY_HOPS only to a verified topology. Do not set
   blanket trust or add a CDN without reviewing this setting.
 - Review logs for failures without printing credentials.
+- On this Windows PC, set `$env:SMOKE_BASE_URL='https://<actual-staging-host>'`
+  and run `npm run test:live`. This is read-only and checks public routes at
+  desktop and mobile widths; use a staging account separately for sign-in and
+  persistence checks.
 
 The readiness endpoint checks Postgres, not third-party API availability. The
 rate limiter is per process; keep a single instance until a shared limiter is
