@@ -3,6 +3,15 @@ import type { Book } from "../shared/types";
 import { api } from "./api";
 import { ErrorMessage } from "./components";
 import { Catalog } from "./Catalog";
+type AuthorProfile = {
+  name: string;
+  bio: string | null;
+  birthDate: string | null;
+  topWork: string | null;
+  workCount: number | null;
+  photoUrl: string | null;
+  sourceUrl: string;
+};
 
 export function AuthorPage({ onBook }: { onBook: (book: Book) => void }) {
   const request = useRef<AbortController | null>(null);
@@ -10,7 +19,10 @@ export function AuthorPage({ onBook }: { onBook: (book: Book) => void }) {
   const [revision, setRevision] = useState(0),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [notice, setNotice] = useState("");
+    [notice, setNotice] = useState(""),
+    [nextIndex, setNextIndex] = useState(0),
+    [hasMore, setHasMore] = useState(true),
+    [profile, setProfile] = useState<AuthorProfile | null>(null);
   useEffect(() => {
     const update = () => {
       request.current?.abort();
@@ -26,74 +38,129 @@ export function AuthorPage({ onBook }: { onBook: (book: Book) => void }) {
     };
   }, []);
   const query = new URLSearchParams(params),
-    name = query.get("name") || "";
+    name = query.get("name") || "",
+    language = query.get("language") || "",
+    title = query.get("q") || "";
+  async function fetchPage(startIndex: number, controller: AbortController) {
+    setBusy(true);
+    setError("");
+    try {
+      const clean = (value: string) =>
+        value.replace(/["\\]/g, " ").slice(0, 80);
+      const q = `inauthor:"${clean(name)}"${title ? ` intitle:"${clean(title)}"` : ""}`;
+      const result = await api<{
+        items: Book[];
+        warning: string | null;
+        hasMore: boolean;
+      }>(
+        `/books/search?q=${encodeURIComponent(q)}&language=${encodeURIComponent(language)}&details=1&startIndex=${startIndex}`,
+        {
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(15000),
+          ]),
+        },
+      );
+      if (controller.signal.aborted) return;
+      setNotice(
+        result.warning ||
+          `${result.items.length} Google Books results checked. Matching editions appear below.`,
+      );
+      if (!result.warning) {
+        setNextIndex(startIndex + 10);
+        setHasMore(result.hasMore);
+      }
+      setRevision((r) => r + 1);
+    } catch (e) {
+      if (!controller.signal.aborted)
+        setError(e instanceof Error ? e.message : "Could not load books.");
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+  useEffect(() => {
+    request.current?.abort();
+    setNextIndex(0);
+    setHasMore(true);
+    setNotice("");
+    if (!name) return;
+    const controller = new AbortController();
+    request.current = controller;
+    void fetchPage(0, controller);
+    return () => controller.abort();
+  }, [name, language, title]);
+  useEffect(() => {
+    setProfile(null);
+    if (!name) return;
+    const controller = new AbortController();
+    void api<{ profile: AuthorProfile | null }>(
+      `/authors/profile?name=${encodeURIComponent(name)}`,
+      {
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(12000),
+        ]),
+      },
+    )
+      .then((result) => {
+        if (!controller.signal.aborted) setProfile(result.profile);
+      })
+      .catch(() => {
+        // The book catalogue remains available without third-party biography data.
+      });
+    return () => controller.abort();
+  }, [name]);
   return (
     <>
       <section className="author-page author-profile">
         <div className="author-monogram" aria-hidden="true">
-          {name
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((part) => part[0])
-            .filter((_, i, all) => i === 0 || i === all.length - 1)
-            .join("")}
+          {profile?.photoUrl ? (
+            <img src={profile.photoUrl} alt="" />
+          ) : (
+            name
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((part) => part[0])
+              .filter((_, i, all) => i === 0 || i === all.length - 1)
+              .join("")
+          )}
         </div>
         <div className="author-profile-copy">
           <span className="section-kicker">AUTHOR</span>
           <h2>{name || "Choose an author from a book page."}</h2>
-          <p>Books & editions in Shelves</p>
-          <details className="author-about">
-            <summary>About this profile</summary>
-            <p>
-              Collected editions credited to this name. Authors who share a name
-              may appear together.
-            </p>
-          </details>
+          {profile?.bio ? <p className="author-bio">{profile.bio}</p> : null}
+          {profile?.topWork ? (
+            <p className="author-top-work">Known for {profile.topWork}</p>
+          ) : null}
+          {profile ? (
+            <a
+              className="plain-link"
+              href={profile.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Author information from Open Library ↗
+            </a>
+          ) : (
+            <p>Books & editions in Shelves</p>
+          )}
         </div>
         <div className="author-profile-actions">
           <button
             className="outline-btn"
-            disabled={busy || !name}
+            disabled={busy || !name || !hasMore}
             onClick={async () => {
               request.current?.abort();
               const controller = new AbortController();
               request.current = controller;
-              setBusy(true);
-              setError("");
-              setNotice("");
-              try {
-                const clean = (value: string) =>
-                  value.replace(/["\\]/g, " ").slice(0, 45);
-                const q = `inauthor:"${clean(name)}"${query.get("q") ? ` intitle:"${clean(query.get("q")!)}"` : ""}`;
-                const result = await api<{
-                  items: Book[];
-                  warning: string | null;
-                }>(
-                  `/books/search?q=${encodeURIComponent(q)}&language=${encodeURIComponent(query.get("language") || "")}`,
-                  {
-                    signal: AbortSignal.any([
-                      controller.signal,
-                      AbortSignal.timeout(15000),
-                    ]),
-                  },
-                );
-                if (controller.signal.aborted) return;
-                setNotice(
-                  result.warning ||
-                    `${result.items.length} Google Books results checked. Matching editions appear below.`,
-                );
-                setRevision((r) => r + 1);
-              } catch (e) {
-                if (controller.signal.aborted) return;
-                setError(
-                  e instanceof Error ? e.message : "Could not load books.",
-                );
-              } finally {
-                if (!controller.signal.aborted) setBusy(false);
-              }
+              await fetchPage(nextIndex, controller);
             }}
           >
-            {busy ? "Loading books…" : "Find more books"}
+            {busy
+              ? "Loading books…"
+              : hasMore
+                ? "Find more books"
+                : "All results checked"}
           </button>
           <ErrorMessage message={error} />
           {notice ? <p role="status">{notice}</p> : null}

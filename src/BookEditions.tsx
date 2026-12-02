@@ -67,12 +67,15 @@ export function BookEditions({
   metadata: BookMetadata | null;
 }) {
   const [params, setParams] = useState(location.hash.split("?")[1] || ""),
+    [opened, setOpened] = useState(false),
     [result, setResult] = useState<Result | null>(null),
     [error, setError] = useState(""),
-    [loading, setLoading] = useState(true),
+    [loading, setLoading] = useState(false),
     [importing, setImporting] = useState(false),
     [notice, setNotice] = useState(""),
     [importError, setImportError] = useState(""),
+    [importIndex, setImportIndex] = useState(0),
+    [hasMoreSources, setHasMoreSources] = useState(true),
     [retry, setRetry] = useState(0);
   const query = new URLSearchParams(params),
     language = query.get("language") || "",
@@ -82,6 +85,8 @@ export function BookEditions({
     setImporting(false);
     setImportError("");
     setNotice("");
+    setImportIndex(0);
+    setHasMoreSources(true);
     return () => importController.current?.abort();
   }, [book.id, language]);
   useEffect(() => {
@@ -90,6 +95,7 @@ export function BookEditions({
     return () => window.removeEventListener("hashchange", update);
   }, []);
   useEffect(() => {
+    if (!opened) return;
     const c = new AbortController();
     setLoading(true);
     setError("");
@@ -110,7 +116,7 @@ export function BookEditions({
         if (!c.signal.aborted) setLoading(false);
       });
     return () => c.abort();
-  }, [book.id, language, page, retry]);
+  }, [book.id, language, page, retry, opened]);
   function navigate(nextLanguage: string, nextPage: number) {
     const next = new URLSearchParams();
     if (nextLanguage) next.set("language", nextLanguage);
@@ -119,7 +125,10 @@ export function BookEditions({
     setNotice("");
   }
   return (
-    <details className="book-editions">
+    <details
+      className="book-editions"
+      onToggle={(event) => setOpened(event.currentTarget.open)}
+    >
       <summary className="book-editions-toggle">
         <span className="book-editions-icon" aria-hidden="true">
           <svg
@@ -157,7 +166,7 @@ export function BookEditions({
         </div>
         <button
           className="outline-btn"
-          disabled={importing}
+          disabled={importing || !hasMoreSources}
           onClick={async () => {
             importController.current?.abort();
             const controller = new AbortController();
@@ -172,8 +181,8 @@ export function BookEditions({
                   .replaceAll(String.fromCharCode(92), " ")
                   .slice(0, 45);
               const q = `intitle:"${clean(book.title)}" inauthor:"${clean(metadata?.authors[0] || book.author)}"`;
-              const r = await api<{ warning: string | null }>(
-                `/books/search?q=${encodeURIComponent(q)}&language=${encodeURIComponent(language)}`,
+              const r = await api<{ warning: string | null; hasMore: boolean }>(
+                `/books/search?q=${encodeURIComponent(q)}&language=${encodeURIComponent(language)}&details=1&startIndex=${importIndex}`,
                 {
                   signal: AbortSignal.any([
                     controller.signal,
@@ -186,6 +195,10 @@ export function BookEditions({
                 r.warning ||
                   "Google Books checked. Matching editions are listed below.",
               );
+              if (!r.warning) {
+                setImportIndex((index) => index + 10);
+                setHasMoreSources(r.hasMore);
+              }
               setRetry((r) => r + 1);
             } catch (e) {
               if (!controller.signal.aborted)
@@ -197,7 +210,13 @@ export function BookEditions({
             }
           }}
         >
-          {importing ? "Checking Google Books…" : "Find more editions"}
+          {importing
+            ? "Checking Google Books…"
+            : hasMoreSources
+              ? importIndex
+                ? "Check next Google results"
+                : "Find more editions"
+              : "All Google results checked"}
         </button>
         {notice ? <p role="status">{notice}</p> : null}
         <ErrorMessage message={importError} />

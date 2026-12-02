@@ -1,4 +1,5 @@
 import { editionRoutes } from "./editions.ts";
+import { authorRoutes } from "./authors.ts";
 import { proxyHops } from "./hosting-config.ts";
 import { monthlyEditions } from "./monthly-editions.ts";
 import { createHomeFeed } from "./home-feed.ts";
@@ -14,6 +15,7 @@ import {
   getBookByISBN,
   bookMetadata,
   refreshGoogleBook,
+  GOOGLE_REFERENCE_FIELDS,
 } from "./google-books.ts";
 import express, {
   type Request,
@@ -153,7 +155,11 @@ export function createApp(db: Store) {
     res.json({ status: "ok", database: db.kind, version: "0.2.0" }),
   );
   app.get("/api/monthly-editions", async (req, res) => {
-    const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional().parse(req.query.month);
+    const month = z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+      .optional()
+      .parse(req.query.month);
     res.json(await monthlyEditions(db, month));
   });
   app.get("/api/auth/me", (_req, res) =>
@@ -333,6 +339,9 @@ export function createApp(db: Store) {
     res.json(
       await searchGoogleBooks(db, q, languageSchema.parse(req.query.language), {
         startIndex,
+        fields: z.enum(["1"]).optional().parse(req.query.details)
+          ? GOOGLE_REFERENCE_FIELDS
+          : undefined,
       }),
     );
   });
@@ -386,10 +395,12 @@ export function createApp(db: Store) {
       values.push(q, q);
     }
     if (filter.author) {
+      // Google credits are inconsistent about initials ("J." versus "J").
+      const authorKey = filter.author.toLowerCase().replace(/[.\s-]/g, "");
       conditions.push(
-        "(author=? OR EXISTS (SELECT 1 FROM book_authors ba WHERE ba.book_id=books.id AND ba.name=?))",
+        "(lower(replace(replace(replace(author,'.',''),' ',''),'-',''))=? OR EXISTS (SELECT 1 FROM book_authors ba WHERE ba.book_id=books.id AND lower(replace(replace(replace(ba.name,'.',''),' ',''),'-',''))=?))",
       );
-      values.push(filter.author, filter.author);
+      values.push(authorKey, authorKey);
     }
     if (filter.language) {
       conditions.push(languageExpression(db) + "=?");
@@ -440,6 +451,7 @@ export function createApp(db: Store) {
     res.json({ items, total, page, pages, genres: genres.map((g) => g.genre) });
   });
   editionRoutes(app, db);
+  authorRoutes(app);
   app.get("/api/books/:id", async (req, res) => {
     const cached = z.enum(["1"]).optional().parse(req.query.cached);
     if (!cached) await refreshGoogleBook(db, id(req));

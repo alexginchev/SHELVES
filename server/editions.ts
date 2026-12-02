@@ -5,6 +5,8 @@ import { z } from "zod";
 import { bookById } from "./services.ts";
 import { bookMetadata } from "./google-books.ts";
 import { languageExpression, languageSchema } from "./book-language.ts";
+import { linkBookWorks } from "./work-linking.ts";
+import { workIdentity } from "../shared/book-identity.ts";
 export function editionRoutes(app: Express, db: Store) {
   app.get("/api/books/:id/editions", async (req, res) => {
     const id = z
@@ -17,18 +19,29 @@ export function editionRoutes(app: Express, db: Store) {
         page: z.coerce.number().int().min(1).max(100000).default(1),
       })
       .parse(req.query);
-    const book = await bookById(db, id),
-      metadata = await bookMetadata(db, id);
+    const stored = await bookById(db, id);
+    // An ISBN can establish a verified work link when this page first opens.
+    const [book] = await linkBookWorks(db, [stored]);
+    const metadata = await bookMetadata(db, id);
     const author = metadata?.authors[0] || book.author;
-    // Exact title and credited author are deliberately conservative: never infer a translation or merge records.
+    // The verified work ID connects translations. Exact title and credited
+    // author remain a fallback for editions whose ISBN has not been linked.
     const knownAuthor =
       !!author.trim() && author.trim().toLowerCase() !== "unknown author";
     const matching = knownAuthor
       ? `lower(trim(title))=lower(trim(?)) AND (lower(trim(author))=lower(trim(?)) OR EXISTS (SELECT 1 FROM book_authors ba WHERE ba.book_id=books.id AND lower(trim(ba.name))=lower(trim(?))))`
       : "id=?";
-    const where = `WHERE ${matching} ${filter.language ? "AND " + languageExpression(db) + "=?" : ""}`;
+    const identity = workIdentity(book);
+    const verifiedWorkId = identity.startsWith("openlibrary:")
+      ? identity.slice("openlibrary:".length)
+      : null;
+    const workMatch = verifiedWorkId
+      ? ` OR EXISTS (SELECT 1 FROM book_metadata wm WHERE wm.book_id=books.id AND wm.details LIKE ?)`
+      : "";
+    const where = `WHERE (${matching}${workMatch}) ${filter.language ? "AND " + languageExpression(db) + "=?" : ""}`;
     const args = [
       ...(knownAuthor ? [book.title, book.author, author] : [book.id]),
+      ...(workMatch ? [`%"workId":"${verifiedWorkId}"%`] : []),
       ...(filter.language ? [filter.language] : []),
     ];
     const total = Number(

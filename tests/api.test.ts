@@ -25,6 +25,7 @@ import {
   getBookByISBN,
   googleBooksSearchUrl,
   GOOGLE_BOOK_FIELDS,
+  GOOGLE_REFERENCE_FIELDS,
   bookMetadata,
 } from "../server/google-books.ts";
 import {
@@ -1982,6 +1983,163 @@ test("Google Books editions, author filters and public reader directory", async 
     globalThis.fetch = originalFetch;
     if (originalKey === undefined) delete process.env.GOOGLE_BOOKS_API_KEY;
     else process.env.GOOGLE_BOOKS_API_KEY = originalKey;
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await db.close();
+  }
+});
+
+test("edition list includes translated copies with a verified work ID", async () => {
+  const db = await testDatabase();
+  const baseMetadata = {
+    authors: ["Fixture Writer"],
+    tags: [],
+    publisher: null,
+    publishedDate: null,
+    identifiers: [],
+    providerId: "fixture",
+    workId: "OL987654321W",
+  };
+  for (const [id, title, language, author] of [
+    ["translation-en", "Lantern House", "en", "Fixture Writer"],
+    ["translation-bg", "Къща с фенери", "bg", "Fixture. Writer"],
+  ]) {
+    await db.run(
+      "INSERT INTO books VALUES (?,?,?,?,?,?,?,?,?)",
+      id,
+      title,
+      author,
+      "Fantasy",
+      250,
+      "Novel",
+      null,
+      "sage",
+      2020,
+    );
+    await db.run(
+      "INSERT INTO book_metadata VALUES (?,?)",
+      id,
+      JSON.stringify({ ...baseMetadata, authors: [author], language }),
+    );
+  }
+  await db.run(
+    "INSERT INTO books VALUES (?,?,?,?,?,?,?,?,?)",
+    "gb-piranesi-linked",
+    "Пиранези",
+    "Susanna Clarke",
+    "Fantasy",
+    250,
+    "Novel",
+    null,
+    "sage",
+    2020,
+  );
+  await db.run(
+    "INSERT INTO book_metadata VALUES (?,?)",
+    "gb-piranesi-linked",
+    JSON.stringify({
+      ...baseMetadata,
+      authors: ["Susanna Clarke"],
+      language: "bg",
+      workId: "OL20893680W",
+    }),
+  );
+  const server = createApp(db).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address === "object");
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:${address.port}/api/books/translation-en/editions`,
+    );
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.total, 2);
+    assert.deepEqual(
+      result.items
+        .map((entry: { book: { id: string } }) => entry.book.id)
+        .sort(),
+      ["translation-bg", "translation-en"],
+    );
+    const bulgarian = await fetch(
+      `http://127.0.0.1:${address.port}/api/books/translation-en/editions?language=bg`,
+    );
+    assert.equal((await bulgarian.json()).total, 1);
+    const authorList = await fetch(
+      `http://127.0.0.1:${address.port}/api/books/catalog?author=Fixture%20Writer`,
+    );
+    assert.equal((await authorList.json()).total, 2);
+    const starter = await fetch(
+      `http://127.0.0.1:${address.port}/api/books/seed-piranesi/editions`,
+    );
+    assert.equal((await starter.json()).total, 2);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await db.close();
+  }
+});
+
+test("author profile uses only an unambiguous exact source match", async () => {
+  const db = await testDatabase();
+  const originalFetch = globalThis.fetch;
+  let upstreamCalls = 0;
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(String(input));
+    if (url.hostname !== "openlibrary.org") return originalFetch(input, init);
+    upstreamCalls++;
+    if (
+      url.pathname === "/search/authors.json" &&
+      url.searchParams.get("q") === "Ambiguous Fixture"
+    )
+      return Response.json({
+        docs: [
+          { key: "OL111A", name: "Ambiguous Fixture" },
+          { key: "OL222A", name: "Ambiguous Fixture" },
+        ],
+      });
+    if (url.pathname === "/search/authors.json")
+      return Response.json({
+        docs: [
+          {
+            key: "OL123A",
+            name: "Unique Fixture Writer",
+            top_work: "A Novel",
+            work_count: 7,
+          },
+          { key: "OL456A", name: "Different Writer" },
+        ],
+      });
+    if (url.pathname === "/authors/OL123A.json")
+      return Response.json({
+        bio: { value: "A real biography from Open Library." },
+        photos: [123],
+      });
+    throw new Error("Unexpected author request");
+  };
+  const server = createApp(db).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address === "object");
+  try {
+    const url = `http://127.0.0.1:${address.port}/api/authors/profile?name=Unique%20Fixture%20Writer`;
+    const first = await originalFetch(url);
+    assert.equal(first.status, 200);
+    const { profile } = await first.json();
+    assert.equal(profile.bio, "A real biography from Open Library.");
+    assert.equal(profile.workCount, 7);
+    assert.equal(profile.sourceUrl, "https://openlibrary.org/authors/OL123A");
+    await originalFetch(url);
+    assert.equal(upstreamCalls, 2, "Author reference data is cached");
+    const ambiguous = await originalFetch(
+      `http://127.0.0.1:${address.port}/api/authors/profile?name=Ambiguous%20Fixture`,
+    );
+    assert.equal((await ambiguous.json()).profile, null);
+    assert.equal(
+      upstreamCalls,
+      3,
+      "Ambiguous names do not request an arbitrary biography",
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
     await new Promise<void>((resolve) => server.close(() => resolve()));
     await db.close();
   }
@@ -4309,11 +4467,14 @@ test("optimized Google requests and ISBN cache-aside", async () => {
             ],
           },
         });
-      assert.equal(url.searchParams.get("fields"), GOOGLE_BOOK_FIELDS);
+      const detailed =
+        url.searchParams.get("fields") === GOOGLE_REFERENCE_FIELDS;
+      assert(detailed || url.searchParams.get("fields") === GOOGLE_BOOK_FIELDS);
       assert.equal(url.searchParams.get("maxResults"), "10");
       assert.equal(url.searchParams.get("printType"), "books");
       const index = Number(url.searchParams.get("startIndex"));
       return Response.json({
+        ...(detailed ? { totalItems: 25 } : {}),
         items: [{ ...volume, id: index ? "second_page" : "compact" }],
       });
     };
@@ -4326,6 +4487,11 @@ test("optimized Google requests and ISBN cache-aside", async () => {
       1,
       "Persistent search cache survives a new Store wrapper",
     );
+    const reference = await originalFetch(
+      base + "/books/search?q=compact%20query&details=1",
+    );
+    assert.equal(reference.status, 200);
+    assert.equal((await reference.json()).hasMore, true);
     const next = await originalFetch(
       base + "/books/search?q=compact%20query&startIndex=10",
     );

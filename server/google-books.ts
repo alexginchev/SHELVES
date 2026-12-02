@@ -36,6 +36,9 @@ type Imported = { book: Book; metadata: BookMetadata };
 // A volumes.list response wraps the requested book fields in items[].
 export const GOOGLE_BOOK_FIELDS =
   "items(id,volumeInfo(title,authors,description,imageLinks/thumbnail))";
+// Book and author pages need edition identity; ordinary search keeps the small payload above.
+export const GOOGLE_REFERENCE_FIELDS =
+  "totalItems,items(id,saleInfo(isEbook),volumeInfo(title,authors,description,imageLinks/thumbnail,categories,pageCount,publisher,publishedDate,language,industryIdentifiers,printType))";
 export type GoogleSearchOptions = {
   startIndex?: number;
   fields?: string | null;
@@ -86,8 +89,9 @@ const googleRejectionCodes = new Set([
   "DAILY_LIMIT_EXCEEDED",
 ]);
 function googleRejectionCode(value: unknown): string {
-  const error = (value as { error?: { details?: unknown[]; errors?: unknown[] } })
-    ?.error;
+  const error = (
+    value as { error?: { details?: unknown[]; errors?: unknown[] } }
+  )?.error;
   const candidates = [
     ...(Array.isArray(error?.details) ? error.details : []),
     ...(Array.isArray(error?.errors) ? error.errors : []),
@@ -248,7 +252,12 @@ const pending = new WeakMap<
   Store,
   Map<
     string,
-    Promise<{ items: Book[]; source: string; warning: string | null }>
+    Promise<{
+      items: Book[];
+      source: string;
+      warning: string | null;
+      hasMore: boolean;
+    }>
   >
 >();
 export function searchGoogleBooks(
@@ -301,12 +310,19 @@ async function runSearch(
       'SELECT items,fetched_at AS "fetchedAt" FROM book_search_cache WHERE query=?',
       query,
     );
-  let cached: { at: number; items: Imported[] } | undefined;
+  let cached: { at: number; items: Imported[]; hasMore: boolean } | undefined;
   if (row)
     try {
       const stored = JSON.parse(row.items);
-      if (!Array.isArray(stored)) throw new Error("Invalid cache");
-      cached = { at: Number(row.fetchedAt), items: stored.slice(0, 10) };
+      const entries = Array.isArray(stored) ? stored : stored.items;
+      if (!Array.isArray(entries)) throw new Error("Invalid cache");
+      cached = {
+        at: Number(row.fetchedAt),
+        items: entries.slice(0, 10),
+        hasMore: Array.isArray(stored)
+          ? entries.length === 10
+          : stored.hasMore === true,
+      };
       // Detail lookups may have enriched these editions since this search was cached.
       for (const item of cached.items) {
         const latest = await bookMetadata(db, item.book.id);
@@ -323,6 +339,7 @@ async function runSearch(
       /* Ignore invalid cache and fetch again. */
     }
   let items: Imported[];
+  let hasMore = false;
   try {
     if (cached && Date.now() - cached.at < 300000)
       return {
@@ -332,6 +349,7 @@ async function runSearch(
         ),
         source: "Google Books",
         warning: null,
+        hasMore: cached.hasMore,
       };
     else {
       if (!key)
@@ -466,6 +484,10 @@ async function runSearch(
       }
       if (language)
         items = items.filter((i) => i.metadata.language === language);
+      hasMore =
+        result.totalItems > startIndex + 10 ||
+        (result.totalItems === (result.items?.length || 0) &&
+          (result.items?.length || 0) === 10);
     }
   } catch (error) {
     if (cached?.items.length && Date.now() - cached.at < 86400000)
@@ -477,6 +499,7 @@ async function runSearch(
         source: "Saved Google Books results",
         warning:
           "Google Books is unavailable. Showing previous results for this search.",
+        hasMore: cached.hasMore,
       };
     const fields = queryFields(query);
     const terms = fields.length ? fields : [{ field: "text", value: query }];
@@ -526,6 +549,7 @@ async function runSearch(
         source: "Saved catalog",
         warning:
           "Google Books is unavailable. Showing matching books already in Shelves.",
+        hasMore: local.length === 10,
       };
     if (error instanceof ApiError) throw error;
     throw new ApiError(
@@ -543,7 +567,7 @@ async function runSearch(
     await tx.run(
       "INSERT INTO book_search_cache VALUES (?,?,?) ON CONFLICT(query) DO UPDATE SET items=excluded.items,fetched_at=excluded.fetched_at",
       cacheKey,
-      JSON.stringify(items),
+      JSON.stringify({ items, hasMore }),
       Date.now(),
     );
     await tx.run(
@@ -561,6 +585,7 @@ async function runSearch(
     ),
     source: "Google Books",
     warning: null,
+    hasMore,
   };
 }
 export async function bookMetadata(
