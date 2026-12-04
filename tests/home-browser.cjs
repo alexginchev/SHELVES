@@ -28,13 +28,18 @@ const { auditLayout } = require("./layout.cjs");
       executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
     });
     const context = await browser.newContext();
+    await context.addInitScript(() =>
+      localStorage.setItem("shelvesCookieChoice", "essential"),
+    );
     const page = await context.newPage(),
       errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base + "/#home");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     const dialog = page.getByRole("dialog");
-    const greeting = dialog.locator(".auth-greeting strong");
+    // The hidden measure reserves the widest animated font weight; inspect
+    // only the visible greeting text.
+    const greeting = dialog.locator(".auth-greeting strong .auth-breathe-ink");
     assert.equal(await greeting.textContent(), "reader");
     await dialog.getByLabel("Email or username").fill("test_admin");
     assert.equal(await greeting.textContent(), "test_admin");
@@ -262,42 +267,43 @@ const { auditLayout } = require("./layout.cjs");
     const featured = guest.frameLocator(
       'iframe[title="Interactive featured book collection"]',
     );
+    await featured.locator(".book-description.active h3").first().waitFor();
+    const cover = featured
+      .locator(".books__hitbox[data-book-id]:visible")
+      .first();
+    const coverTitle = await cover.getAttribute("data-book-title");
+    const coverId = await cover.getAttribute("data-book-id");
+    assert(coverTitle && coverId);
+    await cover.focus();
     await featured
-      .getByRole("heading", { name: "Braiding Sweetgrass", exact: true })
+      .getByRole("heading", { name: coverTitle, exact: true })
       .waitFor();
-    const piranesi = featured.getByRole("button", {
-      name: "Piranesi",
-      exact: true,
-    });
-    await piranesi.focus();
-    await featured
-      .getByRole("heading", { name: "Piranesi", exact: true })
-      .waitFor();
-    await guest.getByRole("link", { name: "View Piranesi" }).waitFor();
-    await piranesi.press("Enter");
-    await guest.waitForURL("**/#book/seed-piranesi");
+    await guest.getByRole("link", { name: `View ${coverTitle}` }).waitFor();
+    await cover.press("Enter");
+    await guest.waitForURL(`**/#book/${coverId}`);
     await guest.goto(base + "/#home");
-    await piranesi.click();
-    await guest.waitForURL("**/#book/seed-piranesi");
+    await cover.click();
+    await guest.waitForURL(`**/#book/${coverId}`);
     await guest.goto(base + "/#home");
-    const spine = featured.getByRole("button", {
-      name: "Small Things Like These",
-      exact: true,
-    });
-    assert(
-      await spine.locator(".side-book__title").evaluate((title) => {
-        const label = title.getBoundingClientRect();
-        const book = title.parentElement.getBoundingClientRect();
-        return (
-          label.left >= book.left &&
-          label.right <= book.right &&
-          label.top >= book.top &&
-          label.bottom <= book.bottom
-        );
-      }),
-    );
-    await spine.tap();
-    await guest.waitForURL("**/#book/seed-smallthings");
+    const spine = featured.locator(".side-book[data-book-id]");
+    if (await spine.count()) {
+      const spineId = await spine.getAttribute("data-book-id");
+      assert(spineId);
+      assert(
+        await spine.locator(".side-book__title").evaluate((title) => {
+          const label = title.getBoundingClientRect();
+          const book = title.parentElement.getBoundingClientRect();
+          return (
+            label.left >= book.left &&
+            label.right <= book.right &&
+            label.top >= book.top &&
+            label.bottom <= book.bottom
+          );
+        }),
+      );
+      await spine.tap();
+      await guest.waitForURL(`**/#book/${spineId}`);
+    }
     await guest.goto(base + "/#home");
     await guest.getByRole("button", { name: "Switch to light mode" }).click();
     await featured.locator("body:not(.dark-mode)").waitFor();

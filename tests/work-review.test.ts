@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reviewWorkIdentities } from "../server/work-review.ts";
-import { isGraphicEdition } from "../shared/book-identity.ts";
+import { isGraphicEdition, workIdentity } from "../shared/book-identity.ts";
 
 test("work review reports conflicting and missing links without merging books", () => {
   const report = reviewWorkIdentities([
@@ -58,6 +58,35 @@ test("work review flags a graphic adaptation sharing the novel's work ID", () =>
 });
 
 test("an ordinary title containing comic is not treated as an adaptation", () => {
-  assert.equal(isGraphicEdition({ title: "Comic Relief", genre: "Fiction" }), false);
-  assert.equal(isGraphicEdition({ title: "The Hobbit: The Graphic Novel", genre: "Fiction" }), true);
+  assert.equal(
+    isGraphicEdition({ title: "Comic Relief", genre: "Fiction" }),
+    false,
+  );
+  assert.equal(
+    isGraphicEdition({
+      title: "The Hobbit: The Graphic Novel",
+      genre: "Fiction",
+    }),
+    true,
+  );
+});
+
+test("only the source-checked Dorian Gray volume shares the canonical novel identity", () => {
+  const volume = {
+    id: "gb_6vGiDwAAQBAJ",
+    title: "The Picture of Dorian Gray",
+    author: "Oscar Wilde",
+    genre: "Fiction",
+    workId: "OL24596091W",
+  };
+  const canonical = { ...volume, id: "other-edition", workId: "OL8193416W" };
+  assert.equal(workIdentity(volume), workIdentity(canonical));
+  assert.notEqual(
+    workIdentity({ ...volume, id: "excerpt-in-alternate-work" }),
+    workIdentity(canonical),
+  );
+  assert.notEqual(
+    workIdentity({ ...volume, author: "Another Writer" }),
+    workIdentity(canonical),
+  );
 });

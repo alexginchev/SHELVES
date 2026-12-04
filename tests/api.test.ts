@@ -2153,6 +2153,70 @@ test("graphic adaptations stay separate from prose editions and reading records"
   }
 });
 
+test("the source-checked Dorian Gray volume shares one reading state with the canonical novel", async () => {
+  const db = await testDatabase();
+  try {
+    await db.run(
+      "INSERT INTO users (id,email,username,display_name,password_hash) VALUES (?,?,?,?,?)",
+      "dorian-reader",
+      "dorian@example.test",
+      "dorian_reader",
+      "Reader",
+      "unused",
+    );
+    for (const [id, workId, pages] of [
+      ["gb_6vGiDwAAQBAJ", "OL24596091W", 188],
+      ["gb_canonical_dorian", "OL8193416W", 246],
+    ] as const) {
+      await db.run(
+        "INSERT INTO books VALUES (?,?,?,?,?,?,?,?,?)",
+        id,
+        "The Picture of Dorian Gray",
+        "Oscar Wilde",
+        "Fiction",
+        pages,
+        "Oscar Wilde's novel about a portrait that ages in place of its subject.",
+        null,
+        "sage",
+        2019,
+      );
+      await db.run(
+        "INSERT INTO book_metadata VALUES (?,?)",
+        id,
+        JSON.stringify({
+          authors: ["Oscar Wilde"],
+          tags: ["Fiction"],
+          publisher: null,
+          publishedDate: "2019",
+          language: "en",
+          identifiers: [],
+          providerId: id,
+          workId,
+        }),
+      );
+    }
+    await saveReading(db, "dorian-reader", "gb_6vGiDwAAQBAJ", {
+      status: "Finished",
+      page: 188,
+      rating: 5,
+      review: "",
+      shelfIds: [],
+    });
+    await saveReading(db, "dorian-reader", "gb_canonical_dorian", {
+      status: "Finished",
+      page: 246,
+      rating: 5,
+      review: "",
+      shelfIds: [],
+    });
+    const records = await library(db, "dorian-reader");
+    assert.equal(records.length, 1);
+    assert.equal(records[0].bookId, "gb_canonical_dorian");
+  } finally {
+    await db.close();
+  }
+});
+
 test("author profile uses only an unambiguous exact source match", async () => {
   const db = await testDatabase();
   const originalFetch = globalThis.fetch;

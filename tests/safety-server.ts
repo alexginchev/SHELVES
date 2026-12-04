@@ -84,7 +84,7 @@ if (process.env.BOOK_SPEED_FIXTURE === "1")
     null,
   );
 app.use(express.static(resolve("dist")));
-app.get("/{*path}", (_req, res) => res.sendFile(resolve("dist/index.html")));
+app.get("/{*path}", (_req, res) => res.status(404).end());
 const server = app.listen(3102, "127.0.0.1", () =>
   console.log("Safety fixture ready"),
 );

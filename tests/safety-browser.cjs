@@ -89,6 +89,9 @@ const { auditLayout } = require("./layout.cjs");
       .locator(".post-card")
       .filter({ hasText: "A public story for moderation testing" });
     await older.waitFor();
+    await page.waitForFunction(
+      () => document.querySelectorAll(".post-card").length === 25,
+    );
     assert.equal(await page.locator(".post-card").count(), 25);
     await older.getByRole("button", { name: /^Appreciate post/ }).click();
     await older.locator(".like-btn[aria-pressed=true]").waitFor();

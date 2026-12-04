@@ -1110,6 +1110,10 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     await page.goto(`${base}/#home`);
     await page.reload();
     await page.locator(".quote-copy").waitFor();
+    // Measure settled geometry and capture readable screenshots. Animation
+    // behavior has its own focused tests; mid-transition opacity can conceal
+    // spacing defects in this route matrix.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const layoutAllowance = await page.request.get(`${base}/api/health`);
     if (Number(layoutAllowance.headers()["ratelimit-remaining"]) < 140) {
       const seconds = Number(layoutAllowance.headers()["ratelimit-reset"]);

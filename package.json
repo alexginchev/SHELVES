@@ -15,6 +15,7 @@
     "editorial:refresh": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/refresh-monthly-editions.ts",
     "test:monthly:browser": "npm run build && node tests/monthly-editions-browser.cjs",
     "test:live": "node tests/live-smoke.cjs",
+    "test:audit:live": "node tests/live-audit.cjs",
     "test:rating:browser": "npm run build && node tests/animated-rating-browser.cjs",
     "test:list-order:browser": "npm run build && node tests/list-order-browser.cjs",
     "check": "tsc --noEmit",

@@ -63,6 +63,17 @@ export function workIdentity(
     return /^OL\d+W$/.test(String(book.workId))
       ? `openlibrary:${book.workId}:graphic`
       : `graphic:${clean(book.title)}\0${clean(book.author)}`;
+  // The exact 2019 Immortal Books volume is Wilde's novel with footnotes and
+  // images. Open Library assigns its ISBN 9780359788330 to OL24596091W, a
+  // mixed work that also contains an excerpt and an adaptation. Alias this
+  // volume only; never merge that entire provider work with the main novel.
+  if (
+    book.id === "gb_6vGiDwAAQBAJ" &&
+    book.workId === "OL24596091W" &&
+    clean(book.title) === "the picture of dorian gray" &&
+    clean(book.author) === "oscar wilde"
+  )
+    return "openlibrary:OL8193416W";
   const series = seriesPosition(book);
   if (series?.series === "acotar" && series.position > 0)
     return `acotar:${series.position}`;

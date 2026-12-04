@@ -12,7 +12,9 @@ const db = await openRuntimeDatabase();
 const app = createApp(db);
 const stopEditor = startMonthlyEditor(db);
 app.use(express.static(resolve("dist")));
-app.get("/{*path}", (_req, res) => res.sendFile(resolve("dist/index.html")));
+// Every client route is a URL fragment under /. Unknown server paths, including
+// encoded hidden filenames, must remain 404 rather than returning the SPA shell.
+app.get("/{*path}", (_req, res) => res.status(404).end());
 const server = app.listen(
   Number(process.env.PORT || 3000),
   process.env.HOST || "127.0.0.1",

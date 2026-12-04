@@ -29,22 +29,32 @@ const { auditLayout } = require("./layout.cjs");
     });
     const page = await browser.newPage(),
       errors = [];
+    await page.addInitScript(() =>
+      localStorage.setItem("shelvesCookieChoice", "essential"),
+    );
     page.on("pageerror", (e) => errors.push(e.message));
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(base + "/#home");
-    await page.locator(".book-tile img").first().waitFor();
+    const shelf = page.frameLocator(".featured-shelf iframe");
+    await shelf.locator(".books__image img[src]").first().waitFor();
     assert.equal(await page.locator(".sidebar-note,.rail-footer").count(), 0);
-    assert.equal(await page.locator(".right-rail footer").count(), 0);
+    // The monthly edition has its own editorial footer; the old rail-wide
+    // site footer must remain absent.
+    assert.equal(await page.locator(".right-rail > footer").count(), 0);
     for (const width of [1477, 390, 320]) {
       await page.setViewportSize({
         width,
         height: width === 1477 ? 1244 : 900,
       });
       await page.locator(".site-footer").scrollIntoViewIfNeeded();
+      await shelf.locator(".books__image img[src]").first().waitFor();
       await page.waitForFunction(() =>
-        [...document.querySelectorAll(".book-tile img")].every(
-          (img) => img.complete && img.naturalWidth > 100,
-        ),
+        [
+          ...(document
+            .querySelector(".featured-shelf iframe")
+            ?.contentDocument?.querySelectorAll(".books__image img[src]") ||
+            []),
+        ].every((img) => img.complete && img.naturalWidth > 100),
       );
       await auditLayout(page, "home identity " + width);
       await page.screenshot({
@@ -60,7 +70,7 @@ const { auditLayout } = require("./layout.cjs");
         fullPage: true,
       });
       await page.goto(base + "/#home");
-      await page.locator(".book-tile img").first().waitFor();
+      await shelf.locator(".books__image img[src]").first().waitFor();
       for (const label of ["Terms of use", "Cookies"]) {
         await page
           .locator(".site-footer")
@@ -73,16 +83,24 @@ const { auditLayout } = require("./layout.cjs");
         await page
           .getByRole("link", { name: "Back to Home", exact: true })
           .click();
-        await page.locator(".book-tile img").first().waitFor();
+        await shelf.locator(".books__image img[src]").first().waitFor();
       }
     }
     await page.setViewportSize({ width: 1477, height: 1244 });
     await page.locator(".brand").focus();
     await page.keyboard.press("Enter");
     assert(page.url().endsWith("#home"));
-    await page.route("**/covers/*", (route) => route.abort());
+    await page.route("**/*", (route) =>
+      route.request().resourceType() === "image"
+        ? route.abort()
+        : route.continue(),
+    );
     await page.reload();
-    await page.locator(".book-tile .paper-cover").first().waitFor();
+    await shelf
+      .locator(".books__image img:not([src])")
+      .first()
+      .waitFor({ state: "attached" });
+    assert(await shelf.locator(".shelf-jacket-fallback").first().isVisible());
     assert.deepEqual(errors, []);
     console.log(
       "Site identity passed: real covers, image-failure fallback, footer links/reload, keyboard logo and desktop/mobile layouts.",
