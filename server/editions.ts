@@ -6,7 +6,7 @@ import { bookById } from "./services.ts";
 import { bookMetadata } from "./google-books.ts";
 import { languageExpression, languageSchema } from "./book-language.ts";
 import { linkBookWorks } from "./work-linking.ts";
-import { workIdentity } from "../shared/book-identity.ts";
+import { isGraphicEdition, workIdentity } from "../shared/book-identity.ts";
 export function editionRoutes(app: Express, db: Store) {
   app.get("/api/books/:id/editions", async (req, res) => {
     const id = z
@@ -32,13 +32,16 @@ export function editionRoutes(app: Express, db: Store) {
       ? `lower(trim(title))=lower(trim(?)) AND (lower(trim(author))=lower(trim(?)) OR EXISTS (SELECT 1 FROM book_authors ba WHERE ba.book_id=books.id AND lower(trim(ba.name))=lower(trim(?))))`
       : "id=?";
     const identity = workIdentity(book);
-    const verifiedWorkId = identity.startsWith("openlibrary:")
-      ? identity.slice("openlibrary:".length)
-      : null;
+    const verifiedWorkId =
+      /^openlibrary:(OL\d+W)(?::graphic)?$/.exec(identity)?.[1] || null;
     const workMatch = verifiedWorkId
       ? ` OR EXISTS (SELECT 1 FROM book_metadata wm WHERE wm.book_id=books.id AND wm.details LIKE ?)`
       : "";
-    const where = `WHERE (${matching}${workMatch}) ${filter.language ? "AND " + languageExpression(db) + "=?" : ""}`;
+    // Providers sometimes reuse a novel's work ID for a graphic adaptation.
+    // Keep the formats apart before counting and paging editions.
+    const graphicMatch =
+      "(lower(title) LIKE '%graphic novel%' OR lower(title) LIKE '%manga%' OR lower(genre) LIKE '%graphic novel%' OR lower(genre) LIKE '%comic%' OR lower(genre) LIKE '%manga%')";
+    const where = `WHERE (${matching}${workMatch}) AND ${isGraphicEdition(book) ? graphicMatch : `NOT ${graphicMatch}`} ${filter.language ? "AND " + languageExpression(db) + "=?" : ""}`;
     const args = [
       ...(knownAuthor ? [book.title, book.author, author] : [book.id]),
       ...(workMatch ? [`%"workId":"${verifiedWorkId}"%`] : []),

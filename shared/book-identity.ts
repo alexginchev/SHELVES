@@ -24,6 +24,16 @@ export const acotarOrder = [
   "A Court of Frost and Starlight",
   "A Court of Silver Flames",
 ];
+/** A graphic adaptation is a different reading experience even when a
+ * provider attaches the original novel's work ID to it. */
+export function isGraphicEdition(
+  book: Pick<Book, "title"> & { genre?: string },
+) {
+  return (
+    /\b(?:graphic novel|manga)\b/i.test(book.title) ||
+    /\b(?:comics?|graphic novels?|manga)\b/i.test(book.genre || "")
+  );
+}
 export function seriesPosition(book: Pick<Book, "title" | "author">) {
   if (maas.test(book.author)) {
     const match = acotar.find(([, pattern]) => pattern.test(book.title));
@@ -44,8 +54,15 @@ export function seriesPosition(book: Pick<Book, "title" | "author">) {
     : null;
 }
 export function workIdentity(
-  book: Pick<Book, "title" | "author" | "workId"> & { id?: string },
+  book: Pick<Book, "title" | "author" | "workId"> & {
+    id?: string;
+    genre?: string;
+  },
 ) {
+  if (isGraphicEdition(book))
+    return /^OL\d+W$/.test(String(book.workId))
+      ? `openlibrary:${book.workId}:graphic`
+      : `graphic:${clean(book.title)}\0${clean(book.author)}`;
   const series = seriesPosition(book);
   if (series?.series === "acotar" && series.position > 0)
     return `acotar:${series.position}`;

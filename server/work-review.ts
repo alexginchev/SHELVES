@@ -1,10 +1,11 @@
 import { normalizedText } from "./book-quality.ts";
-import { seriesPosition } from "../shared/book-identity.ts";
+import { isGraphicEdition, seriesPosition } from "../shared/book-identity.ts";
 
 export type WorkReviewBook = {
   id: string;
   title: string;
   author: string;
+  genre?: string;
   workId: string | null;
 };
 type ReviewGroup = { bookIds: string[]; titles: string[]; authors: string[] };
@@ -13,6 +14,7 @@ export type WorkReview = {
   conflictingWorkIds: (ReviewGroup & { workIds: string[] })[];
   missingWorkLinks: (ReviewGroup & { suggestedWorkId: string })[];
   sharedWorkDifferentCredits: (ReviewGroup & { workId: string })[];
+  mixedFormatWorkIds: (ReviewGroup & { workId: string })[];
   seriesGaps: {
     series: string;
     positions: number[];
@@ -61,6 +63,7 @@ export function reviewWorkIdentities(books: WorkReviewBook[]): WorkReview {
   }
   const sharedWorkDifferentCredits: WorkReview["sharedWorkDifferentCredits"] =
     [];
+  const mixedFormatWorkIds: WorkReview["mixedFormatWorkIds"] = [];
   for (const [workId, group] of byWork) {
     // Translations and alternate author spellings are expected. They are
     // flagged for review, never treated as proof that the provider is wrong.
@@ -72,6 +75,8 @@ export function reviewWorkIdentities(books: WorkReviewBook[]): WorkReview {
     );
     if (credits.size > 1)
       sharedWorkDifferentCredits.push({ ...describe(group), workId });
+    if (new Set(group.map(isGraphicEdition)).size > 1)
+      mixedFormatWorkIds.push({ ...describe(group), workId });
   }
   const seriesGaps: WorkReview["seriesGaps"] = [];
   for (const [series, entries] of bySeries) {
@@ -97,6 +102,7 @@ export function reviewWorkIdentities(books: WorkReviewBook[]): WorkReview {
     conflictingWorkIds: sortByFirstId(conflictingWorkIds),
     missingWorkLinks: sortByFirstId(missingWorkLinks),
     sharedWorkDifferentCredits: sortByFirstId(sharedWorkDifferentCredits),
+    mixedFormatWorkIds: sortByFirstId(mixedFormatWorkIds),
     seriesGaps: seriesGaps.sort((a, b) => a.series.localeCompare(b.series)),
   };
 }

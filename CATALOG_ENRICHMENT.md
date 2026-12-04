@@ -21,3 +21,5 @@ The direct `--apply` mode is reserved for an execution environment whose IP is a
 ## First supervised batches · 2026-12-04
 
 A verified local Supabase backup was taken before writes. The first three batches processed 14 volumes: 12 gained at least one field and two returned no confirmed change. The batches included _The Name of the Wind_, _The Vanishing Half_, _The Midnight Library_, and _The Hobbit_. No editions or reading histories were merged. Continue in small, reviewed batches; the remaining queue contains many records that are not novels.
+
+A fourth, five-volume batch followed a fresh verified backup. Three volumes gained fields: _The Farthest Shore_ gained a page count; _The Escaped Cock_ and _Marriage Most Scandalous_ gained ISBNs and publishers. _The Book of Lost Things_ and _Starship Troopers_ returned no confirmed change. Cumulative result: 19 processed, 15 improved, four unchanged. The shared catalogue continued to grow through normal discovery during this work, so queue totals can change between dry runs.

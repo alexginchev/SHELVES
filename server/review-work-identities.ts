@@ -11,9 +11,10 @@ try {
     id: string;
     title: string;
     author: string;
+    genre: string;
     details: string | null;
   }>(
-    `SELECT b.id,b.title,b.author,m.details
+    `SELECT b.id,b.title,b.author,b.genre,m.details
      FROM "${schema}".books b
      LEFT JOIN "${schema}".book_metadata m ON m.book_id=b.id
      ORDER BY b.id LIMIT 10001`,
@@ -33,7 +34,13 @@ try {
     } catch {
       // Bad metadata stays unlinked and remains eligible for manual review.
     }
-    return { id: row.id, title: row.title, author: row.author, workId };
+    return {
+      id: row.id,
+      title: row.title,
+      author: row.author,
+      genre: row.genre,
+      workId,
+    };
   });
   console.log(JSON.stringify(reviewWorkIdentities(books), null, 2));
 } finally {

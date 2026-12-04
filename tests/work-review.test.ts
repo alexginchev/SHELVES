@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reviewWorkIdentities } from "../server/work-review.ts";
+import { isGraphicEdition } from "../shared/book-identity.ts";
 
 test("work review reports conflicting and missing links without merging books", () => {
   const report = reviewWorkIdentities([
@@ -31,4 +32,32 @@ test("work review surfaces translations and numbered series gaps as review cues"
   assert.deepEqual(report.sharedWorkDifferentCredits[0].bookIds, ["bg", "en"]);
   assert.deepEqual(report.seriesGaps[0].missingEarlierPositions, [1, 2]);
   assert.equal(report.missingWorkLinks.length, 0);
+});
+
+test("work review flags a graphic adaptation sharing the novel's work ID", () => {
+  const report = reviewWorkIdentities([
+    {
+      id: "novel",
+      title: "The Hobbit",
+      author: "J. R. R. Tolkien",
+      genre: "Fiction",
+      workId: "OL27482W",
+    },
+    {
+      id: "adaptation",
+      title: "The Hobbit",
+      author: "Chuck Dixon, David Wenzel",
+      genre: "Comics & Graphic Novels",
+      workId: "OL27482W",
+    },
+  ]);
+  assert.deepEqual(
+    report.mixedFormatWorkIds.map((group) => group.bookIds),
+    [["adaptation", "novel"]],
+  );
+});
+
+test("an ordinary title containing comic is not treated as an adaptation", () => {
+  assert.equal(isGraphicEdition({ title: "Comic Relief", genre: "Fiction" }), false);
+  assert.equal(isGraphicEdition({ title: "The Hobbit: The Graphic Novel", genre: "Fiction" }), true);
 });

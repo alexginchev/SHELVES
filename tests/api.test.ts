@@ -30,6 +30,7 @@ import {
 } from "../server/google-books.ts";
 import {
   recommendations,
+  library,
   saveReading,
   searchBooks,
   bookSummary,
@@ -2072,6 +2073,80 @@ test("edition list includes translated copies with a verified work ID", async ()
       `http://127.0.0.1:${address.port}/api/books/seed-piranesi/editions`,
     );
     assert.equal((await starter.json()).total, 2);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await db.close();
+  }
+});
+
+test("graphic adaptations stay separate from prose editions and reading records", async () => {
+  const db = await testDatabase();
+  const author = "J. R. R. Tolkien";
+  for (const [id, credited, genre] of [
+    ["hobbit-novel", author, "Fiction"],
+    ["hobbit-graphic", "Chuck Dixon, David Wenzel", "Comics & Graphic Novels"],
+  ]) {
+    await db.run(
+      "INSERT INTO books VALUES (?,?,?,?,?,?,?,?,?)",
+      id,
+      "The Hobbit",
+      credited,
+      genre,
+      200,
+      "A story about Bilbo Baggins and a journey through Middle-earth.",
+      null,
+      "sage",
+      1989,
+    );
+    await db.run(
+      "INSERT INTO book_metadata VALUES (?,?)",
+      id,
+      JSON.stringify({
+        authors: [credited],
+        tags: [genre],
+        publisher: null,
+        publishedDate: "1989",
+        language: "en",
+        identifiers: [],
+        providerId: id,
+        workId: "OL27482W",
+      }),
+    );
+  }
+  await db.run(
+    "INSERT INTO users (id,email,username,display_name,password_hash) VALUES (?,?,?,?,?)",
+    "format-reader",
+    "format@example.test",
+    "format_reader",
+    "Reader",
+    "unused",
+  );
+  const server = createApp(db).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address === "object");
+  try {
+    for (const id of ["hobbit-novel", "hobbit-graphic"]) {
+      const response: Response = await fetch(
+        `http://127.0.0.1:${address.port}/api/books/${id}/editions`,
+      );
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      assert.deepEqual(
+        result.items.map((entry: { book: { id: string } }) => entry.book.id),
+        [id],
+      );
+    }
+    for (const id of ["hobbit-novel", "hobbit-graphic"]) {
+      await saveReading(db, "format-reader", id, {
+        status: "Finished",
+        page: 200,
+        rating: 5,
+        review: "",
+        shelfIds: [],
+      });
+    }
+    assert.equal((await library(db, "format-reader")).length, 2);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
     await db.close();
