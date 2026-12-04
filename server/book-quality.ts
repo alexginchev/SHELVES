@@ -16,12 +16,20 @@ const derivativeKinds = [
   /\b(?:conference proceedings|doctoral thesis|dissertation|technical report|working paper)\b/i,
   /\b(?:teacher(?:'s)? edition|lesson plans?|exam prep|test prep|textbook|handbook|dictionary|encyclopedia|activity book|logbook|planner)\b/i,
   /\b(?:box(?:ed)? set|bundle|omnibus|anthology|complete (?:series|works)|collected works|illustrated edition|annotated edition|abridged edition|large print edition)\b/i,
+  /\b(?:rare|lettered|limited|signed|collector'?s?) edition\b/i,
+  /\b(?:two|three|\d+)\s+books?\s+set\b/i,
+  /\b(?:movie|film) tie[- ]in\b/i,
   /\b(?:\d+\s*(?:-in-1|books? in (?:one|1))|books?\s+\d+\s*(?:[-–]|to|and|&|,)\s*\d+)\b/i,
 ];
 const derivative = {
   test: (title: string) =>
     derivativeKinds.some((pattern) => pattern.test(title)),
 };
+export const isDerivativeTitle = (title: string) => derivative.test(title);
+export const isNonLeisureCategory = (metadata: BookMetadata | null) =>
+  /\b(?:nonfiction|non-fiction|study aids|literary criticism|education|reference|business|self-help|computers|medical|law|anthologies)\b/i.test(
+    Array.isArray(metadata?.tags) ? metadata.tags.join(" ") : "",
+  );
 function searchPenalty(title: string, query: string) {
   const derivativePenalty = derivativeKinds.some(
     (pattern) => pattern.test(title) && !pattern.test(query),
@@ -76,12 +84,7 @@ export function leisureNovel(
 ): boolean {
   if (!recommendationQuality(book, metadata)) return false;
   const categories = metadata?.tags.join(" ") || "";
-  if (
-    /\b(?:nonfiction|non-fiction|study aids|literary criticism|education|reference|business|self-help|computers|medical|law|anthologies)\b/i.test(
-      categories,
-    )
-  )
-    return false;
+  if (isNonLeisureCategory(metadata)) return false;
   const fictionCategory =
     /\b(?:fiction|fantasy|romance|mystery|thriller|novels?|science fiction)\b/i.test(
       categories,

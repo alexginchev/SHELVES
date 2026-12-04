@@ -697,6 +697,8 @@ async function saveVolume(tx: Store, incoming: Imported): Promise<Imported> {
   if (old) {
     metadata.workId = old.workId;
     metadata.workLookupAt = old.workLookupAt;
+    metadata.enrichmentAttemptAt ??= old.enrichmentAttemptAt;
+    metadata.enrichmentStatus ??= old.enrichmentStatus;
     for (const field of ["authors", "tags", "identifiers"] as const) {
       if (!metadata[field].length)
         Object.assign(metadata, { [field]: old[field] });
@@ -732,6 +734,66 @@ async function saveVolume(tx: Store, incoming: Imported): Promise<Imported> {
     await tx.run("INSERT INTO book_authors VALUES (?,?)", b.id, name);
 
   return { book: { ...b, workId: metadata.workId || null }, metadata };
+}
+export type CatalogEnrichmentResult =
+  "saved" | "not_found" | "rate_limited" | "blocked" | "provider_error";
+
+/** Full Google volume fetch for the bounded catalogue repair job. Unlike page
+ * refreshes, provider failures are returned so the job can stop safely. */
+export async function enrichGoogleBook(
+  db: Store,
+  id: string,
+): Promise<CatalogEnrichmentResult> {
+  const key = process.env.GOOGLE_BOOKS_API_KEY?.trim();
+  if (!key) throw new Error("Google Books key is not configured.");
+  if (!/^gb_[a-zA-Z0-9_-]{1,70}$/.test(id))
+    throw new Error("Only Google Books volumes can be enriched.");
+  const url = new URL(
+    `https://www.googleapis.com/books/v1/volumes/${id.slice(3)}`,
+  );
+  let response: Response;
+  try {
+    response = await fetchVolumes(url, key, Date.now() + 10000, 2);
+  } catch {
+    return "provider_error";
+  }
+  if (response.status === 429) {
+    await response.body?.cancel();
+    return "rate_limited";
+  }
+  if (response.status === 401 || response.status === 403) {
+    await response.body?.cancel();
+    return "blocked";
+  }
+  if (response.status === 404) {
+    await response.body?.cancel();
+    await db.transaction(async (tx) => {
+      if (tx.kind === "postgres")
+        await tx.get("SELECT pg_advisory_xact_lock(hashtext(?))", id);
+      const old = await bookMetadata(tx, id);
+      if (old)
+        await tx.run(
+          "UPDATE book_metadata SET details=? WHERE book_id=?",
+          JSON.stringify({
+            ...old,
+            enrichmentAttemptAt: Date.now(),
+            enrichmentStatus: "not_found",
+          }),
+          id,
+        );
+    });
+    return "not_found";
+  }
+  if (!response.ok) {
+    await response.body?.cancel();
+    return "provider_error";
+  }
+  const item = normalizeGoogleVolume(await response.json().catch(() => null));
+  if (!item || item.book.id !== id) return "provider_error";
+  item.metadata.enrichmentAttemptAt = Date.now();
+  item.metadata.enrichmentStatus = "ok";
+  await db.transaction((tx) => saveVolume(tx, item));
+  return "saved";
 }
 const detailRequests = new WeakMap<
   Store,

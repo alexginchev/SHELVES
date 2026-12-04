@@ -10,4 +10,7 @@ export type BookMetadata = {
   /** Verified Open Library work key, shared by translations and editions. */
   workId?: string | null;
   workLookupAt?: number;
+  /** Last bounded full-volume repair attempt, retained across lightweight searches. */
+  enrichmentAttemptAt?: number;
+  enrichmentStatus?: "ok" | "not_found" | "unverified";
 };
