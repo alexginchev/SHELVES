@@ -1,3 +1,4 @@
+import { credentialCharacterError } from "../shared/credentials";
 import { AuthRecovery, Captcha, useAuthConfig } from "./AuthRecovery";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Book, Reading, Shelf, User, Post } from "../shared/types";
@@ -52,7 +53,6 @@ export function AuthDialog({
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
-    setBusy(true);
     setError("");
     const d = new FormData(e.currentTarget);
     const login = String(d.get("identifier") ?? "").trim();
@@ -65,6 +65,18 @@ export function AuthDialog({
       : login.includes("@")
         ? { email: login }
         : { username: login };
+    const characterError =
+      credentialCharacterError(
+        String("email" in account ? (account.email ?? "") : ""),
+      ) ||
+      credentialCharacterError(
+        String("username" in account ? (account.username ?? "") : ""),
+      );
+    if (characterError) {
+      setError(characterError);
+      return;
+    }
+    setBusy(true);
     try {
       const result = await api<{ user?: User; verificationRequired?: boolean }>(
         `/auth/${register ? "register" : "login"}`,
@@ -199,6 +211,12 @@ export function AuthDialog({
                     minLength={3}
                     maxLength={24}
                     pattern="[a-zA-Z0-9_]+"
+                    title="Use English letters (A-Z), numbers, and underscores."
+                    onInput={(event) =>
+                      event.currentTarget.setCustomValidity(
+                        credentialCharacterError(event.currentTarget.value),
+                      )
+                    }
                     autoComplete="username"
                     value={username}
                     onChange={(event) => {
@@ -206,13 +224,22 @@ export function AuthDialog({
                       setLastEdited("username");
                     }}
                   />
-                  <small>Letters, numbers, and underscores.</small>
+                  <small>
+                    English letters (A-Z), numbers, and underscores.
+                  </small>
                 </label>
                 <label>
                   Email
                   <input
                     name="email"
                     type="email"
+                    onInput={(event) =>
+                      event.currentTarget.setCustomValidity(
+                        credentialCharacterError(event.currentTarget.value),
+                      )
+                    }
+                    autoCapitalize="none"
+                    spellCheck={false}
                     required
                     maxLength={254}
                     autoComplete="email"
@@ -224,6 +251,11 @@ export function AuthDialog({
                 Email or username
                 <input
                   name="identifier"
+                  onInput={(event) =>
+                    event.currentTarget.setCustomValidity(
+                      credentialCharacterError(event.currentTarget.value),
+                    )
+                  }
                   required
                   maxLength={254}
                   autoComplete="username"

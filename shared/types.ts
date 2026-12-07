@@ -1,3 +1,4 @@
+import { credentialCharacterMessage } from "./credentials.ts";
 import { readingGenres } from "./genres.ts";
 import { z } from "zod";
 export const statusSchema = z.enum([
@@ -9,22 +10,33 @@ export const statusSchema = z.enum([
 export type ReadingStatus = z.infer<typeof statusSchema>;
 export const registerSchema = z.object({
   email: z
-    .email()
-    .max(254)
-    .transform((s) => s.toLowerCase().trim()),
+    .string()
+    .regex(/^[\x20-\x7e]*$/, credentialCharacterMessage)
+    .trim()
+    .pipe(z.email().max(254))
+    .transform((s) => s.toLowerCase()),
   password: z.string().min(10, "Use at least 10 characters.").max(128),
   username: z
     .string()
     .min(3)
     .max(24)
-    .regex(/^[a-zA-Z0-9_]+$/, "Use letters, numbers, or underscores.")
+    .regex(
+      /^[a-zA-Z0-9_]+$/,
+      "Use English letters (A-Z), numbers, and underscores for your username.",
+    )
     .transform((s) => s.toLowerCase()),
   displayName: z.string().trim().min(1).max(60),
 });
-export const loginSchema = z.union([
-  registerSchema.pick({ email: true, password: true }),
-  registerSchema.pick({ username: true, password: true }),
-]);
+export const loginSchema = z.union(
+  [
+    registerSchema.pick({ email: true, password: true }),
+    registerSchema.pick({ username: true, password: true }),
+  ],
+  {
+    error:
+      "Enter a valid email address or username using English letters, numbers, and allowed symbols, and a password of 10 to 128 characters.",
+  },
+);
 export const profileSchema = z.object({
   displayName: z.string().trim().min(1).max(60),
   bio: z.string().trim().max(300),

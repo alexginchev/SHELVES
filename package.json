@@ -10,7 +10,7 @@
     "dev": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/dev.ts",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/start.ts",
-    "test": "tsx --test tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts tests/recommendation-evaluation.test.ts tests/work-review.test.ts tests/catalog-enrichment.test.ts tests/groq-recommendations.test.ts tests/hosting.test.ts tests/monthly-editions.test.ts tests/auth-security.test.ts",
+    "test": "tsx --test tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts tests/recommendation-evaluation.test.ts tests/work-review.test.ts tests/catalog-enrichment.test.ts tests/groq-recommendations.test.ts tests/hosting.test.ts tests/monthly-editions.test.ts tests/auth-security.test.ts tests/credential-validation.test.ts",
     "evaluate:recommendations": "tsx --test tests/recommendation-evaluation.test.ts",
     "editorial:refresh": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/refresh-monthly-editions.ts",
     "test:monthly:browser": "npm run build && node tests/monthly-editions-browser.cjs",

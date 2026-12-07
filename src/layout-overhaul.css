@@ -2139,3 +2139,17 @@ body {
   .profile-banner-hint { left: 12px; top: 12px; }
   .profile-banner-actions { right: 12px; top: 12px; }
 }
+
+/* Author results keep real jackets and fallback covers aligned inside each card. */
+.author-catalog .collection-books .book-tile {
+  padding: 20px 16px;
+  align-items: stretch;
+}
+.author-catalog .collection-books .book-open :is(.real-cover, .paper-cover) {
+  width: min(132px, 100%);
+  height: auto;
+  aspect-ratio: 2 / 3;
+  margin-inline: auto;
+  object-fit: contain;
+  object-position: center bottom;
+}

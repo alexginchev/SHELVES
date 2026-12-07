@@ -54,8 +54,36 @@ const assert = require("node:assert/strict");
       .getByRole("button", { name: "New here? Create an account" })
       .click();
     await page.getByLabel("Your name", { exact: true }).fill("Security Reader");
-    await page.getByLabel("Username", { exact: true }).fill("secure_reader");
-    await page.getByLabel("Email", { exact: true }).fill("secure@example.test");
+    const usernameField = page.getByLabel("Username", { exact: true });
+    await usernameField.fill("sеcure_reader");
+    assert.equal(
+      await usernameField.evaluate((input) => input.checkValidity()),
+      false,
+    );
+    assert.match(
+      await usernameField.evaluate((input) => input.validationMessage),
+      /English/,
+    );
+    await usernameField.fill("secure_reader");
+    assert.equal(
+      await usernameField.evaluate((input) => input.checkValidity()),
+      true,
+    );
+    const emailField = page.getByLabel("Email", { exact: true });
+    await emailField.fill("sеcure@example.test");
+    assert.equal(
+      await emailField.evaluate((input) => input.checkValidity()),
+      false,
+    );
+    assert.match(
+      await emailField.evaluate((input) => input.validationMessage),
+      /English/,
+    );
+    await emailField.fill("secure@example.test");
+    assert.equal(
+      await emailField.evaluate((input) => input.checkValidity()),
+      true,
+    );
     await page
       .getByLabel("Password", { exact: true })
       .fill("first-password-long");

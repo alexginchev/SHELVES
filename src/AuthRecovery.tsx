@@ -1,3 +1,4 @@
+import { credentialCharacterError } from "../shared/credentials";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, json } from "./api";
 import { Dialog, ErrorMessage, Form } from "./components";
@@ -221,6 +222,13 @@ export function AuthRecovery({
               <input
                 name="email"
                 type="email"
+                onInput={(event) =>
+                  event.currentTarget.setCustomValidity(
+                    credentialCharacterError(event.currentTarget.value),
+                  )
+                }
+                autoCapitalize="none"
+                spellCheck={false}
                 autoComplete="email"
                 maxLength={254}
                 required
