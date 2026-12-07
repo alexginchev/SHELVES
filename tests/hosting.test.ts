@@ -17,8 +17,19 @@ test("production refuses missing cloud settings and malformed public origins", (
     SUPABASE_URL: "https://project.supabase.co",
     SUPABASE_DATABASE_URL: "postgres://placeholder",
     TRUST_PROXY_HOPS: "1",
+    TURNSTILE_SITE_KEY: "test-site",
+    TURNSTILE_SECRET_KEY: "test-secret",
+    RESEND_API_KEY: "test-email",
+    AUTH_EMAIL_FROM: "accounts@shelves.test",
   };
   assert.doesNotThrow(() => validateProductionConfig(env));
+  for (const key of [
+    "TURNSTILE_SITE_KEY",
+    "TURNSTILE_SECRET_KEY",
+    "RESEND_API_KEY",
+    "AUTH_EMAIL_FROM",
+  ])
+    assert.throws(() => validateProductionConfig({ ...env, [key]: "" }));
   for (const PUBLIC_ORIGIN of [
     "",
     "http://shelves.example",

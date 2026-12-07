@@ -151,3 +151,27 @@ calling the app production-ready.
 - https://render.com/docs/configure-environment-variables
 - https://render.com/docs/web-services
 - https://supabase.com/docs/guides/database/connecting-to-postgres
+
+## Account security: Resend and Cloudflare Turnstile
+
+Before deploying the account-security change, add these environment variables to the existing Render service. Save them without deploying until the tested code is pushed; then deploy once.
+
+| Variable | Value |
+| --- | --- |
+| `RESEND_API_KEY` | Server-only sending API key from Resend |
+| `AUTH_EMAIL_FROM` | `Shelves <accounts@your-verified-domain>` using a domain verified in Resend |
+| `TURNSTILE_SITE_KEY` | Public site key for a managed Turnstile widget |
+| `TURNSTILE_SECRET_KEY` | Server-only secret belonging to that widget |
+| `PUBLIC_ORIGIN` | Exact HTTPS app origin, currently `https://shelves-web-9bfd.onrender.com`, without trailing slash |
+
+Create the Turnstile widget with the exact app hostname `shelves-web-9bfd.onrender.com` allowed (add a custom hostname if used). No Cloudflare DNS migration is needed. Verify your sender domain's DNS in Resend before using its sender address. Configure credentials directly in Render; never commit them or use `VITE_*` for secrets. Production startup rejects missing provider values so a misconfigured rollout fails before replacing the running version.
+
+Production requires CAPTCHA for registration, login, reset requests and verification-email requests. The server validates Cloudflare's response, action and hostname. Email verification is required before a session is granted or accepted, including for existing accounts: existing readers must request a verification email on their next sign-in. Existing accounts are not automatically marked verified. No books, shelves, passwords or reading records are removed.
+
+Verification links expire after 24 hours; reset links after 30 minutes. Only SHA-256 token hashes are stored, and redemption is atomic and single-use. Resetting or changing the password revokes sessions and outstanding reset tokens. Email requests share a persistent per-account, per-purpose 60-second cooldown and an IP rate limit. Requests for an unknown email use the same response text. Provider failures log only a generic message, revoke the undelivered token, and allow another request after the cooldown. Verification/reset links live in fragments and are removed from the address bar when the form opens; opening a link does not consume it until the reader submits.
+
+Development and tests work without provider credentials. To exercise verification locally, set `REQUIRE_EMAIL_VERIFICATION=true`, `PUBLIC_ORIGIN=http://localhost:3000`, and real Resend settings. To exercise CAPTCHA locally, also set both Turnstile keys and allow the local hostname on a development widget. Test mocks are isolated in the security tests; there is no client-controlled bypass.
+
+Validation: `npm test`, `npm run build`, and `node tests/auth-security-browser.cjs`. The security tests mock the external providers; final delivery and real CAPTCHA must also be checked against the configured production accounts after setup.
+
+Provider references: [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email), [Turnstile server validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).

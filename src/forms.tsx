@@ -1,3 +1,4 @@
+import { AuthRecovery, Captcha, useAuthConfig } from "./AuthRecovery";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Book, Reading, Shelf, User, Post } from "../shared/types";
 import { Dialog, ErrorMessage, Form, Icon } from "./components";
@@ -15,6 +16,11 @@ export function AuthDialog({
   onClose: () => void;
   onUser: (u: User) => Promise<void>;
 }) {
+  const { config, error: configError } = useAuthConfig();
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [recovery, setRecovery] = useState<"forgot" | "resend" | null>(null);
+  const [verificationNotice, setVerificationNotice] = useState("");
   const [register, setRegister] = useState(false),
     [showPassword, setShowPassword] = useState(false),
     [busy, setBusy] = useState(false),
@@ -60,21 +66,48 @@ export function AuthDialog({
         ? { email: login }
         : { username: login };
     try {
-      const result = await api<{ user: User }>(
+      const result = await api<{ user?: User; verificationRequired?: boolean }>(
         `/auth/${register ? "register" : "login"}`,
         json("POST", {
           ...account,
           password: d.get("password"),
+          captchaToken,
         }),
       );
+      if (result.verificationRequired) {
+        setVerificationNotice(
+          register
+            ? "Your account is saved. Check your email to verify it before signing in."
+            : "Please verify your email before signing in.",
+        );
+        setRecovery("resend");
+        return;
+      }
+      if (!result.user) throw new Error("Please try signing in again.");
       await onUser(result.user);
       setWelcomeUser(result.user);
     } catch (error) {
       setError(errorText(error));
     } finally {
       setBusy(false);
+      setCaptchaToken("");
+      setAttempt((value) => value + 1);
     }
   }
+  if (recovery)
+    return (
+      <AuthRecovery
+        mode={recovery}
+        onClose={onClose}
+        initialNotice={verificationNotice}
+        onSignIn={() => {
+          setRecovery(null);
+          setRegister(false);
+          setVerificationNotice("");
+          setError("");
+        }}
+      />
+    );
   if (welcomeUser)
     return (
       <Dialog
@@ -226,8 +259,22 @@ export function AuthDialog({
             {register ? (
               <p className="auth-field-hint">At least 10 characters.</p>
             ) : null}
-            <ErrorMessage message={error} />
-            <button className="primary-btn auth-submit" disabled={busy}>
+            <Captcha
+              key={`${register}-${attempt}`}
+              config={config}
+              action={register ? "register" : "login"}
+              onToken={setCaptchaToken}
+            />
+            <ErrorMessage message={error || configError} />
+            <button
+              className="primary-btn auth-submit"
+              disabled={
+                busy ||
+                !config ||
+                !!configError ||
+                (config.captchaRequired && !captchaToken)
+              }
+            >
               <span>
                 {busy
                   ? "Please wait…"
@@ -238,12 +285,23 @@ export function AuthDialog({
               </span>
               {busy ? null : <Icon name="arrowUpRight" />}
             </button>
+            {!register ? (
+              <button
+                className="plain-link"
+                type="button"
+                disabled={busy}
+                onClick={() => setRecovery("forgot")}
+              >
+                Forgot your password?
+              </button>
+            ) : null}
             <button
               className="plain-link auth-mode-switch"
               type="button"
               disabled={busy}
               onClick={() => {
                 setRegister(!register);
+                setCaptchaToken("");
                 setError("");
                 setShowPassword(false);
               }}

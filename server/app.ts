@@ -1,3 +1,10 @@
+import {
+  authSecurityRoutes,
+  verifyCaptcha,
+  verificationRequired,
+  assertEmailConfigured,
+  sendAccountEmail,
+} from "./auth-security.ts";
 import { editionRoutes } from "./editions.ts";
 import { authorRoutes } from "./authors.ts";
 import { proxyHops } from "./hosting-config.ts";
@@ -148,6 +155,7 @@ export function createApp(db: Store) {
     res.locals.user = await currentUser(db, req);
     next();
   });
+  authSecurityRoutes(app, db);
   safetyRoutes(app, db);
   profileMediaRoutes(app, db);
   progressRoutes(app, db);
@@ -236,6 +244,8 @@ export function createApp(db: Store) {
   });
   app.post("/api/auth/register", authLimiter, async (req, res) => {
     const data = registerSchema.parse(req.body);
+    await verifyCaptcha(req, "register");
+    if (verificationRequired()) assertEmailConfigured();
     const passwordHash = await hashPassword(data.password);
     if (
       await one(
@@ -255,6 +265,11 @@ export function createApp(db: Store) {
       data.displayName,
       passwordHash,
     );
+    if (verificationRequired()) {
+      await sendAccountEmail(db, newId, "verify");
+      res.status(201).json({ verificationRequired: true });
+      return;
+    }
     await createSession(db, res, newId);
     res.status(201).json({
       user: await one<User>(
@@ -267,6 +282,7 @@ export function createApp(db: Store) {
   const dummyPassword = hashPassword(randomUUID());
   app.post("/api/auth/login", authLimiter, async (req, res) => {
     const data = loginSchema.parse(req.body);
+    await verifyCaptcha(req, "login");
     const row = await one<{
       id: string;
       passwordHash: string;
@@ -283,15 +299,24 @@ export function createApp(db: Store) {
     );
     if (!row || !valid)
       throw new ApiError(401, "Email, username, or password is incorrect.");
-    await db.transaction(async (tx) => {
-      const current = await tx.get<{ password_hash: string }>(
-        `SELECT password_hash FROM users WHERE id=?${tx.kind === "postgres" ? " FOR UPDATE" : ""}`,
+    const signedIn = await db.transaction(async (tx) => {
+      const current = await tx.get<{
+        password_hash: string;
+        email_verified: number;
+      }>(
+        `SELECT password_hash,email_verified FROM users WHERE id=?${tx.kind === "postgres" ? " FOR UPDATE" : ""}`,
         row.id,
       );
       if (!current || current.password_hash !== row.passwordHash)
         throw new ApiError(401, "Email, username, or password is incorrect.");
+      if (verificationRequired() && !current.email_verified) return false;
       await createSession(tx, res, row.id);
+      return true;
     });
+    if (!signedIn) {
+      res.json({ verificationRequired: true });
+      return;
+    }
     res.json({
       user: await one<User>(
         db,

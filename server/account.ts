@@ -111,6 +111,7 @@ export function accountRoutes(app: Express, db: Store) {
         throw new ApiError(400, "Current password is incorrect.");
       await tx.run("UPDATE users SET password_hash=? WHERE id=?", nextHash, id);
       await tx.run("DELETE FROM sessions WHERE user_id=?", id);
+      await tx.run("DELETE FROM auth_tokens WHERE user_id=?", id);
     });
     await endSession(db, req, res);
     res.status(204).end();

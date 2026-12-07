@@ -25,5 +25,13 @@ export function validateProductionConfig(env = process.env) {
     throw new Error(
       "Production requires Supabase project and database connection settings.",
     );
+  for (const key of [
+    "TURNSTILE_SITE_KEY",
+    "TURNSTILE_SECRET_KEY",
+    "RESEND_API_KEY",
+    "AUTH_EMAIL_FROM",
+  ] as const)
+    if (!env[key]?.trim())
+      throw new Error(`Production requires ${key} for account security.`);
   proxyHops(env.TRUST_PROXY_HOPS);
 }

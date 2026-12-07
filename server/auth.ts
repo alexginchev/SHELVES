@@ -1,3 +1,4 @@
+import { verificationRequired } from "./auth-security.ts";
 import { ApiError } from "./services.ts";
 import { isAdmin } from "./admin.ts";
 import { mediaColumns } from "./profile-media.ts";
@@ -48,7 +49,7 @@ export async function currentUser(db: Store, req: Request) {
       )
       .join(
         ",",
-      )},${mediaColumns} FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=? AND s.expires_at>? AND NOT EXISTS(SELECT 1 FROM account_suspensions a WHERE a.user_id=u.id)`,
+      )},${mediaColumns} FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=? AND s.expires_at>? ${verificationRequired() ? "AND u.email_verified=1" : ""} AND NOT EXISTS(SELECT 1 FROM account_suspensions a WHERE a.user_id=u.id)`,
     digest(token),
     Date.now(),
   );

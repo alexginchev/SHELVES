@@ -1,3 +1,4 @@
+import { AuthRecovery, readAuthLink } from "./AuthRecovery";
 import { HeaderSearch } from "./HeaderSearch";
 import {
   BrandMark,
@@ -158,6 +159,15 @@ const empty: Snapshot = {
   favoriteBookCount: 0,
 };
 export function App() {
+  const [authLink, setAuthLink] = useState(readAuthLink);
+  useEffect(() => {
+    const updateAuthLink = () => {
+      const link = readAuthLink();
+      if (link) setAuthLink(link);
+    };
+    window.addEventListener("hashchange", updateAuthLink);
+    return () => window.removeEventListener("hashchange", updateAuthLink);
+  }, []);
   const [data, setData] = useState<Snapshot>(empty),
     [bookId, setBookId] = useState<string | null>(readBookId),
     [readerId, setReaderId] = useState<string | null>(readReaderId),
@@ -1901,7 +1911,19 @@ export function App() {
           </button>
         ))}
       </nav>
-      {auth ? (
+      {authLink ? (
+        <AuthRecovery
+          key={authLink.token}
+          mode={authLink.mode}
+          token={authLink.token}
+          onClose={() => setAuthLink(null)}
+          onSignIn={() => {
+            setAuthLink(null);
+            setAuth(true);
+          }}
+        />
+      ) : null}
+      {auth && !authLink ? (
         <AuthDialog
           onClose={() => setAuth(false)}
           onUser={async () => {
