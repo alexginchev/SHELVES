@@ -1,0 +1,225 @@
+/* Branded account email requests, link actions, and inbox confirmation states. */
+.book-dialog.auth-recovery-dialog {
+  position: fixed;
+  width: min(500px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+}
+.auth-recovery-dialog .dialog-topline {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+}
+.auth-recovery-brand {
+  padding: 22px 28px;
+  border-bottom: 1px solid var(--line);
+}
+.auth-recovery-brand .auth-recovery-logo {
+  display: block;
+  width: 148px;
+  height: auto;
+}
+.auth-recovery-body {
+  min-width: 0;
+  padding: 28px 32px 32px;
+}
+.auth-recovery-symbol {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-deep);
+  color: var(--brand-accent);
+}
+.auth-recovery-symbol svg {
+  width: 24px;
+  height: 24px;
+}
+.auth-recovery-body[data-state="done"] .auth-recovery-symbol {
+  color: var(--sage);
+}
+.auth-recovery-dialog .auth-recovery-body h2 {
+  margin: 0 0 12px;
+  font: 800 clamp(28px, 4vw, 36px) / 1.12 var(--sans);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.auth-recovery-form {
+  display: grid;
+  gap: 20px;
+}
+.auth-recovery-intro {
+  margin: 0 0 24px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.auth-recovery-form .auth-recovery-intro {
+  margin: 0 0 4px;
+}
+.auth-recovery-form label {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.auth-recovery-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  font-size: 16px;
+}
+.auth-recovery-address {
+  display: grid;
+  gap: 5px;
+  padding: 18px 0;
+  margin-bottom: 18px;
+  border-block: 1px solid var(--line);
+}
+.auth-recovery-address > span {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.auth-recovery-address strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.auth-recovery-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.auth-recovery-hint svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.auth-recovery-actions {
+  display: grid;
+  gap: 16px;
+  margin-top: 26px;
+}
+.auth-recovery-dialog .auth-recovery-submit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.auth-recovery-submit svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+.auth-recovery-secondary {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.auth-recovery-dialog .plain-link {
+  min-height: 44px;
+  padding-block: 10px;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+.auth-recovery-dialog .plain-link:disabled {
+  color: var(--ink-soft);
+  text-decoration: none;
+  cursor: default;
+  opacity: 1;
+}
+.auth-recovery-back {
+  justify-self: center;
+}
+.auth-recovery-notice {
+  margin: 0;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.auth-recovery-dialog .form-error {
+  margin: 0;
+}
+.auth-recovery-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.auth-recovery-footer svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+@media (max-width: 480px) {
+  .book-dialog.auth-recovery-dialog {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .auth-recovery-body {
+    padding: 24px;
+  }
+  .auth-recovery-brand {
+    padding: 20px 24px;
+  }
+  .auth-recovery-secondary {
+    justify-content: center;
+  }
+}
+
+.auth-recovery-brand .auth-recovery-logo-light {
+  display: none;
+}
+html[data-theme="light"] .auth-recovery-brand .auth-recovery-logo-light {
+  display: block;
+}
+html[data-theme="light"] .auth-recovery-brand .auth-recovery-logo-dark {
+  display: none;
+}
+
+/* Turnstile flexible widgets need 300px; narrower hosts use compact mode. */
+.auth-security-check,
+.auth-captcha-host {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.auth-captcha-host {
+  display: flex;
+  justify-content: center;
+}
+.auth-dialog .auth-form,
+.auth-recovery-form {
+  grid-template-columns: minmax(0, 1fr);
+}

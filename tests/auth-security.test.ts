@@ -36,6 +36,9 @@ test("account security verifies CAPTCHA and email, expires and consumes links, a
     if (String(input) === "https://api.resend.com/emails") {
       const body = JSON.parse(String(init?.body));
       assert(!body.text.includes("undefined"));
+      assert.match(body.html, /src="cid:shelves-logo"/);
+      assert.equal(body.attachments[0].content_id, "shelves-logo");
+      assert.equal(body.attachments[0].content_type, "image/png");
       emails.push(body);
       return Response.json({}, { status: emailFails ? 503 : 200 });
     }

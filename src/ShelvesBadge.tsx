@@ -35,7 +35,7 @@ export function ReaderName({
         <>
           {split >= 0 ? name.slice(0, split + 1) : ""}
           <span className="reader-name-tail">
-            {name.slice(split + 1)}
+            <span className="reader-name-last">{name.slice(split + 1)}</span>
             <ShelvesBadge verified />
           </span>
         </>

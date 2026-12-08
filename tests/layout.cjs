@@ -64,9 +64,30 @@ async function auditLayout(page, label) {
       const close = dialog
           .querySelector(".app-dialog-close")
           .getBoundingClientRect(),
-        heading = dialog.querySelector("h2")?.getBoundingClientRect();
-      if (heading && close.bottom > heading.top + 1)
-        issues.push("dialog close overlaps title");
+        heading = dialog.querySelector("h2");
+      if (heading) {
+        const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+        let text;
+        while ((text = walker.nextNode())) {
+          if (!text.textContent.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          if (
+            [...range.getClientRects()].some(
+              (rect) =>
+                Math.min(close.right, rect.right) -
+                  Math.max(close.left, rect.left) >
+                  1 &&
+                Math.min(close.bottom, rect.bottom) -
+                  Math.max(close.top, rect.top) >
+                  1,
+            )
+          ) {
+            issues.push("dialog close overlaps title");
+            break;
+          }
+        }
+      }
     }
     const nav = document.querySelector(".mobile-nav");
     if (

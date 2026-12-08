@@ -175,3 +175,13 @@ Development and tests work without provider credentials. To exercise verificatio
 Validation: `npm test`, `npm run build`, and `node tests/auth-security-browser.cjs`. The security tests mock the external providers; final delivery and real CAPTCHA must also be checked against the configured production accounts after setup.
 
 Provider references: [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email), [Turnstile server validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+
+### Branded account email previews
+
+Verification and reset emails share `server/account-email.ts`: table-based HTML, inline styles, a CID-embedded PNG of the Shelves logo, a primary action, a copyable one-use link, and a plain-text alternative. They use the existing Resend settings; no extra provider or API key is needed. The in-app request, inbox and completion screens live in `src/AuthRecovery.tsx` and `src/auth-recovery.css`, using the application's light/dark theme tokens.
+
+- `npm run preview:emails` writes local HTML/text examples under `test-results/emails` with dummy tokens. It does not send email.
+- `npm run test:email:browser` builds the app and checks email previews and the request/inbox forms at desktop and mobile widths, including both app themes.
+- `node tests/auth-security-browser.cjs` exercises the complete account flow against mocked providers.
+
+Browser previews do not emulate every inbox renderer. Check one delivered verification and reset email in the email clients you support before releasing the templates. Never publish real account links as preview examples.

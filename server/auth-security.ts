@@ -1,3 +1,4 @@
+import { accountEmail } from "./account-email.ts";
 import { createHash, randomBytes } from "node:crypto";
 import type { Express, Request } from "express";
 import rateLimit from "express-rate-limit";
@@ -137,7 +138,7 @@ export async function sendAccountEmail(
     return user.email;
   });
   if (!recipient) return;
-  const url = `${config.origin}/#auth/${purpose}?token=${token}`;
+  const message = accountEmail(purpose, config.origin, token);
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -150,11 +151,7 @@ export async function sendAccountEmail(
       body: JSON.stringify({
         from: config.from,
         to: [recipient],
-        subject:
-          purpose === "verify"
-            ? "Verify your Shelves email"
-            : "Reset your Shelves password",
-        text: `${purpose === "verify" ? "Confirm your email to start using Shelves" : "Choose a new password for Shelves"}:\n\n${url}\n\nThis link expires in ${purpose === "verify" ? "24 hours" : "30 minutes"} and can be used once. If you did not request it, you can ignore this email.`,
+        ...message,
       }),
     });
     if (!response.ok) throw new Error();

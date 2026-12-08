@@ -39,7 +39,7 @@ const assert = require("node:assert/strict");
       (route) =>
         route.fulfill({
           contentType: "application/javascript",
-          body: `window.turnstile = { render(node, options) { node.textContent = 'Security check complete (test fixture)'; setTimeout(() => options.callback(options.action + ':fixture'), 20); return 'widget'; }, remove() {} };`,
+          body: require("./turnstile-fixture.cjs"),
         }),
     );
     const page = await context.newPage(),
@@ -94,8 +94,15 @@ const assert = require("node:assert/strict");
     });
     await page.locator(".auth-submit").click();
     await page
-      .getByRole("heading", { name: "Verify your email", exact: true })
+      .getByRole("heading", { name: "Check your inbox.", exact: true })
       .waitFor();
+    assert(
+      await page
+        .getByRole("dialog")
+        .getByRole("img", { name: "Shelves", exact: true })
+        .isVisible(),
+    );
+    assert(await page.getByRole("button", { name: /Resend in/ }).isDisabled());
     let mails = await (await fetch(base + "/test-only/emails")).json();
     const verifyToken = /token=([a-f0-9]{64})/.exec(mails.at(-1).text)[1];
     await page.goto(base + "/#auth/verify?token=" + verifyToken);
@@ -126,7 +133,9 @@ const assert = require("node:assert/strict");
     await page.locator(".sign-in-button").click();
     await page.getByRole("button", { name: "Forgot your password?" }).click();
     await page.getByLabel("Email", { exact: true }).fill("secure@example.test");
-    await page.getByRole("button", { name: "Send email", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Send reset link", exact: true })
+      .click();
     await page
       .getByText(
         "If an account uses this address, a reset link is on its way.",

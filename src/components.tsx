@@ -15,6 +15,12 @@ import {
 import type { Book, Post, User, Comment } from "../shared/types";
 export function Icon({ name }: { name: string }) {
   const paths: Record<string, ReactNode> = {
+    mail: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3 6 9 7 9-7" />
+      </>
+    ),
     bell: (
       <>
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />

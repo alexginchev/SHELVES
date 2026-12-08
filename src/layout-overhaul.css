@@ -2153,3 +2153,43 @@ body {
   object-fit: contain;
   object-position: center bottom;
 }
+
+/* Keep long reader names, list credits and journal titles inside their columns. */
+.reader-name-tail {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.reader-name-last {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reader-name-tail .shelves-badge {
+  flex-shrink: 0;
+}
+.profile-display-name,
+.list-summary-copy,
+.reader-directory .person-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.journal-page .journal-title {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.journal-page .journal-entry > div {
+  min-width: 0;
+}
+.library-shelf .shelf-book {
+  align-items: stretch;
+}
+.shelf-book-link {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.shelf-book-link > strong {
+  overflow-wrap: anywhere;
+}

@@ -22,6 +22,8 @@ export function AuthDialog({
   const [attempt, setAttempt] = useState(0);
   const [recovery, setRecovery] = useState<"forgot" | "resend" | null>(null);
   const [verificationNotice, setVerificationNotice] = useState("");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoverySent, setRecoverySent] = useState(false);
   const [register, setRegister] = useState(false),
     [showPassword, setShowPassword] = useState(false),
     [busy, setBusy] = useState(false),
@@ -92,6 +94,10 @@ export function AuthDialog({
             ? "Your account is saved. Check your email to verify it before signing in."
             : "Please verify your email before signing in.",
         );
+        setRecoveryEmail(
+          String("email" in account ? (account.email ?? "") : ""),
+        );
+        setRecoverySent(register);
         setRecovery("resend");
         return;
       }
@@ -112,10 +118,16 @@ export function AuthDialog({
         mode={recovery}
         onClose={onClose}
         initialNotice={verificationNotice}
+        initialEmail={
+          recoveryEmail || (identifier.includes("@") ? identifier : "")
+        }
+        initialSent={recoverySent}
         onSignIn={() => {
           setRecovery(null);
           setRegister(false);
           setVerificationNotice("");
+          setRecoveryEmail("");
+          setRecoverySent(false);
           setError("");
         }}
       />
