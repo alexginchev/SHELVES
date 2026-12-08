@@ -81,3 +81,30 @@
     margin-top: 32px;
   }
 }
+.about-releases {
+  margin-top: 32px;
+}
+.about-releases details {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.about-releases summary {
+  min-height: 44px;
+  cursor: pointer;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.about-releases time {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.about-releases ul {
+  padding-left: 24px;
+  max-width: 65ch;
+  line-height: 1.7;
+}
+.about-releases li + li {
+  margin-top: 8px;
+}

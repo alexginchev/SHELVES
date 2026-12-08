@@ -1,0 +1,20 @@
+[
+  {
+    "version": "0.2.1",
+    "name": "Versioned updates",
+    "date": "2026-12-08",
+    "changes": [
+      "Added named versions and release notes inside About.",
+      "Removed the GitHub link from the site."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "name": "A place for your reading life",
+    "date": "2026-12-08",
+    "changes": [
+      "Added About with an introduction to reading, discovery, community and privacy.",
+      "Added an About link beside Terms and Cookies in the footer."
+    ]
+  }
+]

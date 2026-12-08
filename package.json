@@ -1,6 +1,6 @@
 {
   "name": "shelves",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -37,7 +37,10 @@
     "test:ui:browser": "npm run build && node tests/ui-audit-browser.cjs",
     "preview:emails": "node --import tsx tests/preview-account-emails.ts",
     "test:email:browser": "npm run build && npm run preview:emails && node tests/email-design-browser.cjs",
-    "test:captcha:browser": "npm run build && node tests/captcha-layout-browser.cjs"
+    "test:captcha:browser": "npm run build && node tests/captcha-layout-browser.cjs",
+    "release:prepare": "node scripts/release.mjs prepare",
+    "release:check": "node scripts/release.mjs check",
+    "test:release": "node --test tests/release.test.mjs"
   },
   "dependencies": {
     "express": "^5.1.0",

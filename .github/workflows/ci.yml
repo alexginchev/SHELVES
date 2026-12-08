@@ -15,5 +15,26 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci --include=dev --no-audit --no-fund
+      - run: npm run release:check
+      - run: npm run test:release
       - run: npm test
       - run: npm run build
+  release:
+    name: Publish named version
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: shelves-named-releases
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Publish version tag and release notes
+        run: node scripts/release.mjs publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

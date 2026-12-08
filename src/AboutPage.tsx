@@ -1,4 +1,4 @@
-import { appVersion } from "../shared/version";
+import { appVersion, currentRelease, releases } from "../shared/version";
 import "./about.css";
 
 export function AboutPage() {
@@ -76,19 +76,44 @@ export function AboutPage() {
         <div>
           <h3 id="about-version-title">Growing with every chapter.</h3>
           <p>
-            Version <strong>{appVersion}</strong>
+            Version <strong>{appVersion}</strong> · {currentRelease.name}
           </p>
           <p>
             We’re continuing to improve discovery, reading tools, and the
             everyday details of Shelves.
           </p>
         </div>
-        <a
-          className="plain-link"
-          href="https://github.com/alexginchev/SHELVES/commits/main"
-        >
-          View release history on GitHub
-        </a>
+      </section>
+      <section
+        className="about-releases"
+        aria-labelledby="about-releases-title"
+      >
+        <h3 id="about-releases-title">What’s new on Shelves</h3>
+        {releases.map((release) => (
+          <details key={release.version} open={release.version === appVersion}>
+            <summary>
+              <strong>
+                {release.version} · {release.name}
+              </strong>
+              <time dateTime={release.date}>
+                {new Date(release.date + "T12:00:00Z").toLocaleDateString(
+                  "en-GB",
+                  {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  },
+                )}
+              </time>
+            </summary>
+            <ul>
+              {release.changes.map((change) => (
+                <li key={change}>{change}</li>
+              ))}
+            </ul>
+          </details>
+        ))}
       </section>
     </article>
   );
