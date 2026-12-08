@@ -4,12 +4,27 @@ Reconciled on 29 November 2026 against the implementation, current routes, schem
 
 The application is functional but the full master plan is not complete. “Implemented” below describes code present, not a claim that every production condition has been verified.
 
+## Upcoming updates — 8 December 2026
+
+User-requested roadmap. Checked items are implemented in the codebase; unchecked items remain planned without a scheduled release. This section takes precedence over older next-step lists below.
+
+The current deployed baseline includes CAPTCHA, email verification, password reset, branded account emails/forms, and the recent UI cleanup (release `2930355`). Older references below to deferred email workflows or an unverified initial deployment are historical.
+
+- [x] **About page and footer link.** Added `#about`, reachable from the footer beside Terms and Cookies. Explains personal reading, discovery, community and privacy in both themes. Implemented locally; deployment remains a separate step.
+- [x] **Version tracking in About.** About shows the package version through `shared/version.ts` and links to the GitHub release history. The health endpoint uses the same package version, removing its separate hardcoded value.
+- [ ] **Support page and footer link.** Add Support to the footer, with help for account access, reading/library features and reporting problems. Establish the support/contact destination during implementation; do not display an invented support address or a non-working contact action.
+- [ ] **Admin dashboard and panel.** Consolidate existing account moderation and report tools into an administrator-only dashboard with clear navigation. Extend the panel with catalogue correction and Reading Edit management controls as those workflows are built. Preserve server-side authorization and action history.
+- [ ] **A second book API alongside Google Books.** Select and integrate a complementary book-search/metadata provider to widen catalogue coverage. Keep the provider configurable behind a server-side adapter, retain source attribution, and handle missing fields, timeouts and rate limits. The additional provider has not yet been selected.
+- [ ] **Rework discovery and recommendations for both providers.** Combine candidates from Google Books and the additional provider, reconcile verified work/ISBN identities, remove duplicate works, and rank a wider variety of relevant books across authors, genres and languages. Preserve reader preferences, feedback, reading history, privacy and edition accuracy. Measure variety, relevance and repetition, and retain a useful fallback when either provider is unavailable.
+- [ ] **Optimization.** Measure and improve initial loading, navigation, cover loading, search and recommendation latency. Review frontend bundle splitting, payload sizes, caching and database query costs. Record before/after results on representative desktop and mobile flows while preserving accessibility and both themes.
+- [ ] **Fill the Reading Edit book lists.** Populate the existing genre editions with complete, verified book selections and working covers, metadata and source links. Use the existing 20/30-book publication rules, dated research and archive behavior. Keep empty/error states honest and do not publish partial or invented lists.
+
 ## Accepted boundaries
 
 - Preserve Shelves and the supplied watercolor, paper-and-sage design in DESIGN.md.
 - App-managed cookie sessions and Supabase PostgreSQL are the current architecture. Supabase Auth, Storage, Realtime, proposed libraries and example route names are not prerequisites for completing equivalent behavior.
 - Private ratings, journals, shelves and preferences stay private. Public shelves, profile statistics or automatic activity publication require explicit visibility design; never expose existing records by default.
-- Email verification, password recovery and transactional email remain explicitly deferred. Do not install a provider as part of another milestone.
+- Email verification, password recovery and branded transactional email are implemented through the existing Resend integration. Treat any additional email/provider work as a separate milestone.
 - Separate catalogue editions retain their own factual metadata. Reading state and recommendations group editions only when a curated mapping or verified Open Library work ID establishes the same work; unknown translations remain separate until reviewed.
 
 ## Current milestone and next steps — 30 November 2026

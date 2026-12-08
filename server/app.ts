@@ -1,3 +1,4 @@
+import { appVersion } from "../shared/version.ts";
 import {
   authSecurityRoutes,
   verifyCaptcha,
@@ -160,7 +161,7 @@ export function createApp(db: Store) {
   profileMediaRoutes(app, db);
   progressRoutes(app, db);
   app.get("/api/health", (_req, res) =>
-    res.json({ status: "ok", database: db.kind, version: "0.2.0" }),
+    res.json({ status: "ok", database: db.kind, version: appVersion }),
   );
   app.get("/api/monthly-editions", async (req, res) => {
     const month = z

@@ -31,6 +31,7 @@ export function SiteFooter() {
       </a>
       <span>© {new Date().getFullYear()} Shelves</span>
       <nav aria-label="Site information">
+        <a href="#about">About</a>
         <a href="#terms">Terms of use</a>
         <a href="#cookies">Cookies</a>
       </nav>

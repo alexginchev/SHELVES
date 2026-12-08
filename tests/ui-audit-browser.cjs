@@ -31,6 +31,7 @@ const routes = [
   "author?name=Visual%20Fixture%20Author",
   "catalog",
   "readers",
+  "about",
   "terms",
   "cookies",
   "home?edition=fantasy",

@@ -1,4 +1,5 @@
 import { AuthRecovery, readAuthLink } from "./AuthRecovery";
+import { AboutPage } from "./AboutPage";
 import { HeaderSearch } from "./HeaderSearch";
 import {
   BrandMark,
@@ -61,6 +62,7 @@ import { MonthlyEditions } from "./MonthlyEditions";
 import { workIdentity } from "../shared/book-identity";
 import { RatingStars } from "./StarRating";
 const views = {
+  about: "About Shelves",
   terms: "Terms of use",
   cookies: "Cookies",
   home: "The reading shelf",
@@ -703,9 +705,10 @@ export function App() {
             </>
           ) : null}
           <div
-            className={`content-grid ${view === "home" ? "social-home" : ""} ${view === "terms" || view === "cookies" ? "information-grid" : ""} ${view === "author" || view === "shelves" || view === "discover" || view === "profile" || view === "reader" || ["lists", "list", "community", "readers", "journal"].includes(view) ? "collection-layout" : ""}`}
+            className={`content-grid ${view === "home" ? "social-home" : ""} ${view === "about" || view === "terms" || view === "cookies" ? "information-grid" : ""} ${view === "author" || view === "shelves" || view === "discover" || view === "profile" || view === "reader" || ["lists", "list", "community", "readers", "journal"].includes(view) ? "collection-layout" : ""}`}
           >
             <section className="feed-column" aria-busy={loading} key={view}>
+              {view === "about" && <AboutPage />}
               {(view === "terms" || view === "cookies") && (
                 <SiteInformation page={view} />
               )}
