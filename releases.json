@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.3.1",
+    "name": "Support, connected",
+    "date": "2026-12-08",
+    "changes": [
+      "Aligned form security with the published SHELVES address so support and account requests can be submitted from the live site."
+    ]
+  },
+  {
     "version": "0.3.0",
     "name": "A helping hand",
     "date": "2026-12-08",
