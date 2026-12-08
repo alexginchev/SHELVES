@@ -159,7 +159,7 @@ async function main() {
     const release = checkRelease();
     if (args.includes("--deploy")) {
       const response = await fetch(
-        "https://shelves-web-9bfd.onrender.com/api/health",
+        "https://shelves.world/api/health",
         { signal: AbortSignal.timeout(60000) },
       );
       if (!response.ok)

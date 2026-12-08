@@ -8,6 +8,67 @@ import {
 } from "../server/hosting-config.ts";
 import { openDatabase } from "../server/db.ts";
 import { sqliteStore } from "../server/store.ts";
+import { hashPassword } from "../server/auth.ts";
+
+test("login accepts the public shelves.world origin and rejects foreign origins and missing CSRF headers", async () => {
+  const previous = { ...process.env };
+  process.env.PUBLIC_ORIGIN = "https://shelves.world";
+  process.env.NODE_ENV = "test";
+  process.env.REQUIRE_EMAIL_VERIFICATION = "false";
+  delete process.env.TURNSTILE_SECRET_KEY;
+  const db = sqliteStore(openDatabase(":memory:"));
+  await db.run(
+    "INSERT INTO users(id,email,username,display_name,password_hash,email_verified) VALUES(?,?,?,?,?,1)",
+    "origin-reader",
+    "reader@example.test",
+    "origin_reader",
+    "Reader",
+    await hashPassword("origin-test-password"),
+  );
+  const server = createApp(db).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address !== "string");
+  const url = `http://127.0.0.1:${address.port}/api/auth/login`;
+  async function login(origin: string, marker = true, site = "same-origin") {
+    return fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: origin,
+        "Sec-Fetch-Site": site,
+        ...(marker ? { "X-Shelves-Request": "1" } : {}),
+      },
+      body: JSON.stringify({
+        username: "origin_reader",
+        password: "origin-test-password",
+      }),
+    });
+  }
+  try {
+    const accepted = await login("https://shelves.world");
+    assert.equal(accepted.status, 200);
+    assert.equal((await accepted.json()).user.username, "origin_reader");
+    assert.match(accepted.headers.get("set-cookie") || "", /shelves_session=/);
+    for (const origin of [
+      "https://attacker.example",
+      "https://shelves.world.attacker.example",
+      "https://shelves-web-9bfd.onrender.com",
+    ])
+      assert.equal((await login(origin)).status, 403);
+    assert.equal((await login("https://shelves.world", false)).status, 403);
+    assert.equal(
+      (await login("https://shelves.world", true, "cross-site")).status,
+      403,
+    );
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await db.close();
+    for (const key of Object.keys(process.env))
+      if (!(key in previous)) delete process.env[key];
+    Object.assign(process.env, previous);
+  }
+});
 
 test("production refuses missing cloud settings and malformed public origins", () => {
   const env = {

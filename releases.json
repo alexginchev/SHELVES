@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.2",
+    "name": "Back to shelves.world",
+    "date": "2026-12-08",
+    "changes": [
+      "Restored shelves.world as the only public origin for login, support forms, and account email links.",
+      "Added a login regression check and pinned deployment verification to the public domain."
+    ]
+  },
+  {
     "version": "0.3.1",
     "name": "Support, connected",
     "date": "2026-12-08",

@@ -162,9 +162,9 @@ Before deploying the account-security change, add these environment variables to
 | `AUTH_EMAIL_FROM` | `Shelves <accounts@your-verified-domain>` using a domain verified in Resend |
 | `TURNSTILE_SITE_KEY` | Public site key for a managed Turnstile widget |
 | `TURNSTILE_SECRET_KEY` | Server-only secret belonging to that widget |
-| `PUBLIC_ORIGIN` | Exact HTTPS app origin, currently `https://shelves-web-9bfd.onrender.com`, without trailing slash |
+| `PUBLIC_ORIGIN` | Exactly `https://shelves.world`, the app's only public domain, without trailing slash |
 
-Create the Turnstile widget with the exact app hostname `shelves-web-9bfd.onrender.com` allowed (add a custom hostname if used). No Cloudflare DNS migration is needed. Verify your sender domain's DNS in Resend before using its sender address. Configure credentials directly in Render; never commit them or use `VITE_*` for secrets. Production startup rejects missing provider values so a misconfigured rollout fails before replacing the running version.
+Create the Turnstile widget with the exact public hostname `shelves.world` allowed. The Render-generated address is a hosting detail and must not replace `PUBLIC_ORIGIN` or be used as the public app URL. Verify account and support form requests on `https://shelves.world` after deployments. No Cloudflare DNS migration is needed. Verify your sender domain's DNS in Resend before using its sender address. Configure credentials directly in Render; never commit them or use `VITE_*` for secrets. Production startup rejects missing provider values so a misconfigured rollout fails before replacing the running version.
 
 Production requires CAPTCHA for registration, login, reset requests and verification-email requests. The server validates Cloudflare's response, action and hostname. Email verification is required before a session is granted or accepted, including for existing accounts: existing readers must request a verification email on their next sign-in. Existing accounts are not automatically marked verified. No books, shelves, passwords or reading records are removed.
 
