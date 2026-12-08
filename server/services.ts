@@ -381,7 +381,7 @@ export async function feed(
   return Promise.all(
     posts.map(async (p) => ({
       ...p,
-      isAdmin: isAdmin(p.userId),
+      isAdmin: await isAdmin(db, p.userId),
       containsSpoilers: !!p.containsSpoilers,
       liked: !!(await one(
         db,
@@ -544,21 +544,23 @@ export async function readerSuggestions(db: Store, userId = "") {
     userId,
     ...hidden,
   );
-  return rows.map(({ shared, genres, ...reader }) => ({
-    ...reader,
-    isAdmin: isAdmin(reader.id),
-    following: !!reader.following,
-    reason:
-      Number(shared) > 0
-        ? favoriteIds.length
-          ? `Enjoyed ${shared} ${Number(shared) === 1 ? "book" : "books"} in your reading orbit`
-          : `You both rated ${shared} ${Number(shared) === 1 ? "book" : "books"} highly in public reviews`
-        : Number(genres) > 0
+  return Promise.all(
+    rows.map(async ({ shared, genres, ...reader }) => ({
+      ...reader,
+      isAdmin: await isAdmin(db, reader.id),
+      following: !!reader.following,
+      reason:
+        Number(shared) > 0
           ? favoriteIds.length
-            ? `Reads ${genres} ${Number(genres) === 1 ? "genre" : "genres"} you like`
-            : `Your public reviews share ${genres} ${Number(genres) === 1 ? "genre" : "genres"}`
-          : "Explore their reading corner",
-  }));
+            ? `Enjoyed ${shared} ${Number(shared) === 1 ? "book" : "books"} in your reading orbit`
+            : `You both rated ${shared} ${Number(shared) === 1 ? "book" : "books"} highly in public reviews`
+          : Number(genres) > 0
+            ? favoriteIds.length
+              ? `Reads ${genres} ${Number(genres) === 1 ? "genre" : "genres"} you like`
+              : `Your public reviews share ${genres} ${Number(genres) === 1 ? "genre" : "genres"}`
+            : "Explore their reading corner",
+    })),
+  );
 }
 export async function unreadNotifications(db: Store, userId: string) {
   const hidden = await hiddenReaders(db, userId);
@@ -650,7 +652,7 @@ export async function readerProfile(
       interactionBlocked: (await hiddenReaders(db, viewerId, false)).includes(
         targetId,
       ),
-      isAdmin: isAdmin(reader.id),
+      isAdmin: await isAdmin(db, reader.id),
       following: !!reader.following,
     },
     ...counts!,

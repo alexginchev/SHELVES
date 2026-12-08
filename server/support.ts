@@ -58,15 +58,15 @@ export function supportRoutes(app: Express, db: Store) {
     );
     res.status(201).json({ reference: id });
   });
-  function admin(res: Response) {
+  async function admin(res: Response) {
     const user = res.locals.user as User | undefined;
     if (!user) throw new ApiError(401, "Sign in to view support requests.");
-    if (!isAdmin(user.id))
+    if (!(await isAdmin(db, user.id)))
       throw new ApiError(403, "Administrator access required.");
     return user;
   }
   app.get("/api/admin/support", async (req, res) => {
-    admin(res);
+    await admin(res);
     const status = z
       .enum(["open", "closed", "all"])
       .default("open")
@@ -92,7 +92,7 @@ export function supportRoutes(app: Express, db: Store) {
     res.json({ items, total: Number(count?.total || 0), page, pageSize: 20 });
   });
   app.patch("/api/admin/support/:id", async (req, res) => {
-    const user = admin(res);
+    const user = await admin(res);
     const id = z
       .string()
       .regex(/^SH-[A-F0-9]{16}$/)

@@ -64,11 +64,13 @@ export function readerDirectoryRoutes(app: Express, db: Store) {
       (page - 1) * 12,
     );
     res.json({
-      items: items.map((r) => ({
-        ...r,
-        following: !!r.following,
-        isAdmin: isAdmin(r.id),
-      })),
+      items: await Promise.all(
+        items.map(async (r) => ({
+          ...r,
+          following: !!r.following,
+          isAdmin: await isAdmin(db, r.id),
+        })),
+      ),
       total,
       page,
       pages,

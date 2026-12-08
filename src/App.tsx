@@ -1,7 +1,7 @@
 import { AuthRecovery, readAuthLink } from "./AuthRecovery";
 import { AboutPage } from "./AboutPage";
 import { SupportPage } from "./SupportPage";
-import { SupportInbox } from "./SupportInbox";
+import { AdminDashboard } from "./AdminDashboard";
 import { HeaderSearch } from "./HeaderSearch";
 import {
   BrandMark,
@@ -11,8 +11,7 @@ import {
 } from "./SiteIdentity";
 import { LanguageSelect } from "./LanguageSelect";
 import { usePagedFeed, FeedMore } from "./PagedFeed";
-import { AdminAccounts } from "./AdminAccounts";
-import { SafetySettings, AdminReports } from "./SocialSafety";
+import { SafetySettings } from "./SocialSafety";
 import { ProfileIdentity, ProfileManagement } from "./ProfileIdentity";
 import { CurrentlyReading } from "./CurrentlyReading";
 import { FeaturedShelf, type Theme } from "./FeaturedShelf";
@@ -64,6 +63,9 @@ import { MonthlyEditions } from "./MonthlyEditions";
 import { workIdentity } from "../shared/book-identity";
 import { RatingStars } from "./StarRating";
 const views = {
+  admin: "Admin dashboard",
+  "admin-content": "Community content",
+  "admin-history": "Decision history",
   about: "About Shelves",
   support: "Support",
   "support-inbox": "Support inbox",
@@ -709,12 +711,26 @@ export function App() {
             </>
           ) : null}
           <div
-            className={`content-grid ${view === "home" ? "social-home" : ""} ${["about", "support", "support-inbox", "terms", "cookies"].includes(view) ? "information-grid" : ""} ${view === "author" || view === "shelves" || view === "discover" || view === "profile" || view === "reader" || ["lists", "list", "community", "readers", "journal"].includes(view) ? "collection-layout" : ""}`}
+            className={`content-grid ${view === "home" ? "social-home" : ""} ${["about", "support", "support-inbox", "terms", "cookies", "admin", "moderation", "moderation-accounts", "admin-content", "admin-history"].includes(view) ? "information-grid" : ""} ${view === "author" || view === "shelves" || view === "discover" || view === "profile" || view === "reader" || ["lists", "list", "community", "readers", "journal"].includes(view) ? "collection-layout" : ""}`}
           >
             <section className="feed-column" aria-busy={loading} key={view}>
               {view === "about" && <AboutPage />}
               {view === "support" && <SupportPage user={data.user} />}
-              {!loading && view === "support-inbox" && <SupportInbox user={data.user} onAuth={() => setAuth(true)} />}
+              {!loading &&
+                [
+                  "admin",
+                  "moderation",
+                  "moderation-accounts",
+                  "support-inbox",
+                  "admin-content",
+                  "admin-history",
+                ].includes(view) && (
+                  <AdminDashboard
+                    user={data.user}
+                    view={view}
+                    onAuth={() => setAuth(true)}
+                  />
+                )}
               {(view === "terms" || view === "cookies") && (
                 <SiteInformation page={view} />
               )}
@@ -748,14 +764,8 @@ export function App() {
                   onBook={openBookPage}
                 />
               ) : null}
-              {!loading && view === "moderation-accounts" ? (
-                <AdminAccounts user={data.user} />
-              ) : null}
               {!loading && view === "safety" ? (
                 <SafetySettings user={data.user} />
-              ) : null}
-              {!loading && view === "moderation" ? (
-                <AdminReports user={data.user} />
               ) : null}
               {!loading && view === "settings" ? (
                 <div className="settings-workspace">
@@ -797,7 +807,11 @@ export function App() {
                       Sign out
                     </button>
                   ) : null}
-                  {data.user?.isAdmin ? <a className="outline-btn" href="#support-inbox">Support inbox</a> : null}
+                  {data.user?.isAdmin ? (
+                    <a className="outline-btn" href="#admin">
+                      Admin dashboard
+                    </a>
+                  ) : null}
                 </div>
               ) : null}
               {!loading && view === "preferences" ? (

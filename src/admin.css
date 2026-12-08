@@ -1,0 +1,121 @@
+.admin-workspace {
+  color: var(--ink);
+  min-width: 0;
+}
+.admin-heading,
+.admin-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.admin-heading {
+  padding: 8px 0 24px;
+}
+.admin-heading h2 {
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.1;
+  margin: 8px 0;
+  letter-spacing: -0.03em;
+}
+.admin-heading p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+  padding-bottom: 8px;
+}
+.admin-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 6px;
+}
+.admin-nav a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--white);
+}
+.admin-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.admin-overview a {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+  padding: 24px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.admin-overview strong {
+  font-size: 36px;
+  font-weight: 800;
+  min-width: 2ch;
+}
+.admin-overview a span:last-child {
+  margin-left: auto;
+}
+.admin-note,
+.admin-meta {
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+.admin-history {
+  margin-top: 24px;
+  min-width: 0;
+}
+.admin-history-entry {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+  overflow-wrap: anywhere;
+}
+.admin-history-entry p {
+  margin: 8px 0;
+}
+.admin-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+.admin-workspace textarea,
+.admin-workspace select,
+.admin-workspace input {
+  max-width: 100%;
+}
+.admin-workspace .report-entry,
+.admin-workspace .support-request {
+  overflow-wrap: anywhere;
+}
+.admin-workspace .view-panel > h2 {
+  margin-top: 0;
+}
+@media (max-width: 600px) {
+  .admin-overview,
+  .admin-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-overview a {
+    padding: 16px 0;
+  }
+  .admin-nav a {
+    padding-inline: 12px;
+  }
+  .admin-heading {
+    padding-top: 0;
+  }
+}

@@ -2573,7 +2573,7 @@ test("profile image validation and private versus shared reading progress", asyn
     assert.equal(profile.reader.isAdmin, false);
     const previousAdmins = process.env.SHELVES_ADMIN_IDS;
     try {
-      process.env.SHELVES_ADMIN_IDS = user.id;
+      await db.run("INSERT INTO admin_owner VALUES(1,?)", user.id);
       assert.equal(
         (await (await call(`/readers/${user.id}`)).json()).reader.isAdmin,
         true,
@@ -2583,7 +2583,7 @@ test("profile image validation and private versus shared reading progress", asyn
           .isAdmin,
         true,
       );
-      process.env.SHELVES_ADMIN_IDS = "";
+      await db.run("DELETE FROM admin_owner");
       assert.equal(
         (
           await call(
@@ -2718,7 +2718,7 @@ test("reader controls and reports enforce privacy, interaction boundaries and ad
       });
     }
     const [a, b, admin] = accounts;
-    process.env.SHELVES_ADMIN_IDS = admin.id;
+    await db.run("INSERT INTO admin_owner VALUES(1,?)", admin.id);
     const post = await (
       await call(
         "/posts",
@@ -2891,15 +2891,45 @@ test("reader controls and reports enforce privacy, interaction boundaries and ad
     assert.equal(queue.items[0].content, "Reported test content");
     const resolve = `/admin/reports/${queue.items[0].id}/resolve`;
     assert.equal(
-      (await call(resolve, "POST", { action: "remove" }, a.cookie)).status,
+      (
+        await call(
+          resolve,
+          "POST",
+          {
+            action: "remove",
+            message: "This content violates our community rules.",
+          },
+          a.cookie,
+        )
+      ).status,
       403,
     );
     assert.equal(
-      (await call(resolve, "POST", { action: "remove" }, admin.cookie)).status,
+      (
+        await call(
+          resolve,
+          "POST",
+          {
+            action: "remove",
+            message: "This content violates our community rules.",
+          },
+          admin.cookie,
+        )
+      ).status,
       204,
     );
     assert.equal(
-      (await call(resolve, "POST", { action: "dismiss" }, admin.cookie)).status,
+      (
+        await call(
+          resolve,
+          "POST",
+          {
+            action: "dismiss",
+            message: "We reviewed your report and found no violation.",
+          },
+          admin.cookie,
+        )
+      ).status,
       409,
     );
     assert.equal((await call(`/posts/${post.id}`)).status, 404);
@@ -2931,7 +2961,10 @@ test("reader controls and reports enforce privacy, interaction boundaries and ad
         await call(
           `/admin/reports/${profileQueue.items[0].id}/resolve`,
           "POST",
-          { action: "remove" },
+          {
+            action: "remove",
+            message: "This content violates our community rules.",
+          },
           admin.cookie,
         )
       ).status,
@@ -2942,7 +2975,10 @@ test("reader controls and reports enforce privacy, interaction boundaries and ad
         await call(
           `/admin/reports/${profileQueue.items[0].id}/resolve`,
           "POST",
-          { action: "dismiss" },
+          {
+            action: "dismiss",
+            message: "We reviewed your report and found no violation.",
+          },
           admin.cookie,
         )
       ).status,
@@ -2997,7 +3033,10 @@ test("reader controls and reports enforce privacy, interaction boundaries and ad
         await call(
           `/admin/reports/${listReport.id}/resolve`,
           "POST",
-          { action: "remove" },
+          {
+            action: "remove",
+            message: "This content violates our community rules.",
+          },
           admin.cookie,
         )
       ).status,

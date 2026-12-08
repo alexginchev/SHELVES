@@ -1,3 +1,4 @@
+import { AdminMessages } from "./AdminMessages";
 import { useEffect, useState } from "react";
 import type { User } from "../shared/types";
 import { api, json } from "./api";
@@ -333,9 +334,13 @@ type Report = {
   status: string;
   createdAt: string;
   reporter: string;
+  targetUserId: string | null;
+  targetUsername: string | null;
   content: string;
 };
 export function AdminReports({ user }: { user: User | null }) {
+  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState("");
   const [data, setData] = useState<{
       items: Report[];
       pages: number;
@@ -349,7 +354,7 @@ export function AdminReports({ user }: { user: User | null }) {
     [busy, setBusy] = useState(false),
     [action, setAction] = useState<{
       report: Report;
-      action: "dismiss" | "remove";
+      action: "dismiss" | "remove" | "resolve";
     } | null>(null);
   useEffect(() => {
     const c = new AbortController();
@@ -370,6 +375,11 @@ export function AdminReports({ user }: { user: User | null }) {
   return (
     <section className="view-panel">
       <h2>Community reports</h2>
+      {notice && (
+        <p role="status">
+          {notice} <a href="#admin-history">Check email status</a>.
+        </p>
+      )}
       {!user?.isAdmin ? (
         <p>Administrator access is required.</p>
       ) : (
@@ -395,6 +405,7 @@ export function AdminReports({ user }: { user: User | null }) {
               <option value="open">Open</option>
               <option value="dismissed">Dismissed</option>
               <option value="removed">Removed</option>
+              <option value="resolved">Resolved</option>
             </select>
           </label>
           <ErrorMessage message={error} />
@@ -420,8 +431,26 @@ export function AdminReports({ user }: { user: User | null }) {
                 Reported by @{r.reporter} ·{" "}
                 {new Date(r.createdAt).toLocaleString()}
               </p>
+              {r.targetUsername && (
+                <p>
+                  Reported account:{" "}
+                  <a href={`#reader/${r.targetUserId}`}>@{r.targetUsername}</a>{" "}
+                  ·{" "}
+                  <a
+                    href={`#moderation-accounts?username=${encodeURIComponent(r.targetUsername)}`}
+                  >
+                    Review account
+                  </a>
+                </p>
+              )}
               <blockquote className="preserve-lines">{r.content}</blockquote>
               {r.details ? <p className="preserve-lines">{r.details}</p> : null}
+              {r.status !== "open" && (
+                <details>
+                  <summary>Decision & email history</summary>
+                  <AdminMessages kind="report" caseId={r.id} />
+                </details>
+              )}
               <div className="safety-actions">
                 {r.kind !== "comment" && r.kind !== "list_comment" ? (
                   <a
@@ -435,18 +464,29 @@ export function AdminReports({ user }: { user: User | null }) {
                   <>
                     <button
                       className="outline-btn"
-                      onClick={() =>
+                      onClick={() => {
+                        setMessage("");
+                        setAction({ report: r, action: "resolve" });
+                      }}
+                    >
+                      Resolve report
+                    </button>
+                    <button
+                      className="outline-btn"
+                      onClick={() => (
+                        setMessage(""),
                         setAction({ report: r, action: "dismiss" })
-                      }
+                      )}
                     >
                       Dismiss report
                     </button>
                     {r.kind !== "reader" ? (
                       <button
                         className="plain-link"
-                        onClick={() =>
+                        onClick={() => (
+                          setMessage(""),
                           setAction({ report: r, action: "remove" })
-                        }
+                        )}
                       >
                         Remove{" "}
                         {r.kind === "list_comment" ? "list comment" : r.kind}
@@ -483,7 +523,9 @@ export function AdminReports({ user }: { user: User | null }) {
               title={
                 action.action === "remove"
                   ? "Remove reported content?"
-                  : "Dismiss this report?"
+                  : action.action === "resolve"
+                    ? "Resolve this report?"
+                    : "Dismiss this report?"
               }
               onClose={() => {
                 if (!busy) setAction(null);
@@ -492,7 +534,9 @@ export function AdminReports({ user }: { user: User | null }) {
               <h2>
                 {action.action === "remove"
                   ? "Remove reported content?"
-                  : "Dismiss this report?"}
+                  : action.action === "resolve"
+                    ? "Resolve this report?"
+                    : "Dismiss this report?"}
               </h2>
               <p>
                 {action.action === "remove"
@@ -501,7 +545,24 @@ export function AdminReports({ user }: { user: User | null }) {
                       ? "list comment"
                       : action.report.kind) +
                     ". Removing a post also removes its comments and likes."
-                  : "This closes the report without removing content."}
+                  : action.action === "resolve"
+                    ? "Record the outcome of your review. Use account moderation first if a ban is needed; resolving this report does not change account access."
+                    : "This closes the report without removing content."}
+              </p>
+              <label>
+                Decision emailed to the reporter
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  minLength={10}
+                  maxLength={4000}
+                  rows={5}
+                  disabled={busy}
+                />
+              </label>
+              <p>
+                Explain the outcome without sharing private account details.
+                Removed content's author receives a separate removal notice.
               </p>
               <div className="safety-actions">
                 <button
@@ -513,15 +574,16 @@ export function AdminReports({ user }: { user: User | null }) {
                 </button>
                 <button
                   className="primary-btn"
-                  disabled={busy}
+                  disabled={busy || message.trim().length < 10}
                   onClick={async () => {
                     setBusy(true);
                     setError("");
                     try {
                       await api(
                         `/admin/reports/${action.report.id}/resolve`,
-                        json("POST", { action: action.action }),
+                        json("POST", { action: action.action, message }),
                       );
+                      setNotice("Report decision saved.");
                       setAction(null);
                       setRevision((x) => x + 1);
                       changed();
@@ -538,7 +600,9 @@ export function AdminReports({ user }: { user: User | null }) {
                 >
                   {action.action === "remove"
                     ? "Remove content"
-                    : "Dismiss report"}
+                    : action.action === "resolve"
+                      ? "Resolve report"
+                      : "Dismiss report"}
                 </button>
               </div>
               <ErrorMessage message={error} />

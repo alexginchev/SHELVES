@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.4.0",
+    "name": "Community care",
+    "date": "2026-12-08",
+    "changes": [
+      "Added an administrator dashboard for reports, support replies, account bans and content review.",
+      "Review decisions and support replies can now be sent by email with a recorded history.",
+      "Verified administrator access is reserved for the Shelves owner."
+    ]
+  },
+  {
     "version": "0.3.2",
     "name": "Back to shelves.world",
     "date": "2026-12-08",

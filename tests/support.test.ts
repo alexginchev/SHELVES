@@ -54,6 +54,7 @@ test("support saves private requests and restricts paginated inbox/status change
         "Reader",
         await hashPassword("test-password-long"),
       );
+    await f.db.run("INSERT INTO admin_owner VALUES(1,?)", "support-admin");
     const login = async (username: string) => {
       const r = await f.request("/api/auth/login", "POST", {
         username,

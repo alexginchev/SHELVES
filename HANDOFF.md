@@ -2,6 +2,18 @@
 
 Read this first when continuing on the main PC. API keys and the local database are deliberately excluded from Git; pulling this commit does not transfer or replace that PC's secrets or reading data.
 
+## Local checkpoint — admin dashboard, 8 December 2026
+
+The new `#admin` workspace joins reports, support, accounts, public content and decision/email history. Account settings links to the dashboard. Support replies can keep a ticket open or resolve it; the reply is emailed through the existing Resend configuration. Reports support dismiss, content removal and resolve-after-review, including an account-management link. Admins can ban/restore readers and remove public posts, reviews and comments. Every endpoint enforces server-side authority.
+
+The SQLite/PostgreSQL migrations bind the existing @alexginchev account ID as the only administrator. The verified badge uses the same authority check; `SHELVES_ADMIN_IDS` no longer grants roles. The username is reserved against registration, and deleting the owner never promotes a replacement. Fresh databases need deliberate owner provisioning. Existing production data has not been migrated in this chat.
+
+Decision/email records commit atomically with moderation actions and support replies. Initial delivery is automatic; failed mail is visible with manual retry. A stored payload and idempotency key guard against duplicate sends. Provider acceptance is distinguished from confirmed inbox delivery, and ambiguous attempts older than 23 hours require provider reconciliation. Reporters and content authors receive separate notices without reporter details being disclosed to authors.
+
+Validation: full existing API/unit suite passed (77 passed, one hosted-only test skipped); the added admin workflow test passed on SQLite and disposable PostgreSQL schemas. PostgreSQL migration/transaction tests passed. Production build passed. Dashboard browser coverage checks both themes at 1440/1024/768/390/320px, full support/report/content/ban/restore flows, history, keyboard, contrast, verified badge and failed-submit recovery. Existing moderation browser regression passed. All test emails were intercepted or left unsent in isolated fixtures; no real readers were contacted.
+
+This checkpoint is local and not deployed. For production, follow AGENTS.md/RELEASING.md: prepare a named minor release, run checks, commit/push, wait for CI/release, then deploy the exact SHA and verify shelves.world. Check the bound owner and real email provider acceptance during deployment verification.
+
 ## Latest checkpoint: blank ratings and quieter reading pages
 
 New private and public ratings start empty. Saved ratings are preserved. The scale

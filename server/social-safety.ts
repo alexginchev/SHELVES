@@ -1,3 +1,5 @@
+import { deliverDecision, queueDecision } from "./admin-mail.ts";
+import { decisionSchema } from "./admin-dashboard.ts";
 import type { Express } from "express";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -152,13 +154,14 @@ export function safetyRoutes(app: Express, db: Store) {
     );
     res.status(201).json({ ok: true });
   });
-  function admin(res: { locals: Record<string, any> }) {
+  async function admin(res: { locals: Record<string, any> }) {
     const me = signedIn(res);
-    if (!isAdmin(me)) throw new ApiError(403, "Administrator access required.");
+    if (!(await isAdmin(db, me)))
+      throw new ApiError(403, "Administrator access required.");
     return me;
   }
   app.get("/api/admin/accounts", async (req, res) => {
-    admin(res);
+    await admin(res);
     const q = z.string().trim().max(80).default("").parse(req.query.q);
     const page = z.coerce
       .number()
@@ -186,14 +189,16 @@ export function safetyRoutes(app: Express, db: Store) {
       (current - 1) * 20,
     );
     res.json({
-      items: rows.map((r) => ({ ...r, protected: isAdmin(r.id) })),
+      items: await Promise.all(
+        rows.map(async (r) => ({ ...r, protected: await isAdmin(db, r.id) })),
+      ),
       total,
       pages,
       page: current,
     });
   });
   app.get("/api/admin/accounts/:id/history", async (req, res) => {
-    admin(res);
+    await admin(res);
     res.json({
       items: await db.all(
         'SELECT action,reason,actor_name AS "actorName",created_at AS "createdAt" FROM moderation_actions WHERE target_id=? ORDER BY created_at DESC,id DESC LIMIT 100',
@@ -202,7 +207,7 @@ export function safetyRoutes(app: Express, db: Store) {
     });
   });
   app.post("/api/admin/accounts/:id/status", async (req, res) => {
-    const actor = admin(res),
+    const actor = await admin(res),
       target = String(req.params.id);
     const draft = z
       .object({
@@ -214,15 +219,15 @@ export function safetyRoutes(app: Express, db: Store) {
           .max(1000),
       })
       .parse(req.body);
-    if (actor === target || isAdmin(target))
+    if (actor === target || (await isAdmin(db, target)))
       throw new ApiError(
         403,
         "Administrator accounts cannot be suspended here.",
       );
-    await db.transaction(async (tx) => {
+    const mail = await db.transaction(async (tx) => {
       await lockReaders(tx, actor, target);
-      const row = await tx.get<{ username: string }>(
-        "SELECT username FROM users WHERE id=?",
+      const row = await tx.get<{ username: string; email: string }>(
+        "SELECT username,email FROM users WHERE id=?",
         target,
       );
       if (!row) throw new ApiError(404, "Reader not found.");
@@ -262,11 +267,24 @@ export function safetyRoutes(app: Express, db: Store) {
         draft.reason,
         now,
       );
+      return queueDecision(
+        tx,
+        actor,
+        "account",
+        target,
+        row.email,
+        draft.action === "suspend"
+          ? "Your Shelves account has been banned"
+          : "Your Shelves account has been restored",
+        draft.reason,
+        draft.action,
+      );
     });
+    await deliverDecision(db, mail);
     res.status(204).end();
   });
   app.get("/api/admin/reports", async (req, res) => {
-    admin(res);
+    await admin(res);
     const page = z.coerce
       .number()
       .int()
@@ -275,7 +293,7 @@ export function safetyRoutes(app: Express, db: Store) {
       .default(1)
       .parse(req.query.page);
     const status = z
-      .enum(["open", "dismissed", "removed"])
+      .enum(["open", "dismissed", "removed", "resolved"])
       .default("open")
       .parse(req.query.status);
     const total = (await db.get<{ n: number }>(
@@ -286,12 +304,13 @@ export function safetyRoutes(app: Express, db: Store) {
       current = Math.min(page, pages);
     const items = await db.all(
       `SELECT r.id,r.target_kind AS kind,r.target_id AS "targetId",r.reason,r.details,r.status,r.created_at AS "createdAt",
-   u.username AS reporter,coalesce(p.body,c.body,lc.body,t.bio,'Content no longer available') AS content
+   u.username AS reporter,owner.id AS "targetUserId",owner.username AS "targetUsername",coalesce(p.body,c.body,lc.body,t.bio,'Content no longer available') AS content
    FROM reports r JOIN users u ON u.id=r.reporter_id
    LEFT JOIN posts p ON r.target_kind='post' AND p.id=r.target_id
    LEFT JOIN comments c ON r.target_kind='comment' AND c.id=r.target_id
    LEFT JOIN list_comments lc ON r.target_kind='list_comment' AND lc.id=r.target_id
    LEFT JOIN users t ON r.target_kind='reader' AND t.id=r.target_id
+   LEFT JOIN users owner ON owner.id=coalesce(p.user_id,c.user_id,lc.user_id,t.id)
    WHERE r.status=? ORDER BY r.created_at,r.id LIMIT 20 OFFSET ?`,
       status,
       (current - 1) * 20,
@@ -299,15 +318,18 @@ export function safetyRoutes(app: Express, db: Store) {
     res.json({ items, total, pages, page: current });
   });
   app.post("/api/admin/reports/:id/resolve", async (req, res) => {
-    const me = admin(res),
-      action = z.enum(["dismiss", "remove"]).parse(req.body.action);
+    const me = await admin(res),
+      action = z.enum(["dismiss", "remove", "resolve"]).parse(req.body.action);
+    const message = decisionSchema.parse(req.body.message);
+    let mails: string[] = [];
     await db.transaction(async (tx) => {
       const report = await tx.get<{
         target_kind: string;
         target_id: string;
         status: string;
+        reporter_id: string;
       }>(
-        `SELECT target_kind,target_id,status FROM reports WHERE id=?${tx.kind === "postgres" ? " FOR UPDATE" : ""}`,
+        `SELECT target_kind,target_id,status,reporter_id FROM reports WHERE id=?${tx.kind === "postgres" ? " FOR UPDATE" : ""}`,
         String(req.params.id),
       );
       if (!report) throw new ApiError(404, "Report not found.");
@@ -325,16 +347,55 @@ export function safetyRoutes(app: Express, db: Store) {
             : report.target_kind === "list_comment"
               ? "list_comments"
               : "comments";
+        const owner = await tx.get<{ email: string }>(
+          `SELECT u.email FROM ${table} c JOIN users u ON u.id=c.user_id WHERE c.id=?`,
+          report.target_id,
+        );
+        if (owner)
+          mails.push(
+            await queueDecision(
+              tx,
+              me,
+              "report",
+              String(req.params.id),
+              owner.email,
+              "Your Shelves content was removed",
+              "Your content was removed following a community review. If you would like to appeal, contact Shelves support.",
+              "removed",
+            ),
+          );
         await tx.run(`DELETE FROM ${table} WHERE id=?`, report.target_id);
       }
+      const reporter = await tx.get<{ email: string }>(
+        "SELECT email FROM users WHERE id=?",
+        report.reporter_id,
+      );
+      if (reporter)
+        mails.push(
+          await queueDecision(
+            tx,
+            me,
+            "report",
+            String(req.params.id),
+            reporter.email,
+            "Your Shelves report has been reviewed",
+            message,
+            action,
+          ),
+        );
       await tx.run(
         "UPDATE reports SET status=?,resolved_at=?,resolved_by=? WHERE id=?",
-        action === "remove" ? "removed" : "dismissed",
+        action === "remove"
+          ? "removed"
+          : action === "resolve"
+            ? "resolved"
+            : "dismissed",
         new Date().toISOString(),
         me,
         String(req.params.id),
       );
     });
+    for (const mail of mails) await deliverDecision(db, mail);
     res.status(204).end();
   });
 }

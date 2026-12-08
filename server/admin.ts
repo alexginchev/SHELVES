@@ -1,8 +1,9 @@
-// Only server configuration can designate administrators; never accept this from a profile form.
-export function isAdmin(id: string): boolean {
-  return (process.env.SHELVES_ADMIN_IDS || "")
-    .split(",")
-    .map((value) => value.trim())
-    .filter(Boolean)
-    .includes(id);
+import type { Store } from "./store.ts";
+
+// Bound once to the existing owner by migration, never by profile input.
+export async function isAdmin(db: Store, id: string): Promise<boolean> {
+  return !!(await db.get(
+    "SELECT user_id FROM admin_owner WHERE slot=1 AND user_id=?",
+    id,
+  ));
 }

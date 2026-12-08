@@ -1,3 +1,4 @@
+import { adminDashboardRoutes } from "./admin-dashboard.ts";
 import { appVersion } from "../shared/version.ts";
 import { supportRoutes } from "./support.ts";
 import {
@@ -161,6 +162,7 @@ export function createApp(db: Store) {
   safetyRoutes(app, db);
   profileMediaRoutes(app, db);
   supportRoutes(app, db);
+  adminDashboardRoutes(app, db);
   progressRoutes(app, db);
   app.get("/api/health", (_req, res) =>
     res.json({ status: "ok", database: db.kind, version: appVersion }),
@@ -247,6 +249,8 @@ export function createApp(db: Store) {
   });
   app.post("/api/auth/register", authLimiter, async (req, res) => {
     const data = registerSchema.parse(req.body);
+    if (data.username.toLowerCase() === "alexginchev")
+      throw new ApiError(409, "This username is reserved.");
     await verifyCaptcha(req, "register");
     if (verificationRequired()) assertEmailConfigured();
     const passwordHash = await hashPassword(data.password);

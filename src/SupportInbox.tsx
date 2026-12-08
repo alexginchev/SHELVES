@@ -1,3 +1,4 @@
+import { AdminSupportReply } from "./AdminSupportReply";
 import { useEffect, useState } from "react";
 import type { User } from "../shared/types";
 import { supportTopics, type SupportRequest } from "../shared/support";
@@ -18,6 +19,7 @@ export function SupportInbox({
   user: User | null;
   onAuth: () => void;
 }) {
+  const [selected, setSelected] = useState<SupportRequest | null>(null);
   const [status, setStatus] = useState("open");
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -59,6 +61,13 @@ export function SupportInbox({
   return (
     <section className="view-panel support-inbox">
       <h2>Support inbox</h2>
+      {selected && (
+        <AdminSupportReply
+          item={selected}
+          onClose={() => setSelected(null)}
+          onSaved={() => setRevision((n) => n + 1)}
+        />
+      )}
       {!user ? (
         <>
           <p>
@@ -73,8 +82,8 @@ export function SupportInbox({
       ) : (
         <>
           <p>
-            Private requests from readers. Use the supplied email for follow-up,
-            then mark the request as resolved.
+            Review private requests and send a reply directly to the reader's
+            email.
           </p>
           <label className="support-inbox-filter">
             <span id="support-filter-label">Show</span>
@@ -139,6 +148,12 @@ export function SupportInbox({
                         <strong>Book or page:</strong> {item.context}
                       </p>
                     ) : null}
+                    <button
+                      className="primary-btn"
+                      onClick={() => setSelected(item)}
+                    >
+                      Review & reply
+                    </button>
                     <button
                       className="outline-btn"
                       disabled={busy}

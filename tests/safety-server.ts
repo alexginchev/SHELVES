@@ -19,6 +19,7 @@ await db.run(
   "Community administrator",
   await hashPassword("test-password-long"),
 );
+await db.run("INSERT INTO admin_owner VALUES(1,?)", "browser-admin");
 if (process.env.INBOX_FIXTURE === "1") {
   for (const name of ["inbox_owner", "inbox_actor"])
     await db.run(

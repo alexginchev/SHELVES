@@ -71,8 +71,9 @@ certificate verification. SUPABASE_PUBLISHABLE_KEY is used by the
 optional local diagnostic script, not by the app's runtime database connection.
 
 Blueprint secret prompts apply on initial creation only. Later key changes belong
-in the service's Environment settings and need a deploy to take effect. Optional
-SHELVES_ADMIN_IDS can also be added there for authorized administrator accounts.
+in the service's Environment settings and need a deploy to take effect.
+
+The admin-dashboard migration binds the existing @alexginchev account ID as the only administrator. SHELVES_ADMIN_IDS no longer grants authority. Verify that account exists before applying the migration; a fresh database has no administrator until deliberately provisioned by a database operator. Decision emails reuse RESEND_API_KEY and AUTH_EMAIL_FROM.
 Keep keys server-side; never put them in VITE_ variables.
 
 ## Verify before inviting readers

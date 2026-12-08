@@ -232,6 +232,9 @@ const { auditLayout } = require("./layout.cjs");
     await ap.getByRole("button", { name: "Remove post", exact: true }).click();
     await auditLayout(ap, "remove confirmation 320");
     await ap
+      .getByLabel("Decision emailed to the reporter")
+      .fill("This content was removed after reviewing the community report.");
+    await ap
       .getByRole("dialog")
       .getByRole("button", { name: "Remove content", exact: true })
       .click();
@@ -281,6 +284,9 @@ const { auditLayout } = require("./layout.cjs");
       .getByRole("button", { name: "Remove list comment", exact: true })
       .click();
     await ap
+      .getByLabel("Decision emailed to the reporter")
+      .fill("This content was removed after reviewing the community report.");
+    await ap
       .getByRole("dialog")
       .getByRole("button", { name: "Remove content", exact: true })
       .click();
@@ -307,16 +313,12 @@ const { auditLayout } = require("./layout.cjs");
       .getByText("No previous account actions.", { exact: true })
       .waitFor();
     await ap
-      .getByLabel("Reason for this action")
+      .getByLabel("Reason emailed to the reader")
       .fill("Repeated disruptive behavior in test content");
     await auditLayout(ap, "suspension dialog 320");
-    await ap
-      .getByRole("button", { name: "Suspend account", exact: true })
-      .click();
+    await ap.getByRole("button", { name: "Ban account", exact: true }).click();
     await ap.getByRole("dialog").waitFor({ state: "hidden" });
-    await ap
-      .getByText("@reported_reader · Suspended", { exact: true })
-      .waitFor();
+    await ap.getByText("@reported_reader · Banned", { exact: true }).waitFor();
     assert.equal(
       (
         await other.request.post(base + "/api/posts", {
@@ -329,9 +331,9 @@ const { auditLayout } = require("./layout.cjs");
     await ap
       .getByRole("button", { name: "Review account", exact: true })
       .click();
-    await ap.getByText("Suspended", { exact: true }).waitFor();
+    await ap.getByText("Banned", { exact: true }).waitFor();
     await ap
-      .getByLabel("Reason for this action")
+      .getByLabel("Reason emailed to the reader")
       .fill("Account review complete; access restored");
     await ap
       .getByRole("button", { name: "Restore account", exact: true })

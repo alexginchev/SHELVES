@@ -348,11 +348,13 @@ export function ProfileManagement({ user }: { user: User }) {
           <span>Review your list and unmute or unblock accounts.</span>
         </a>
         {user.isAdmin ? (
-          <a href="#moderation">
+          <a href="#admin">
             <strong>
-              Community reports <span aria-hidden="true">↗</span>
+              Admin dashboard <span aria-hidden="true">↗</span>
             </strong>
-            <span>Review reported content and manage community safety.</span>
+            <span>
+              Review reports, support requests, accounts and community content.
+            </span>
           </a>
         ) : null}
       </nav>

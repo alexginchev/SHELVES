@@ -1,3 +1,4 @@
+import { AdminMessages } from "./AdminMessages";
 import { useEffect, useState, useRef } from "react";
 import type { User } from "../shared/types";
 import { api, json } from "./api";
@@ -17,8 +18,12 @@ type History = {
   createdAt: string;
 };
 export function AdminAccounts({ user }: { user: User | null }) {
+  const [notice, setNotice] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState(""),
+  const [query, setQuery] = useState(
+      () =>
+        new URLSearchParams(location.hash.split("?")[1]).get("username") || "",
+    ),
     [page, setPage] = useState(1),
     [data, setData] = useState<{
       items: Account[];
@@ -83,7 +88,7 @@ export function AdminAccounts({ user }: { user: User | null }) {
     <section className="view-panel">
       <h2>Account moderation</h2>
       <p>
-        Suspension signs a reader out and hides their public activity. Restoring
+        A ban signs a reader out and hides their public activity. Restoring
         access preserves their books and requires a new sign-in. Administrator
         accounts are protected.
       </p>
@@ -114,6 +119,11 @@ export function AdminAccounts({ user }: { user: User | null }) {
           Clear search
         </button>
       ) : null}
+      {notice && (
+        <p role="status">
+          {notice} <a href="#admin-history">Check email status</a>.
+        </p>
+      )}
       <ErrorMessage message={error} />
       {error ? (
         <button
@@ -133,11 +143,7 @@ export function AdminAccounts({ user }: { user: User | null }) {
             <a href={`#reader/${a.id}`}>{a.displayName}</a>
             <p>
               @{a.username} ·{" "}
-              {a.reason
-                ? "Suspended"
-                : a.protected
-                  ? "Administrator"
-                  : "Active"}
+              {a.reason ? "Banned" : a.protected ? "Administrator" : "Active"}
             </p>
             {a.reason ? <p className="preserve-lines">{a.reason}</p> : null}
           </div>
@@ -184,7 +190,7 @@ export function AdminAccounts({ user }: { user: User | null }) {
             {history?.map((h, i) => (
               <div className="report-entry" key={i}>
                 <strong>
-                  {h.action === "suspend" ? "Suspended" : "Restored"}
+                  {h.action === "suspend" ? "Banned" : "Restored"}
                 </strong>
                 <p>
                   @{h.actorName} · {new Date(h.createdAt).toLocaleString()}
@@ -212,6 +218,7 @@ export function AdminAccounts({ user }: { user: User | null }) {
                       reason,
                     }),
                   );
+                  setNotice("Account decision saved.");
                   setSelected(null);
                   setRevision((x) => x + 1);
                   window.dispatchEvent(new Event("shelves-safety-changed"));
@@ -229,10 +236,10 @@ export function AdminAccounts({ user }: { user: User | null }) {
               <p>
                 {selected.reason
                   ? "Restore this reader’s ability to sign in and make their activity visible again."
-                  : "Suspend this account, revoke its sessions, and hide its public activity. This does not delete their data."}
+                  : "Ban this account, revoke its sessions, and hide its public activity until restored. The reason is emailed to the reader."}
               </p>
               <label>
-                Reason for this action
+                Reason emailed to the reader
                 <textarea
                   className="resize-none"
                   name="reason"
@@ -257,13 +264,14 @@ export function AdminAccounts({ user }: { user: User | null }) {
                     ? "Saving…"
                     : selected.reason
                       ? "Restore account"
-                      : "Suspend account"}
+                      : "Ban account"}
                 </button>
               </div>
             </Form>
           ) : (
             <p>Administrator accounts cannot be suspended here.</p>
           )}
+          <AdminMessages kind="account" caseId={selected.id} />
           <ErrorMessage message={actionError} />
         </Dialog>
       ) : null}

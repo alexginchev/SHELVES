@@ -173,6 +173,30 @@ await db.run(
   JSON.stringify(edition),
   Date.now(),
 );
+await db.run("INSERT INTO admin_owner VALUES(1,?)", "ui-owner");
+if (process.env.ADMIN_MAIL_FIXTURE === "true") {
+  process.env.RESEND_API_KEY = "fixture-only";
+  process.env.AUTH_EMAIL_FROM = "Shelves <help@example.test>";
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (url, options) => {
+    if (String(url) === "https://api.resend.com/emails")
+      return new Response(JSON.stringify({ id: "fixture-message" }), {
+        status: 200,
+      });
+    return originalFetch(url, options);
+  }) as typeof fetch;
+  await db.run(
+    "INSERT INTO support_requests(id,name,email,topic,message,app_version,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)",
+    "SH-0123456789ABCDEF",
+    "A reader",
+    "reader@example.test",
+    "bug",
+    "My saved book shows the wrong cover. Please help me update it.",
+    "0.3.2",
+    new Date().toISOString(),
+    new Date().toISOString(),
+  );
+}
 const app = createApp(db);
 app.use(express.static(resolve("dist")));
 const server = app.listen(3116, "127.0.0.1", () =>

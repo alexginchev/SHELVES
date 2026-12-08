@@ -53,7 +53,7 @@ export async function currentUser(db: Store, req: Request) {
     digest(token),
     Date.now(),
   );
-  return user ? { ...user, isAdmin: isAdmin(user.id) } : undefined;
+  return user ? { ...user, isAdmin: await isAdmin(db, user.id) } : undefined;
 }
 export async function createSession(db: Store, res: Response, userId: string) {
   if (
