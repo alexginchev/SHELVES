@@ -32,6 +32,7 @@ export function SiteFooter() {
       <span>© {new Date().getFullYear()} Shelves</span>
       <nav aria-label="Site information">
         <a href="#about">About</a>
+        <a href="#support">Support</a>
         <a href="#terms">Terms of use</a>
         <a href="#cookies">Cookies</a>
       </nav>
@@ -85,6 +86,12 @@ export function SiteInformation({ page }: { page: "terms" | "cookies" }) {
             accounts that misuse the community.
           </p>
           <h3>Managing your data</h3>
+          <p>
+            Support requests are shared privately with Shelves administrators.
+            The name, email and details you provide are stored so your request
+            can be reviewed and followed up. Do not include passwords or
+            verification codes.
+          </p>
           <p>
             You can edit or remove your own posts and reviews, manage your
             lists, and delete your account in Account settings. Book information

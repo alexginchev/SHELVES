@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.0",
+    "name": "A helping hand",
+    "date": "2026-12-08",
+    "changes": [
+      "Added Support in the footer with a private request form and helpful reading and account guidance.",
+      "Added request references and an administrator-only inbox to review, resolve, and reopen support requests."
+    ]
+  },
+  {
     "version": "0.2.1",
     "name": "Versioned updates",
     "date": "2026-12-08",

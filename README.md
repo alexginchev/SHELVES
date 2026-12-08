@@ -2,6 +2,8 @@
 
 Upcoming product updates are tracked in the [Shelves roadmap](REMAINING-WORK.md).
 
+Support is available from the footer at `#support`, including a guest-accessible form, common help topics and a request reference after submission. Requests are stored privately in the database; administrators can review, resolve and reopen them from **Account settings → Support inbox** (`#support-inbox`). Follow-up uses the email supplied by the reader; the form does not automatically send a confirmation or reply email. Existing Turnstile configuration protects submissions, with a five-request limit per 15 minutes per IP. `npm run test:support:browser` checks the form, retry behavior, saved requests and administrator workflow across both themes and five viewport sizes.
+
 For Render hosting, secret configuration, hosted checks and database precautions,
 read [DEPLOYMENT.md](DEPLOYMENT.md). The root `render.yaml` prepares one web service
 using your existing Supabase database; no credentials are stored in that file.

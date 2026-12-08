@@ -32,6 +32,8 @@ const routes = [
   "catalog",
   "readers",
   "about",
+  "support",
+  "support-inbox",
   "terms",
   "cookies",
   "home?edition=fantasy",

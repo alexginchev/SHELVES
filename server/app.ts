@@ -1,4 +1,5 @@
 import { appVersion } from "../shared/version.ts";
+import { supportRoutes } from "./support.ts";
 import {
   authSecurityRoutes,
   verifyCaptcha,
@@ -159,6 +160,7 @@ export function createApp(db: Store) {
   authSecurityRoutes(app, db);
   safetyRoutes(app, db);
   profileMediaRoutes(app, db);
+  supportRoutes(app, db);
   progressRoutes(app, db);
   app.get("/api/health", (_req, res) =>
     res.json({ status: "ok", database: db.kind, version: appVersion }),

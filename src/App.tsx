@@ -1,5 +1,7 @@
 import { AuthRecovery, readAuthLink } from "./AuthRecovery";
 import { AboutPage } from "./AboutPage";
+import { SupportPage } from "./SupportPage";
+import { SupportInbox } from "./SupportInbox";
 import { HeaderSearch } from "./HeaderSearch";
 import {
   BrandMark,
@@ -63,6 +65,8 @@ import { workIdentity } from "../shared/book-identity";
 import { RatingStars } from "./StarRating";
 const views = {
   about: "About Shelves",
+  support: "Support",
+  "support-inbox": "Support inbox",
   terms: "Terms of use",
   cookies: "Cookies",
   home: "The reading shelf",
@@ -705,10 +709,12 @@ export function App() {
             </>
           ) : null}
           <div
-            className={`content-grid ${view === "home" ? "social-home" : ""} ${view === "about" || view === "terms" || view === "cookies" ? "information-grid" : ""} ${view === "author" || view === "shelves" || view === "discover" || view === "profile" || view === "reader" || ["lists", "list", "community", "readers", "journal"].includes(view) ? "collection-layout" : ""}`}
+            className={`content-grid ${view === "home" ? "social-home" : ""} ${["about", "support", "support-inbox", "terms", "cookies"].includes(view) ? "information-grid" : ""} ${view === "author" || view === "shelves" || view === "discover" || view === "profile" || view === "reader" || ["lists", "list", "community", "readers", "journal"].includes(view) ? "collection-layout" : ""}`}
           >
             <section className="feed-column" aria-busy={loading} key={view}>
               {view === "about" && <AboutPage />}
+              {view === "support" && <SupportPage user={data.user} />}
+              {!loading && view === "support-inbox" && <SupportInbox user={data.user} onAuth={() => setAuth(true)} />}
               {(view === "terms" || view === "cookies") && (
                 <SiteInformation page={view} />
               )}
@@ -791,6 +797,7 @@ export function App() {
                       Sign out
                     </button>
                   ) : null}
+                  {data.user?.isAdmin ? <a className="outline-btn" href="#support-inbox">Support inbox</a> : null}
                 </div>
               ) : null}
               {!loading && view === "preferences" ? (

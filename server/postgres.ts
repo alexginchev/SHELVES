@@ -24,6 +24,7 @@ export async function openPostgres(schema = schemaName()): Promise<Store> {
         "schema_migrations",
         "sqlite_imports",
         "users",
+        "support_requests",
         "sessions",
         "auth_tokens",
         "auth_mail_throttles",

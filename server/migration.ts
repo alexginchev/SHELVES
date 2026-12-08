@@ -32,6 +32,7 @@ export const dataTables = [
   "book_search_cache",
   "monthly_editions",
   "monthly_editorial_jobs",
+  "support_requests",
 ] as const;
 const timeColumns = new Set([
   "created_at",
@@ -82,6 +83,7 @@ function hash(dump: Record<string, Row[]>) {
                   "account_suspensions",
                   "moderation_actions",
                   "book_search_cache",
+                  "support_requests",
                 ].includes(table) || dump[table].length,
             )
             .map((table) => [table, canonical(dump[table])]),
@@ -122,6 +124,7 @@ export async function migrateSQLite(sourcePath: string, target: Store) {
           "account_suspensions",
           "moderation_actions",
           "book_search_cache",
+          "support_requests",
         ].includes(table) &&
         !snapshot
           .prepare(
