@@ -2,6 +2,8 @@
 
 Upcoming product updates are tracked in the [Shelves roadmap](REMAINING-WORK.md).
 
+Set `HARDCOVER_API_KEY` in the server environment to enable the optional Hardcover catalogue alongside Google Books. Search combines results and removes ISBN-equivalent editions within a page. Discovery uses both catalogues, and Groq suggestions can be verified by Hardcover when Google cannot confirm a matching edition. Keep the token in an ignored local `.env` file or the deployment's secret settings.
+
 Support is available from the footer at `#support`. Requests are stored privately and administrators can review, reply, resolve and reopen them from **Account settings → Admin dashboard** (`#admin`). Replies and review decisions are emailed through the existing Resend integration. The dashboard brings together reports, support, account bans/restoration, public content removal and decision/email history. Failed email attempts remain visible and retryable; provider acceptance is not a claim of inbox delivery. New submissions still receive an on-screen reference, not an automatic confirmation email.
 
 For Render hosting, secret configuration, hosted checks and database precautions,

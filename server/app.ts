@@ -16,13 +16,12 @@ import { createHomeFeed } from "./home-feed.ts";
 import { recommendationsWithStatus } from "./recommendation-pool.ts";
 import { refreshAIRecommendations } from "./groq-recommendations.ts";
 import { discoverNovels } from "./discovery.ts";
+import { lookupCatalogISBN, searchCatalog } from "./catalog-search.ts";
 import { languageExpression, languageSchema } from "./book-language.ts";
 import { safetyRoutes, assertInteraction } from "./social-safety.ts";
 import { profileMediaRoutes } from "./profile-media.ts";
 import { progressRoutes } from "./reading-progress.ts";
 import {
-  searchGoogleBooks,
-  getBookByISBN,
   bookMetadata,
   refreshGoogleBook,
   GOOGLE_REFERENCE_FIELDS,
@@ -369,7 +368,7 @@ export function createApp(db: Store) {
       .default(0)
       .parse(req.query.startIndex);
     res.json(
-      await searchGoogleBooks(db, q, languageSchema.parse(req.query.language), {
+      await searchCatalog(db, q, languageSchema.parse(req.query.language), {
         startIndex,
         fields: z.enum(["1"]).optional().parse(req.query.details)
           ? GOOGLE_REFERENCE_FIELDS
@@ -394,7 +393,7 @@ export function createApp(db: Store) {
     res.json(await discoverNovels(db, genre, startIndex));
   });
   app.get("/api/books/isbn/:isbn", async (req, res) => {
-    const book = await getBookByISBN(db, String(req.params.isbn));
+    const book = await lookupCatalogISBN(db, String(req.params.isbn));
     if (!book) throw new ApiError(404, "No book found for this ISBN.");
     res.json({ book });
   });

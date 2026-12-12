@@ -475,11 +475,21 @@ export function BookPage({
                 </div>
                 <a
                   className="plain-link"
-                  href={`https://books.google.com/books?id=${encodeURIComponent(data.metadata.providerId)}`}
+                  href={
+                    data.metadata.provider === "hardcover"
+                      ? data.metadata.providerSlug
+                        ? `https://hardcover.app/books/${encodeURIComponent(data.metadata.providerSlug)}`
+                        : "https://hardcover.app/"
+                      : `https://books.google.com/books?id=${encodeURIComponent(data.metadata.providerId)}`
+                  }
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Book data from Google Books ↗
+                  Book data from{" "}
+                  {data.metadata.provider === "hardcover"
+                    ? "Hardcover"
+                    : "Google Books"}{" "}
+                  ↗
                 </a>
                 <p>
                   <a

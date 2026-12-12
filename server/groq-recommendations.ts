@@ -5,11 +5,16 @@ import type { BookMetadata } from "../shared/book-metadata.ts";
 import { seriesPosition, workIdentity } from "../shared/book-identity.ts";
 import { normalizedText, recommendationQuality } from "./book-quality.ts";
 import { bookMetadata, searchGoogleBooks } from "./google-books.ts";
+import {
+  editionKeys,
+  hardcoverConfigured,
+  searchHardcover,
+} from "./hardcover.ts";
 import { linkBookWorks, storedWorkId } from "./work-linking.ts";
 import type { Store } from "./store.ts";
 
 const MODEL = "openai/gpt-oss-20b";
-const VERSION = "groq-google-v1";
+const VERSION = "groq-catalog-v2";
 const FRESH_MS = 24 * 60 * 60 * 1000;
 const STALE_MS = 14 * FRESH_MS;
 const RETRY_MS = 5 * 60 * 1000;
@@ -58,6 +63,11 @@ function safeJSON<T>(value: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+function isbnIdentities(metadata: BookMetadata | null) {
+  return Array.isArray(metadata?.identifiers)
+    ? editionKeys({ metadata }).map((isbn) => `isbn:${isbn}`)
+    : [];
 }
 function label(book: TasteBook): TasteBook {
   return { title: book.title.slice(0, 160), author: book.author.slice(0, 120) };
@@ -165,9 +175,10 @@ export async function buildTasteProfile(
     userId,
   );
   const excluded = new Set([
-    ...excludedRows.flatMap((book) =>
-      identityKeys({ ...book, workId: storedWorkId(book.details) }),
-    ),
+    ...excludedRows.flatMap((book) => [
+      ...identityKeys({ ...book, workId: storedWorkId(book.details) }),
+      ...isbnIdentities(safeJSON(book.details || "", null)),
+    ]),
     ...orderedFavorites.flatMap(identityKeys),
   ]);
   const completedSeries = new Map<string, number>();
@@ -213,6 +224,7 @@ export async function buildTasteProfile(
     .update(
       JSON.stringify({
         version: VERSION,
+        hardcover: hardcoverConfigured(),
         language,
         taste,
         excluded: [...excluded].sort(),
@@ -317,29 +329,48 @@ async function resolveProposal(
   const cleanAuthor = proposal.author.replace(/["\r\n]/g, " ").trim();
   const query = `intitle:"${cleanTitle}" inauthor:"${cleanAuthor}"`;
   const languages = language === "en" ? ["en"] : [language, "en"];
+  let verifiedProvider = false;
   for (const target of languages) {
-    const result = await searchGoogleBooks(db, query, target, {
+    const google = await searchGoogleBooks(db, query, target, {
       fields: GOOGLE_FIELDS,
-    });
+    }).catch(() => null);
     // Local fallback can be useful for ordinary search, but cannot verify an AI claim.
     if (
-      !new Set(["Google Books", "Saved Google Books results"]).has(
-        result.source,
-      )
-    )
-      throw new Error("Google Books could not verify suggestions.");
-    for (const book of result.items) {
-      if (
-        !sameTitle(book.title, proposal.title) ||
-        !sameAuthor(book.author, proposal.author)
-      )
-        continue;
-      const metadata = await bookMetadata(db, book.id);
-      if (metadata?.language !== target || !acceptableBook(book, metadata))
-        continue;
-      return book;
+      google &&
+      ["Google Books", "Saved Google Books results"].includes(google.source)
+    ) {
+      verifiedProvider = true;
+      for (const book of google.items) {
+        if (
+          !sameTitle(book.title, proposal.title) ||
+          !sameAuthor(book.author, proposal.author)
+        )
+          continue;
+        const metadata = await bookMetadata(db, book.id);
+        if (metadata?.language === target && acceptableBook(book, metadata))
+          return book;
+      }
+    }
+    if (hardcoverConfigured()) {
+      const hardcover = await searchHardcover(db, query, target).catch(
+        () => null,
+      );
+      if (!hardcover) continue;
+      verifiedProvider = true;
+      for (const { book, metadata } of hardcover.items) {
+        if (
+          sameTitle(book.title, proposal.title) &&
+          metadata.authors.some((author) =>
+            sameAuthor(author, proposal.author),
+          ) &&
+          acceptableBook(book, metadata)
+        )
+          return book;
+      }
     }
   }
+  if (!verifiedProvider)
+    throw new Error("Book catalogue verification is unavailable.");
   return null;
 }
 
@@ -365,7 +396,7 @@ async function verifyRound(
     already.add(key);
     return true;
   });
-  // Three concurrent Google lookups keep a round bounded without a burst per reader.
+  // Three concurrent lookups keep verification bounded per reader.
   const matched: { book: Book; proposal: Proposal }[] = [];
   let providerFailed = false;
   for (let offset = 0; offset < unique.length; offset += 3) {
@@ -387,7 +418,10 @@ async function verifyRound(
   const works = new Set(profile.excluded);
   for (let index = 0; index < linked.length; index++) {
     const book = linked[index];
-    const keys = identityKeys(book);
+    const keys = [
+      ...identityKeys(book),
+      ...isbnIdentities(await bookMetadata(db, book.id)),
+    ];
     if (
       keys.some((key) => works.has(key)) ||
       !seriesReady(book, profile.completedSeries)
@@ -415,12 +449,15 @@ async function generate(
   const first = await propose(profile.taste, language, 8, []);
   const initial = await verifyRound(db, first, profile, language, tried);
   if (initial.providerFailed && !initial.accepted.length)
-    throw new Error("Google Books is unavailable.");
+    throw new Error("Book catalogue verification is unavailable.");
   const picks = initial.accepted.slice(0, 6);
   if (picks.length < 6 && !initial.providerFailed) {
     const rejected = [...tried].map((key) => key.replace("\0", " by "));
     try {
       const replacements = await propose(profile.taste, language, 4, rejected);
+      const pickMetadata = await Promise.all(
+        picks.map((book) => bookMetadata(db, book.id)),
+      );
       const second = await verifyRound(
         db,
         replacements,
@@ -429,6 +466,7 @@ async function generate(
           excluded: new Set([
             ...profile.excluded,
             ...picks.flatMap(identityKeys),
+            ...pickMetadata.flatMap(isbnIdentities),
           ]),
         },
         language,
@@ -493,7 +531,7 @@ async function hydrateCache(
     const metadata = details
       ? safeJSON<BookMetadata | null>(details, null)
       : null;
-    const keys = identityKeys(book);
+    const keys = [...identityKeys(book), ...isbnIdentities(metadata)];
     if (
       keys.some((key) => seen.has(key)) ||
       !seriesReady(book, profile.completedSeries) ||
@@ -554,7 +592,7 @@ export async function aiRecommendations(
   if (pending.has(key)) return { items: cached, status: "refreshing" };
   if (
     !process.env.GROQ_API_KEY?.trim() ||
-    !process.env.GOOGLE_BOOKS_API_KEY?.trim() ||
+    (!process.env.GOOGLE_BOOKS_API_KEY?.trim() && !hardcoverConfigured()) ||
     (cooldownMap(db).get(key) || 0) > Date.now()
   )
     return { items: cached, status: cached.length ? "stale" : "unavailable" };

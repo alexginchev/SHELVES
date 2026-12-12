@@ -514,7 +514,7 @@ export function ReadingPreferences({
                 <strong>Find books beyond this shelf</strong>
                 <small>
                   Use your Orbit to suggest real books, then check each one
-                  against Google Books.
+                  against book catalogues.
                 </small>
               </span>
               <input

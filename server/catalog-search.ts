@@ -1,0 +1,109 @@
+import { rankSearch, normalizedText } from "./book-quality.ts";
+import {
+  bookMetadata,
+  getBookByISBN,
+  GOOGLE_REFERENCE_FIELDS,
+  searchGoogleBooks,
+} from "./google-books.ts";
+import type { GoogleSearchOptions } from "./google-books.ts";
+import {
+  editionKeys,
+  hardcoverConfigured,
+  searchHardcover,
+} from "./hardcover.ts";
+import { ApiError } from "./services.ts";
+import type { Store } from "./store.ts";
+
+export async function searchCatalog(
+  db: Store,
+  query: string,
+  language = "",
+  options: GoogleSearchOptions = {},
+) {
+  if (!hardcoverConfigured())
+    return searchGoogleBooks(db, query, language, options);
+  const [google, hardcover] = await Promise.allSettled([
+    searchGoogleBooks(db, query, language, {
+      ...options,
+      fields: options.fields ?? GOOGLE_REFERENCE_FIELDS,
+    }),
+    searchHardcover(db, query, language, options.startIndex),
+  ]);
+  if (hardcover.status === "rejected") {
+    if (google.status === "fulfilled") return google.value;
+    throw google.reason;
+  }
+  const googlePage = google.status === "fulfilled" ? google.value : null;
+  if (!hardcover.value.items.length && googlePage)
+    return {
+      ...googlePage,
+      hasMore: googlePage.hasMore || hardcover.value.hasMore,
+    };
+  if (!hardcover.value.items.length && google.status === "rejected")
+    throw google.reason;
+  const seen = new Set<string>();
+  const googleBooks = googlePage?.items || [];
+  const hasGoogleResults =
+    !!googleBooks.length &&
+    (googlePage?.source === "Google Books" ||
+      googlePage?.source === "Saved Google Books results");
+  for (const book of googleBooks) {
+    const metadata = await bookMetadata(db, book.id);
+    if (metadata) editionKeys({ metadata }).forEach((key) => seen.add(key));
+  }
+  const fields = [
+    ...query.matchAll(/\b(intitle|inauthor):(?:"([^"]+)"|(\S+))/gi),
+  ];
+  const extra = hardcover.value.items
+    .filter(({ book, metadata }) => {
+      if (
+        !fields.every(([, field, quoted, word]) => {
+          const actual = normalizedText(
+            field.toLowerCase() === "intitle" ? book.title : book.author,
+          ).split(" ");
+          return normalizedText(quoted || word)
+            .split(" ")
+            .every((part) => actual.includes(part));
+        })
+      )
+        return false;
+      const keys = editionKeys({ metadata });
+      if (keys.some((key) => seen.has(key))) return false;
+      keys.forEach((key) => seen.add(key));
+      return true;
+    })
+    .map((item) => item.book);
+  return {
+    items: rankSearch([...googleBooks, ...extra], query),
+    source: extra.length
+      ? hasGoogleResults
+        ? "Google Books and Hardcover"
+        : "Hardcover"
+      : googlePage?.source || "Hardcover",
+    warning: extra.length ? null : googlePage?.warning || null,
+    hasMore: !!googlePage?.hasMore || hardcover.value.hasMore,
+  };
+}
+
+export async function lookupCatalogISBN(db: Store, input: string) {
+  try {
+    const book = await getBookByISBN(db, input);
+    if (book || !hardcoverConfigured()) return book;
+  } catch (error) {
+    if (
+      !hardcoverConfigured() ||
+      !(error instanceof ApiError) ||
+      error.status < 500
+    )
+      throw error;
+    const fallback = await searchHardcover(db, `isbn:${input}`).catch(
+      () => null,
+    );
+    if (!fallback) throw error;
+    return fallback.items[0]?.book || null;
+  }
+  const result = await searchHardcover(db, `isbn:${input}`).catch(() => null);
+  if (!result)
+    throw new ApiError(503, "Book lookup is temporarily unavailable.");
+  return result.items[0]?.book || null;
+}

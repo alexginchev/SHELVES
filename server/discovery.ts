@@ -1,5 +1,6 @@
 import { leisureNovel } from "./book-quality.ts";
-import { bookMetadata, searchGoogleBooks } from "./google-books.ts";
+import { bookMetadata } from "./google-books.ts";
+import { searchCatalog } from "./catalog-search.ts";
 import { linkBookWorks } from "./work-linking.ts";
 import { workIdentity } from "../shared/book-identity.ts";
 import type { Store } from "./store.ts";
@@ -27,7 +28,7 @@ export async function discoverNovels(
   language = "en",
 ) {
   const subject = subjects[genre] || "Fiction";
-  const result = await searchGoogleBooks(db, `subject:${subject}`, language, {
+  const result = await searchCatalog(db, `subject:${subject}`, language, {
     startIndex,
     fields: DISCOVERY_FIELDS,
   });
@@ -43,7 +44,7 @@ export async function discoverNovels(
   }
   return {
     items,
-    hasMore: result.items.length === 10,
+    hasMore: result.hasMore,
     source: result.source,
     warning: result.warning,
   };

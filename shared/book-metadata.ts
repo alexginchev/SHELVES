@@ -7,6 +7,9 @@ export type BookMetadata = {
   language: string | null;
   identifiers: { type: string; identifier: string }[];
   providerId: string;
+  provider?: "hardcover";
+  providerSlug?: string;
+  compilation?: boolean;
   /** Verified Open Library work key, shared by translations and editions. */
   workId?: string | null;
   workLookupAt?: number;

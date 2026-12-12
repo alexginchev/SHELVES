@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.5.0",
+    "name": "A Wider Shelf",
+    "date": "2026-12-12",
+    "changes": [
+      "Search and discovery now draw from Google Books and Hardcover, and AI picks can be verified against either catalogue."
+    ]
+  },
+  {
     "version": "0.4.1",
     "name": "Letters from Shelves",
     "date": "2026-12-08",

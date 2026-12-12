@@ -47,7 +47,7 @@ export function recommendationQuality(
   book: Book,
   metadata: BookMetadata | null,
 ): boolean {
-  if (derivative.test(book.title)) return false;
+  if (derivative.test(book.title) || metadata?.compilation) return false;
   if (!book.author.trim() || normalizedText(book.author) === "unknown author")
     return false;
   if (book.id.startsWith("seed-")) return true;

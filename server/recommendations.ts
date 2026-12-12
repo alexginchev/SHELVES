@@ -287,14 +287,14 @@ export async function recommendations(
       themeMatch.has(b.id);
     return relevant;
   });
-  // A cold start can use complete, covered novels imported from Google Books.
+  // A cold start can use complete, covered novels imported from the catalogues.
   // Keep local unverified imports out of this pool; the starter books remain safe defaults.
   const remaining = relevantCandidates.length
     ? relevantCandidates
     : candidates.filter(
         (book) =>
           (book.id.startsWith("seed-") ||
-            (book.id.startsWith("gb_") && !!book.cover)) &&
+            (/^(?:gb|hc)_/.test(book.id) && !!book.cover)) &&
           !seen.has(workKey(book)) &&
           pleasantFit(book) &&
           seriesReady(book) &&

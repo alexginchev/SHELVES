@@ -1,4 +1,5 @@
 import { discoverNovels } from "./discovery.ts";
+import { hardcoverConfigured } from "./hardcover.ts";
 import { recommendations } from "./recommendations.ts";
 import { aiRecommendations } from "./groq-recommendations.ts";
 import type { Store } from "./store.ts";
@@ -102,7 +103,8 @@ export async function refreshRecommendationPool(
   userId = "",
   language = "en",
 ) {
-  if (!process.env.GOOGLE_BOOKS_API_KEY?.trim()) return;
+  if (!process.env.GOOGLE_BOOKS_API_KEY?.trim() && !hardcoverConfigured())
+    return;
   const day = Math.floor(Date.now() / 86400000);
   const subjects = await recommendationSubjects(db, userId, day);
   await Promise.all(
@@ -110,7 +112,7 @@ export async function refreshRecommendationPool(
       // Walk twelve result pages before cycling; a reader should not see the
       // same first page of each subject on every refresh.
       const offset = (day % 12) * 10;
-      const marker = `recommendation-pool-v2:${language}:${genre}:${offset}`;
+      const marker = `recommendation-pool-v2:${hardcoverConfigured() ? "combined:" : ""}${language}:${genre}:${offset}`;
       const previous = await db.get<{
         items: string;
         fetched_at: number | string;
@@ -133,7 +135,14 @@ export async function refreshRecommendationPool(
         let status = "retry";
         try {
           const page = await discoverNovels(db, genre, offset, language);
-          if (page.source === "Google Books") status = "ok";
+          if (
+            [
+              "Google Books",
+              "Hardcover",
+              "Google Books and Hardcover",
+            ].includes(page.source)
+          )
+            status = "ok";
         } catch {
           /* Saved recommendations still work during timeouts or rate limits. */
         }

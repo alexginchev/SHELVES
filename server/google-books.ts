@@ -674,7 +674,10 @@ function matchesFields(
       .every((term) => actual.split(" ").includes(term));
   });
 }
-async function saveVolume(tx: Store, incoming: Imported): Promise<Imported> {
+export async function saveVolume(
+  tx: Store,
+  incoming: Imported,
+): Promise<Imported> {
   // Serialize same-volume merges across PostgreSQL search/detail requests, including first insert.
   if (tx.kind === "postgres")
     await tx.get("SELECT pg_advisory_xact_lock(hashtext(?))", incoming.book.id);
