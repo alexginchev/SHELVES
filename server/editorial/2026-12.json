@@ -1,0 +1,5256 @@
+{
+  "month": "2026-12",
+  "editions": [
+    {
+      "month": "2026-12",
+      "genre": "fantasy",
+      "title": "Fantasy: what magic costs",
+      "introduction": "Libraries become doorways, kingdoms change hands, and old promises turn into new problems. This December shelf moves from intimate enchantment to the politics of imaginary worlds.",
+      "article": [
+        "Read across the list for a change of scale. A story about one impossible room can be a good companion to a novel in which the fate of a whole realm is at stake. The links show where each book drew attention in December."
+      ],
+      "sources": [
+        {
+          "title": "Penguin UK: The best books of 2026",
+          "url": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "She Reads Best of 2026",
+          "url": "https://shereads.com/awards-2026-fantasy/",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "2026 Goodreads Choice Awards",
+          "url": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026",
+          "date": "2026-12-03"
+        }
+      ],
+      "books": [
+        {
+          "book": {
+            "id": "hc_32361774",
+            "title": "Rites of the Starling",
+            "author": "Devney Perry",
+            "genre": "Fantasy",
+            "pages": 500,
+            "description": "Calandra’s kingdoms crumble as a migration looms; she must become the Guardian to protect a child, confront monsters, and uncover the truth about her own strength.",
+            "cover": "https://assets.hardcover.app/edition/32361774/b2245d9f-ab5b-4d76-9aff-2e7bec84b9ea.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore a heroine who turns fear into power while guarding her realm and love.",
+          "sourceUrl": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32197284",
+            "title": "The Astral Library",
+            "author": "Kate Quinn",
+            "genre": "Fantasy",
+            "pages": 297,
+            "description": "Alix, stuck in dead‑end jobs, discovers a secret library that transports readers into their favorite books, but a shadowy foe threatens its existence.",
+            "cover": "https://assets.hardcover.app/edition/32197284/76e5ed24-e839-42f8-8dd2-eb03986faca4.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "See how ordinary people can rewrite their lives through stories.",
+          "sourceUrl": "https://shereads.com/awards-2026-fantasy/"
+        },
+        {
+          "book": {
+            "id": "hc_32457669",
+            "title": "The Midnight Train",
+            "author": "Matt Haig",
+            "genre": "Fantasy",
+            "pages": 304,
+            "description": "Wilbur seeks to return to a lost love on the Midnight Train, risking everything to change a past that may alter his present and future.",
+            "cover": "https://assets.hardcover.app/edition/32457669/94d794a3-5bf7-475b-bc85-b8c15b83980c.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "A poignant journey through love, regret, and the magic of second chances.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32439652",
+            "title": "Dead Beat",
+            "author": "Leigh Bardugo",
+            "genre": "Fantasy",
+            "pages": 481,
+            "description": "Alex Stern battles demons in New Haven, uncovering Yale’s hidden societies while confronting a war that could bring the underworld to life.",
+            "cover": "https://assets.hardcover.app/edition/32439652/7f89206c-e826-49b7-9deb-87c1ba3d307f.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Dive into a supernatural thriller where ancient secrets collide with modern chaos.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32075801",
+            "title": "I, Medusa",
+            "author": "Ayana Gray",
+            "genre": "Classic",
+            "pages": 336,
+            "description": "Meddy, a minor god’s daughter, becomes a priestess under Athena, then transforms into a vigilante after Poseidon’s betrayal, rewriting her mythic destiny.",
+            "cover": "https://assets.hardcover.app/edition/32075801/62de2f2d-d783-4732-8697-319db1859e21.jpg",
+            "color": "sage",
+            "year": 2025
+          },
+          "reason": "Witness a mythic heroine who claims her own story amid divine drama.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_31935198",
+            "title": "This Kingdom Will Not Kill Me",
+            "author": "Ilona Andrews",
+            "genre": "Fantasy",
+            "pages": 480,
+            "description": "Maggie finds herself in a dark fantasy world she knows only from books; she must survive and sell her knowledge while protecting a kingdom from war.",
+            "cover": "https://assets.hardcover.app/edition/31935198/265de0efb4ad3f0dbda517b4bed55f53b7f3f32e.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience a meta adventure where readers become essential allies.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32276856",
+            "title": "The Book Witch",
+            "author": "Meg Shaffer",
+            "genre": "Fantasy",
+            "pages": 300,
+            "description": "Book Witch Rainy defends fiction, but must break her vow to solve a theft and rescue her grandfather, journeying through classic worlds with the Duke.",
+            "cover": "https://assets.hardcover.app/edition/32276856/2dbc54ba087e47b1d7d40536ec087eda95e1aebc.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Enjoy a clever mix of mystery, romance, and literary adventure.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32094332",
+            "title": "The Poet Empress",
+            "author": "Shen Tao",
+            "genre": "Fantasy",
+            "pages": 386,
+            "description": "Wei Yin must become a poet to survive civil war and save her family.",
+            "cover": "https://assets.hardcover.app/edition/32094332/e224f3dd-dc94-4eba-b7b1-b1c58df6c60f.png",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore a heroine who turns forbidden art into a spell of survival.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32166212",
+            "title": "Agnes Aubert's Mystical Cat Shelter",
+            "author": "Heather Fawcett",
+            "genre": "Fantasy",
+            "pages": 353,
+            "description": "Agnes runs a cat rescue that doubles as a cover for an illicit magic shop.",
+            "cover": "https://assets.hardcover.app/edition/32166212/0fd76bf05d9ac31113391d63e00ac4747f14bbbd.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "See how animal welfare collides with dark sorcery in a quirky thriller.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_31280227",
+            "title": "A Trade of Blood",
+            "author": "Robert Jackson Bennett",
+            "genre": "Fantasy",
+            "pages": 377,
+            "description": "A noble’s bloodied hands spark an empire-wide investigation and looming war.",
+            "cover": "https://assets.hardcover.app/edition/31280227/8eb5d925-dcec-49f8-bdc1-600d8e59068e.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Unravel a mystery where justice, power, and ancient weaponry collide.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_30409479",
+            "title": "The Tapestry of Fate",
+            "author": "S.A. Chakraborty",
+            "genre": "Fantasy",
+            "pages": 496,
+            "description": "Amina balances motherhood while hunting a fate‑altering spindle on a cursed island.",
+            "cover": "https://assets.hardcover.app/edition/30409479/09499cae-7168-4c4e-aa90-6e10648ab768.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Follow her perilous quest amid supernatural politics and shifting alliances.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_31992649",
+            "title": "Twelve Months",
+            "author": "Jim Butcher",
+            "genre": "Fantasy",
+            "pages": 480,
+            "description": "After a city’s destruction, Harry Dresden wrestles grief, death, and political bargains.",
+            "cover": "https://assets.hardcover.app/editions/31992649/06453f56-4fd5-4506-b494-5f5ec71c6fe3.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Witness a wizard’s struggle to rebuild his world amid personal and supernatural crises.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32400014",
+            "title": "The Unicorn Hunters",
+            "author": "Katherine Arden",
+            "genre": "Fantasy",
+            "pages": 368,
+            "description": "Anne of Brittany orchestrates a secret marriage to defend her duchy from conquest.",
+            "cover": "https://assets.hardcover.app/edition/32400014/747a153e-ffe2-449e-a1f2-e29b80cf3ba4.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover how medieval intrigue and enchanted forests shape a ruler’s destiny.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32347417",
+            "title": "Weavingshaw",
+            "author": "Heba Al-Wasity",
+            "genre": "Fantasy",
+            "pages": 464,
+            "description": "Leena sells secrets to a Saint to heal her brother, uncovering a cursed estate’s dark truth.",
+            "cover": "https://assets.hardcover.app/edition/32347417/7d47a962f6b794b8393dfdac463f20fef90277d4.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Enter a moorland mystery where the dead’s whispers test the living’s bargains.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32173734",
+            "title": "The Red Winter",
+            "author": "Cameron Sullivan",
+            "genre": "Fantasy",
+            "pages": 535,
+            "description": "Professor Grave must confront the resurrected Beast of Gevaudan and his own dark history amid a France on the brink of revolution.",
+            "cover": "https://assets.hardcover.app/edition/32173734/3c154ba5-b3d2-47e4-84d8-901aa1a3bfee.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore a chilling blend of history, demon lore, and political intrigue as a seasoned monster hunter battles an ancient terror.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32532833",
+            "title": "Fishbone Cinderella",
+            "author": "Elizabeth Lim",
+            "genre": "Fantasy",
+            "pages": 448,
+            "description": "Two sisters from war‑torn Hong Kong and a Californian mother uncover a magical truth that forces them to face family secrets and vanished mothers.",
+            "cover": "https://assets.hardcover.app/edition/32532833/3cbad75f-c607-43d5-95aa-450d67cea186.png",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Dive into a poignant tale of identity and resilience, where hidden magic reveals the bonds that tie generations.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32583590",
+            "title": "Blacktail",
+            "author": "Scott Hawkins",
+            "genre": "Fantasy",
+            "pages": 288,
+            "description": "A wolf named Blacktail seeks vengeance against humans who destroy his home, guided by a mysterious witch and the promise of an ancient deity.",
+            "cover": "https://assets.hardcover.app/edition/32583590/2f152466-9e73-4b3e-8330-d778281980ff.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience a ferocious wilderness saga where loyalty and survival collide in a battle against humanity’s encroachment.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32409766",
+            "title": "The Girl with a Thousand Faces",
+            "author": "Sunyi Dean",
+            "genre": "Fantasy",
+            "pages": 320,
+            "description": "Mercy Chan, a ghost‑talker in Kowloon, must confront a powerful spirit that knows her past and threatens the city’s safety.",
+            "cover": "https://assets.hardcover.app/edition/32409766/1ee83dea2bb4103284598e270ae91a14527797ee.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Unravel a supernatural thriller that mixes urban folklore with the haunting pursuit of a forgotten identity.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32411740",
+            "title": "Witch Queen Rising",
+            "author": "Savannah Stephens",
+            "genre": "Fantasy",
+            "pages": 432,
+            "description": "Seraphine Barreau, a once‑outcast witch, must reclaim her legacy and heal her fractured world amid political intrigue and a parasitic curse.",
+            "cover": "https://assets.hardcover.app/edition/32411740/8acfa15902c0ab3bc0054a16db9d3af45148e2e8.jpeg",
+            "color": "sage",
+            "year": 2025
+          },
+          "reason": "Immerse in a lush fantasy where a powerful witch battles politics, curses, and her own past to protect her community.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32400051",
+            "title": "Daughter of Crows",
+            "author": "Mark Lawrence",
+            "genre": "Fantasy",
+            "pages": 401,
+            "description": "Rue, a survivor of a brutal academy, returns as a vengeance avatar to face a new war threatening the world she once helped protect.",
+            "cover": "https://assets.hardcover.app/edition/32400051/d83e2aaa-b17c-4da7-9147-644734201e65.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Follow a dark, epic revenge narrative where survival skills and ancient secrets intertwine to shape the fate of nations.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fantasy-books-2026"
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "genre": "romance",
+      "title": "Romance: a second look",
+      "introduction": "This month’s romance selections follow friendships that change shape, futures that need rewriting, and people who discover they have more than one idea of home.",
+      "article": [
+        "The appeal of a second chance depends on what the characters have learned while they were apart. Start with an old friendship, or choose a book whose leads first meet when everything else is already in motion."
+      ],
+      "sources": [
+        {
+          "title": "Penguin UK: The best books of 2026",
+          "url": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "She Reads Best of 2026",
+          "url": "https://shereads.com/awards-2026-romance/",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "2026 Goodreads Choice Awards",
+          "url": "https://www.goodreads.com/choiceawards/best-romance-books-2026",
+          "date": "2026-12-03"
+        }
+      ],
+      "books": [
+        {
+          "book": {
+            "id": "hc_32291282",
+            "title": "Our Perfect Storm",
+            "author": "Carley Fortune",
+            "genre": "Romance",
+            "pages": 410,
+            "description": "Best friends and a wedding collide as a broken heart leads to a jungle honeymoon and unresolved feelings.",
+            "cover": "https://assets.hardcover.app/edition/32291282/80760bf5-3772-48fb-b606-7c72fc95a6ec.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how a friendship can survive heartbreak when the next chapter begins in a rain-soaked rainforest.",
+          "sourceUrl": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32461296",
+            "title": "Dolly All the Time",
+            "author": "Annabel Monaghan",
+            "genre": "Romance",
+            "pages": 366,
+            "description": "A single mom and a wealthy heir fake a romance that blurs the line between play and real affection.",
+            "cover": "https://assets.hardcover.app/edition/32461296/4f9d83d303712d0fbb1e152977ea342d71942d33.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover how a summer of fake dates can reveal unexpected truths about love and self-reliance.",
+          "sourceUrl": "https://shereads.com/awards-2026-romance/"
+        },
+        {
+          "book": {
+            "id": "hc_32154791",
+            "title": "The Night We Met",
+            "author": "Abby Jimenez",
+            "genre": "Romance",
+            "pages": 400,
+            "description": "A girl’s night with a friend’s best friend sparks a love story tangled with past loyalties and new chances.",
+            "cover": "https://assets.hardcover.app/edition/32154791/53916ee1-ba2b-49ab-80c2-c1e00ea34b15.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "See how a casual ride home can become the catalyst for a friendship that turns into something more.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32327318",
+            "title": "This Book Made Me Think of You",
+            "author": "Libby Page",
+            "genre": "Romance",
+            "pages": 400,
+            "description": "A widowed woman receives a year of books and letters to guide her through grief and new adventures.",
+            "cover": "https://assets.hardcover.app/edition/32327318/f205530d9d4630f31b16492bf9d7e9e83b331c48.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Find comfort in how literature can heal a broken heart and spark journeys beyond the bookstore.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32606032",
+            "title": "In Her Own League",
+            "author": "Liz Tomforde",
+            "genre": "Romance",
+            "pages": 416,
+            "description": "The first woman MLB owner must navigate love and leadership amid a competitive relationship with the team's manager.",
+            "cover": "https://assets.hardcover.app/edition/32606032/4bccad412f90bf6177b341bea9e7942b5463cd07.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Witness how ambition and romance collide when power and passion meet on the field.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32287723",
+            "title": "Game On",
+            "author": "Navessa Allen",
+            "genre": "Romance",
+            "pages": 384,
+            "description": "A man seeking vengeance against his father’s heir manipulates a powerful woman into a dangerous game of love and hate.",
+            "cover": "https://assets.hardcover.app/edition/32287723/b5305260-b56f-4d20-9a48-89942e87355e.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience a tense enemies‑to‑lovers plot where revenge and attraction fight for dominance.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32337413",
+            "title": "Phoebe Berman's Gonna Lose It: A Novel",
+            "author": "Brooke Averick",
+            "genre": "Uncategorized",
+            "pages": 304,
+            "description": "A teacher battles intimacy anxiety and a chaotic love life while crafting the ultimate guide to losing virginity.",
+            "cover": "https://assets.hardcover.app/external_data/1507453/acf389147448b024540d429a1e289b9f0d7e7811.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Laugh and learn through a candid look at modern romance, friendship, and stepping outside comfort zones.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32620600",
+            "title": "Into the Blue: A Love Story",
+            "author": "Emma Brodie",
+            "genre": "Physical Illness & Disease",
+            "pages": 448,
+            "description": "An aspiring actress reconnects with an enigmatic co‑star years later, confronting a past that may destroy their future together.",
+            "cover": "https://assets.hardcover.app/edition/32620600/376fa5ca94452a310baa9a7b7afa32aa1e721384.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Unfold a story where on‑screen chemistry blurs the lines between performance and reality.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_31718207",
+            "title": "And Now, Back to You",
+            "author": "B.K. Borison",
+            "genre": "Uncategorized",
+            "pages": 464,
+            "description": "A radio host and a field journalist must collaborate during a snowstorm, sparking an unexpected friendship and romance.",
+            "cover": "https://assets.hardcover.app/editions/31718207/5a70f99b-2ab4-436d-8823-921d8ee34f6b.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore the thrill of a storm‑bound partnership where professional rivalry turns into personal connection.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32173650",
+            "title": "Fever Dream",
+            "author": "Elsie Silver",
+            "genre": "Uncategorized",
+            "pages": 448,
+            "description": "A bull rider joins a dating show to save his farm, but falls for a consultant who challenges his heart and his public image.",
+            "cover": "https://assets.hardcover.app/edition/32173650/bdc5acb4-00e4-4b59-b469-5e0656a280ea.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Enjoy a mix of rodeo grit and romantic twists when the lead man meets his match.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_30809254",
+            "title": "King of Gluttony",
+            "author": "Ana Huang",
+            "genre": "Fantasy",
+            "pages": 421,
+            "description": "A culinary heir with hidden demons clashes with a competitive marketing exec, only to find their rivalry turning into love.",
+            "cover": "https://assets.hardcover.app/edition/30809254/d180f141-6e01-4f2d-b8a6-90bc6048ef73.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover how a chef’s inner turmoil and a marketer’s ambition collide and collide into attraction.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_31794925",
+            "title": "Star Shipped",
+            "author": "Cat Sebastian",
+            "genre": "Romance",
+            "pages": 384,
+            "description": "Two actors who hate each other must feign friendship during a road trip, leading to unexpected chemistry and career crossroads.",
+            "cover": "https://assets.hardcover.app/edition/31794925/20ffe62d-d89f-485e-8351-48898a225757.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Ride along on a chaotic journey where rivalry can become an ally and a new chapter begins.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32461299",
+            "title": "Love Song",
+            "author": "Elle Kennedy",
+            "genre": "Sports",
+            "pages": 528,
+            "description": "A college woman retreats from heartbreak to a lakeside house where an old flame returns, sparking a risky summer romance.",
+            "cover": "https://assets.hardcover.app/edition/32461299/5027c3ab-9040-4a25-8b42-bd85d5122c36.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "See how a chance encounter can rewrite the story of love and redemption after a painful breakup.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32606119",
+            "title": "Bad Words",
+            "author": "Rioghnach Robinson",
+            "genre": "Romance",
+            "pages": 400,
+            "description": "A novelist and a critic face a public feud that turns into a personal dialogue about success, integrity, and vulnerability.",
+            "cover": "https://assets.hardcover.app/edition/32606119/4f9cf753-b65c-4817-b780-e7380c865170.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore the power of words when two literary minds confront each other and themselves.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32395704",
+            "title": "Score",
+            "author": "Kennedy Ryan",
+            "genre": "Uncategorized",
+            "pages": 432,
+            "description": "Two ex‑lovers reunite on a high‑profile film set, confronting past wounds while collaborating on an Oscar‑bound biopic.",
+            "cover": "https://assets.hardcover.app/edition/32395704/1ee8bca8b5b99212edc8fc2cfeaf330c88fda678.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Delve into how professional partnership can resurrect unfinished stories of love and ambition.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32506164",
+            "title": "Pink Ink: A Dark Romance",
+            "author": "Avina St. Graves",
+            "genre": "Romance",
+            "pages": 390,
+            "description": "A horror‑obsessed student unknowingly attracts a serial killer while working on a film project that blurs art and crime.",
+            "cover": "https://assets.hardcover.app/edition/32506164/a8dd3ddccdbaa248bfeda9355f1451cd2ab4dbff.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Get a thrilling mix of dark romance and suspense where creativity meets danger.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32258220",
+            "title": "Every Version of You",
+            "author": "Natalie Messier",
+            "genre": "Romance",
+            "pages": 368,
+            "description": "A lawyer is given a second chance at life, forcing her to revisit a past love and confront new possibilities.",
+            "cover": "https://assets.hardcover.app/external_data/1218681/44981073b240da98a77c43c257c6bbbcf46bd215.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Find out how a second life can change everything you thought about love and destiny.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32953781",
+            "title": "One & Only",
+            "author": "Maurene Goo",
+            "genre": "Fiction",
+            "pages": 347,
+            "description": "A matchmaker with a family legacy of destiny faces a choice between a foretold love and an unexpected, chance encounter.",
+            "cover": "https://assets.hardcover.app/edition/32953781/cef82424-4b06-4d4e-8806-43f8e43d21a2.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Uncover whether fate or free choice wins when a family secret threatens a lifelong promise.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32627949",
+            "title": "Embrace",
+            "author": "Bal Khabra",
+            "genre": "Uncategorized",
+            "pages": 380,
+            "description": "A party‑loving athlete must earn a degree to honor his dad, teaming up with a brilliant coach’s daughter who sparks unexpected feelings.",
+            "cover": "https://assets.hardcover.app/edition/32627949/9c9add9d0f4d2df371b44fc57f24d476ca020234.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Watch a student‑coach romance unfold while the protagonist balances ambition and heart.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32270566",
+            "title": "Lost and Found",
+            "author": "Tarah DeWitt",
+            "genre": "Uncategorized",
+            "pages": 336,
+            "description": "A woman inherits a friend’s eggs and, with a new partner, rebuilds her life while navigating grief, love, and a new family dynamic.",
+            "cover": "https://assets.hardcover.app/edition/32270566/9406748f-2790-4845-ad94-5af9472e4f9c.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience the journey of healing, hope, and new beginnings in a world of loss and resilience.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-romance-books-2026"
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "genre": "mystery",
+      "title": "Mystery: who gets believed?",
+      "introduction": "The December mystery shelf runs from courtroom tension to dangers hidden in familiar rooms. Some books ask who did it. Others turn on who gets to tell the story.",
+      "article": [
+        "Try one investigation with a public audience and another where the stakes are largely private. The contrast is part of the pleasure: a clue can change a whole trial, or just change what one person thinks they know."
+      ],
+      "sources": [
+        {
+          "title": "Penguin UK: The best books of 2026",
+          "url": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "2026 Goodreads Choice Awards",
+          "url": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026",
+          "date": "2026-12-03"
+        }
+      ],
+      "books": [
+        {
+          "book": {
+            "id": "hc_32717068",
+            "title": "Judge Stone",
+            "author": "Viola Davis, James Patterson",
+            "genre": "Thriller",
+            "pages": 419,
+            "description": "Small‑town justice battles life‑and‑death choices in a courtroom drama.",
+            "cover": "https://assets.hardcover.app/edition/32717068/ef9ee530872ea68b19038c66356c54d3d34e44fc.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore a judge’s fierce moral battles while navigating family, law, and community ties.",
+          "sourceUrl": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32526565",
+            "title": "A Deadly Episode",
+            "author": "Anthony Horowitz",
+            "genre": "Crime Thrillers",
+            "pages": 384,
+            "description": "A film set turns deadly when a fictional detective must investigate a real murder.",
+            "cover": "https://assets.hardcover.app/external_data/2049549/884cc562a5a8a1ee31fdb1bd87967d135aa6c713.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Watch a mystery unfold where reality and fiction collide, revealing hidden motives.",
+          "sourceUrl": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32596964",
+            "title": "The Defence",
+            "author": "Rob Rinder",
+            "genre": "Uncategorized",
+            "pages": 407,
+            "description": "A celebrity’s bath‑salt launch ends in murder, and a lawyer races to defend the assistant.",
+            "cover": "https://assets.hardcover.app/edition/32596964/2a7757f9-4e7e-48a9-960d-a6a81e2cbeed.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Delve into a fast‑paced legal thriller that exposes betrayal behind glittering events.",
+          "sourceUrl": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32453879",
+            "title": "The Truth About Ruby Cooper",
+            "author": "Liz Nugent",
+            "genre": "Uncategorized",
+            "pages": 365,
+            "description": "Past secrets erupt when a teen’s life‑changing incident resurfaces decades later.",
+            "cover": "https://assets.hardcover.app/external_data/1861007/63735e96d0cdfd5acaac83b3e45731df3ee1e819.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Unravel a chilling family saga that intertwines guilt, redemption, and hidden truths.",
+          "sourceUrl": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32271500",
+            "title": "Caller Unknown",
+            "author": "Gillian McAllister",
+            "genre": "Uncategorized",
+            "pages": 352,
+            "description": "A mother’s desert getaway turns into a perilous hostage situation with moral twists.",
+            "cover": "https://assets.hardcover.app/edition/32271500/18ee80f045df1b8de21bc1d2b1ebd3965d827c4c.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Feel the tension of a mother’s desperate choices in a haunting, morally complex thriller.",
+          "sourceUrl": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32196929",
+            "title": "Mad Mabel",
+            "author": "Sally Hepworth",
+            "genre": "Mystery",
+            "pages": 352,
+            "description": "An elderly neighbour’s hidden past threatens a new girl’s arrival, sparking murder revelations.",
+            "cover": "https://assets.hardcover.app/edition/32196929/673645cee6a5bd14a47f8c2907ee5dc8f5fd75a5.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover a clever blend of humor and mystery where past crimes surface in a tight-knit street.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32034744",
+            "title": "My Husband's Wife",
+            "author": "Alice Feeney",
+            "genre": "Mystery",
+            "pages": 320,
+            "description": "An artist’s new home conceals a double identity, leading to a labyrinth of deception and revenge.",
+            "cover": "https://assets.hardcover.app/edition/32034744/9cf8bfd20ae051c35f45ce75734bfd7049270d7f.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Enter a psychological maze that questions identity, love, and the price of secrets.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32846306",
+            "title": "The Witch",
+            "author": "Freida McFadden",
+            "genre": "Mystery",
+            "pages": 352,
+            "description": "Julia Barlow seeks refuge in a family estate, but the house’s eerie history forces her to confront hidden secrets and possible supernatural ties.",
+            "cover": "https://assets.hardcover.app/edition/32846306/d1726440-3a7a-47ca-ac3e-f0295d6c8c44.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how a historic home’s past can haunt the present and test one woman’s resilience.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_33337446",
+            "title": "Dear Debbie",
+            "author": "Freida McFadden",
+            "genre": "Mystery",
+            "pages": 336,
+            "description": "Debbie Mullen, a columnist for marital advice, faces her own unraveling as her career falters, her daughters act out, and her husband hides secrets.",
+            "cover": "https://assets.hardcover.app/external_data/4312113/22e5e3d7f4d0c24f8f56b2f997a9e1d3f4a10f77.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "See how a woman’s own rules are challenged when her life mirrors the advice she gives.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32769735",
+            "title": "This Story Might Save Your Life",
+            "author": "Tiffany Crum",
+            "genre": "Mystery",
+            "pages": 351,
+            "description": "Podcast hosts Benny and Joy must locate their missing partners after a violent break-in, while unraveling secrets that threaten to expose their own hidden truths.",
+            "cover": "https://assets.hardcover.app/edition/32769735/aa112b35e24c03ab89f6c21db321b7f3649b1732.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover how a beloved media duo’s quest for truth turns personal and perilous.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32409857",
+            "title": "The Unknown: A Novel",
+            "author": "Riley Sager",
+            "genre": "Horror",
+            "pages": 384,
+            "description": "Actress Marin Keane arrives on a mysterious island to film a movie, only to find the supernatural past of vanished women may still endanger her crew.",
+            "cover": "https://assets.hardcover.app/edition/32409857/5f323329-3930-4976-aee6-cb53c9565684.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Uncover the thin line between research and real danger on a hauntingly silent island.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32163575",
+            "title": "Best Offer Wins",
+            "author": "Marisa Kashino",
+            "genre": "Thriller",
+            "pages": 288,
+            "description": "Margo Miyake becomes obsessed with buying a coveted house before it’s listed, using increasingly extreme tactics to outmaneuver rivals in a cut‑throat market.",
+            "cover": "https://assets.hardcover.app/edition/32163575/9dc4aa6c42d9acd6d11b57ad895c8cd3b5fe1d14.jpeg",
+            "color": "sage",
+            "year": 2025
+          },
+          "reason": "Witness the extremes one woman will go to secure a dream home amid a competitive housing crisis.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32807364",
+            "title": "Murder at the Grand Alpine Hotel",
+            "author": "Lucy Foley",
+            "genre": "Mystery",
+            "pages": 304,
+            "description": "During a snowy getaway in the Swiss Alps, Miss Marple investigates a murder at the Grand Alpine Hotel, uncovering tangled motives among glamorous guests.",
+            "cover": "https://assets.hardcover.app/edition/32807364/a026c8c2-f6db-4f88-928a-207337e1ecba.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience classic mystery elements set against a picturesque, isolated alpine backdrop.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32908760",
+            "title": "Big Little Truths",
+            "author": "Liane Moriarty",
+            "genre": "Mystery",
+            "pages": 464,
+            "description": "Ten years after the events of Big Little Lies, a new crisis at a high school forces former friends to confront long‑hidden truths about themselves and their children.",
+            "cover": "https://assets.hardcover.app/edition/32908760/d7a3f827ff7368340c311ffbc227619a7085d09e.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how past secrets resurface and reshape lives in a tightly knit community.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32173651",
+            "title": "It's Not Her",
+            "author": "Mary Kubica",
+            "genre": "Mystery",
+            "pages": 342,
+            "description": "Courtney discovers her family dead in a lakeside cottage and must unravel town secrets while searching for her missing niece.",
+            "cover": "https://assets.hardcover.app/edition/32173651/56fcc8636b392eb721f4acff74d605588431b410.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Uncover a tense mystery where truth hides in small-town whispers.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32258224",
+            "title": "Anatomy of an Alibi",
+            "author": "Ashley Elston",
+            "genre": "Uncategorized",
+            "pages": 291,
+            "description": "A woman impersonates a wealthy heiress to expose her husband’s secrets, but a murder forces both to scramble for alibis.",
+            "cover": "https://assets.hardcover.app/external_data/1218780/5103759dcf69b666a6eb27a1329fd064f8f22e03.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore identity, crime, and the fragile line between ally and suspect.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32908758",
+            "title": "The Secrets We Hide",
+            "author": "Karin Slaughter",
+            "genre": "Fiction",
+            "pages": 416,
+            "description": "Sheriff Emmy Clifton investigates a brutal murder in a quiet town, revealing layers of hidden family drama.",
+            "cover": "https://assets.hardcover.app/edition/32908758/5f67ead7dbaa06a3f58af77b1852517d19aab465.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Dive into a suspenseful crime thriller set in a community where everyone hides.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32620789",
+            "title": "Dissection of a Murder: A Novel",
+            "author": "Jo Murray",
+            "genre": "Mystery",
+            "pages": 416,
+            "description": "New attorney Leila Reynolds faces a high-profile judge’s murder case, battling a silent defendant and her own concealed past.",
+            "cover": "https://assets.hardcover.app/external_data/2283333/16919add357ad224edd5db75337d6b43350cf148.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Witness a courtroom showdown where motives clash and secrets threaten careers.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32456717",
+            "title": "It Could Have Been Her",
+            "author": "Lisa Jewell",
+            "genre": "Mystery",
+            "pages": 372,
+            "description": "Jane returns to a haunted house from her past to rescue a missing dog, uncovering terrifying secrets that could have claimed her.",
+            "cover": "https://assets.hardcover.app/edition/32456717/1f8ee00c-8401-408f-b140-fbaaeb6422d6.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience a chilling mystery that blurs memory, fear, and the unknown.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32395346",
+            "title": "The First Time I Saw Him",
+            "author": "Laura Dave",
+            "genre": "Mystery",
+            "pages": 288,
+            "description": "Hannah and her stepdaughter flee when a vanished husband appears, forcing them to protect their new life while confronting the past.",
+            "cover": "https://assets.hardcover.app/edition/32395346/e0ae68c38aafa359c94bb5bc0c50610fe648874d.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Follow a suspenseful escape that tests family bonds and the quest for redemption.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-mystery-thriller-books-2026"
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "genre": "science-fiction",
+      "title": "Science fiction: worlds under pressure",
+      "introduction": "Strange futures give this month’s selections a way into familiar questions about work, identity and belonging. The shelf makes room for intimate speculation alongside large scale adventures.",
+      "article": [
+        "Pair a book that changes one rule of everyday life with a story that redraws the map entirely. Both approaches can make the present look different by the time you close the book."
+      ],
+      "sources": [
+        {
+          "title": "Penguin UK: The best books of 2026",
+          "url": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "Readlink: Best science fiction books of 2026",
+          "url": "https://readlink.app/blog/best-sci-fi-books-of-2026",
+          "date": "2026-12-06"
+        },
+        {
+          "title": "2026 Goodreads Choice Awards",
+          "url": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026",
+          "date": "2026-12-03"
+        }
+      ],
+      "books": [
+        {
+          "book": {
+            "id": "hc_32039337",
+            "title": "Operation Bounce House",
+            "author": "Matt Dinniman",
+            "genre": "Fantasy",
+            "pages": 437,
+            "description": "Colonist Oliver defends his ranch from gamers who control AI soldiers in a hostile takeover.",
+            "cover": "https://assets.hardcover.app/editions/32039337/53e37c9e-6c05-4b5d-b84f-8274cb879b07.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience the clash of personal loyalty and corporate greed in a future where war becomes a consumer game.",
+          "sourceUrl": "https://www.penguin.co.uk/discover/articles/best-must-read-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32885364",
+            "title": "As You Wake, Break the Shell",
+            "author": "Becky Chambers",
+            "genre": "Fantasy",
+            "pages": 480,
+            "description": "Two women on a resource‑scarce planet must navigate love, risk, and a shared future in a fragile world.",
+            "cover": "https://assets.hardcover.app/edition/32885364/8131cece-ecb0-4cad-90f2-fffeba6b895d.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how compassion and risk can shape humanity even when survival feels impossible.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32406666",
+            "title": "Sublimation",
+            "author": "Isabel J. Kim",
+            "genre": "Fantasy",
+            "pages": 368,
+            "description": "Parallel lives of a Korean immigrant and her American counterpart collide when a double‑life plot threatens their shared identity.",
+            "cover": "https://assets.hardcover.app/edition/32406666/de3af5dda1cec456c6af5d9006d6efd8d0b98d06.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Delve into identity, memory, and the moral cost of living a life you never chose.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32155978",
+            "title": "The Faith of Beasts",
+            "author": "James S. A. Corey",
+            "genre": "Fantasy",
+            "pages": 448,
+            "description": "A human slave secretly works to undermine the oppressive Carryx empire while its true enemy hides among its ranks.",
+            "cover": "https://assets.hardcover.app/edition/32155978/3374aaed-6f41-43b8-9242-b7e6cdd49e32.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Uncover a hidden rebellion that questions the nature of loyalty and the cost of freedom.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32543987",
+            "title": "Earth 7: A Novel",
+            "author": "Deb Olin Unferth",
+            "genre": "Science fiction",
+            "pages": 232,
+            "description": "Two unlikely lovers confront Earth’s collapse, exploring love, survival, and the hope of a new world.",
+            "cover": "https://assets.hardcover.app/external_data/2099939/ce9b2871751c65f3fb879903557f71a3f6d72cf6.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Witness a poignant love story that persists even when the planet itself is on the brink.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32407054",
+            "title": "Homebound: A Novel",
+            "author": "Portia Elan",
+            "genre": "Literary",
+            "pages": 304,
+            "description": "A teenage coder completes her uncle’s unfinished game, inadvertently shaping futures across time and species.",
+            "cover": "https://assets.hardcover.app/edition/32407054/750bf262cd9aafdb6df00d8ae532c8b1fdf63aa8.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "See how a single creative act can ripple through history, connecting disparate lives.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32742717",
+            "title": "Scion",
+            "author": "James Islington",
+            "genre": "Fantasy",
+            "pages": 228,
+            "description": "A career death‑sentence specialist faces a job that challenges his ordinary life and threatens his future.",
+            "cover": "https://assets.hardcover.app/edition/32742717/7e7d6779-2003-447a-a902-9980632b5caf.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Follow a reluctant hero as he confronts the unexpected and tests his own limits.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32075793",
+            "title": "What We Are Seeking",
+            "author": "Cameron Reed",
+            "genre": "Literary",
+            "pages": 352,
+            "description": "On Scythia, John Maraintha seeks survival and hope amid bizarre flora, desert monsters and a strict marriage custom, learning that change is vital.",
+            "cover": "https://assets.hardcover.app/edition/32075793/206d4186-4e43-49c7-ad02-15c55d522cab.png",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore a world where adaptation is the only way to thrive.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_31497166",
+            "title": "Death of the Author",
+            "author": "Nnedi Okorafor",
+            "genre": "Fantasy",
+            "pages": 435,
+            "description": "After losing her job and manuscript, Zelu writes a far‑future tale that blurs reality and fiction, leading her to unexpected fame and a new purpose.",
+            "cover": "https://assets.hardcover.app/edition/31497166/bc54dd5c-f169-40ad-922c-412c1493d009.jpg",
+            "color": "sage",
+            "year": 2025
+          },
+          "reason": "Witness a meta‑story that turns an author’s doubts into global impact.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32009049",
+            "title": "When There Are Wolves Again",
+            "author": "E. J. Swift",
+            "genre": "Uncategorized",
+            "pages": 416,
+            "description": "Lucy and Hester reflect over decades as Britain restores its wildlife, dreaming of wolves returning to a post‑pandemic, post‑Chernobyl future.",
+            "cover": "https://assets.hardcover.app/external_data/334234/14284f2dc16ee42cf656a85fedfb3cf62cdedb6a.jpeg",
+            "color": "sage",
+            "year": 2025
+          },
+          "reason": "Enjoy a layered narrative that blends activism with personal history.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_31454859",
+            "title": "Shroud",
+            "author": "Adrian Tchaikovsky",
+            "genre": "Fantasy",
+            "pages": 560,
+            "description": "Two crew members crash on Shroud, a hostile moon, and must survive its deadly terrain while uncovering alien intelligence before their greedy team arrives.",
+            "cover": "https://assets.hardcover.app/editions/31454859/9811557152460392.jpg",
+            "color": "sage",
+            "year": 2025
+          },
+          "reason": "Delve into a tense survival tale that questions exploitation.",
+          "sourceUrl": "https://readlink.app/blog/best-sci-fi-books-of-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32462067",
+            "title": "A Parade of Horribles",
+            "author": "Matt Dinniman",
+            "genre": "Fantasy",
+            "pages": 688,
+            "description": "In a dungeon‑run, two companions confront an AI‑named “Parade of Horribles” that threatens their freedom and forces them to plan a daring escape.",
+            "cover": "https://assets.hardcover.app/edition/32462067/40a20ed0-0786-4425-b775-0af66472e853.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience a darkly humorous twist on game‑based adventure.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_30399353",
+            "title": "Victorious",
+            "author": "V.E. Schwab",
+            "genre": "Fantasy",
+            "pages": 592,
+            "description": "Former friends turned enemies meet again on a chessboard, each determined to outmaneuver the other in a final, decisive battle.",
+            "cover": "https://assets.hardcover.app/edition/30399353/da9cda60-a533-4664-aab1-417dd0950864.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Follow a dramatic clash of strategy and rivalry.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32074833",
+            "title": "We Burned So Bright",
+            "author": "T.J. Klune",
+            "genre": "Fantasy",
+            "pages": 176,
+            "description": "Two lifelong partners race across America to tie up loose ends as a rogue black hole threatens Earth, facing love, loss, and the meaning of their shared life.",
+            "cover": "https://assets.hardcover.app/edition/32074833/6b59a39e-7b40-477a-a9db-824db62eb98c.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Feel the emotional urgency of a love story under cosmic threat.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32453629",
+            "title": "Exit Party",
+            "author": "Emily St. John Mandel",
+            "genre": "Literary",
+            "pages": 320,
+            "description": "A young woman uncovers a midnight conspiracy that spans a war-torn United States to moon colonies.",
+            "cover": "https://assets.hardcover.app/edition/32453629/06b9c761-b1b9-4ed3-8a4c-b0cfa0644627.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how ordinary people confront extraordinary threats across worlds.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32156003",
+            "title": "Platform Decay",
+            "author": "Martha Wells",
+            "genre": "Fantasy",
+            "pages": 244,
+            "description": "A bored AI volunteers on a rescue mission and must navigate human children and their unpredictable emotions.",
+            "cover": "https://assets.hardcover.app/edition/32156003/e38e4f2d-41b3-44e2-a847-513056d1c43e.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "See a robot’s growing empathy in the most unlikely family setting.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32441073",
+            "title": "The Last Contract of Isako",
+            "author": "Fonda Lee",
+            "genre": "Fantasy",
+            "pages": 528,
+            "description": "A legendary swordswoman faces a final contract that pits loyalty against corporate intrigue in a frozen frontier.",
+            "cover": "https://assets.hardcover.app/edition/32441073/205eddc0-a726-44e2-a883-0fd1e3072075.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Witness a veteran warrior confront betrayal and decide what she values most.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32929830",
+            "title": "Fallow",
+            "author": "Sarah Anderson",
+            "genre": "Dystopian",
+            "pages": 336,
+            "description": "A call‑center worker discovers a corporate surrogate program promising freedom, only to find herself entangled in a social experiment.",
+            "cover": "https://assets.hardcover.app/edition/32929830/203af761-0761-43d5-8fab-ee266eb10b7c.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Probe the cost of corporate utopias on individual identity and agency.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32620728",
+            "title": "Time Travel for Beginners",
+            "author": "Jaclyn Moriarty",
+            "genre": "Fiction",
+            "pages": 544,
+            "description": "Three strangers cross paths at a time‑travel agency, each hoping to rewrite a pivotal moment in their lives.",
+            "cover": "https://assets.hardcover.app/external_data/2283207/2df5f7194659d1c1f84a1124272f1353a52e41c7.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover how small choices ripple across time and shape destiny.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32243791",
+            "title": "Seek the Traitor's Son",
+            "author": "Veronica Roth",
+            "genre": "Fantasy",
+            "pages": 432,
+            "description": "A soldier faces a prophecy that pits her against a rival general, with love and war intertwining her fate.",
+            "cover": "https://assets.hardcover.app/edition/32243791/59f66ce1-1d40-4034-bdd4-5f1ce206095d.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Uncover a duel of destinies where victory hinges on unlikely alliances.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-science-fiction-books-2026"
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "genre": "literary-fiction",
+      "title": "Literary fiction: lives in the balance",
+      "introduction": "The year-end literary lists point toward lives shaped by family, place and uneven power. This shelf pairs quiet changes of perspective with stories built across decades.",
+      "article": [
+        "Follow the different ways these writers handle time. One narrative may hold on a single choice. Another needs a generation to show what the same kind of choice costs."
+      ],
+      "sources": [
+        {
+          "title": "The New Yorker: The Best Books of 2026",
+          "url": "https://www.newyorker.com/best-books-2026",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "2026 Goodreads Choice Awards",
+          "url": "https://www.goodreads.com/choiceawards/best-fiction-books-2026",
+          "date": "2026-12-03"
+        }
+      ],
+      "books": [
+        {
+          "book": {
+            "id": "hc_32780504",
+            "title": "The Hill",
+            "author": "Harriet Clark",
+            "genre": "Literary",
+            "pages": 288,
+            "description": "Suzanna’s life oscillates between her mother's prison and her grandmother’s stern home, exploring generational struggle for change.",
+            "cover": "https://assets.hardcover.app/edition/32780504/cb8e8ffb-70af-4615-8128-55eab5eba45a.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how family history shapes identity amid political and personal upheaval.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_33121271",
+            "title": "Switzy",
+            "author": "Emma Cline",
+            "genre": "Literary",
+            "pages": 352,
+            "description": "A retired executive’s transatlantic flight becomes a psychological descent as memories blur the line between present and past.",
+            "cover": "https://assets.hardcover.app/edition/33121271/6b6425ea-9f95-4265-89de-039ab98ce04b.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Witness a mind unraveling through travel and introspection, revealing hidden truths.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_33121989",
+            "title": "The Disappearers",
+            "author": "Marlon James",
+            "genre": "Literary",
+            "pages": 640,
+            "description": "Eight gay men in 1980s Kingston rehearse a play, survive a violent attack, and confront the cost of living truthfully.",
+            "cover": "https://assets.hardcover.app/edition/33121989/0114e19a6649e6a9e671fb4365de11d976aa9507.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Delve into queer resilience in a hostile society, blending drama and raw emotion.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32909764",
+            "title": "American Hagwon",
+            "author": "Min Jin Lee",
+            "genre": "Uncategorized",
+            "pages": 656,
+            "description": "A Korean family’s migration from Seoul to California tests their faith in education as they rebuild a shattered life.",
+            "cover": "https://assets.hardcover.app/edition/32909764/5693f1850ccdde63a94e909f809bf66ee6886dee.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "See how shifting landscapes reshape family bonds and aspirations across continents.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32608049",
+            "title": "Transcription: A Novel",
+            "author": "Ben Lerner",
+            "genre": "Literary",
+            "pages": 135,
+            "description": "A writer’s trip to interview an aging mentor uncovers a tangled triangle and questions how technology preserves or erases memory.",
+            "cover": "https://assets.hardcover.app/external_data/2250307/c3466005841401cc33ccf758278a395ac3031425.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Contemplate the fragile link between narrative, technology, and remembrance.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_33041166",
+            "title": "Beginning Middle End",
+            "author": "Valeria Luiselli",
+            "genre": "Literary",
+            "pages": 368,
+            "description": "After a divorce, a mother and daughter navigate Sicily, uncovering family secrets and the past that shapes their future.",
+            "cover": "https://assets.hardcover.app/edition/33041166/6cb208f7-05fb-4263-ae5d-985c83c7de5d.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Follow a road trip that transforms a broken family into a shared quest for identity.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32669875",
+            "title": "This Is Where the Serpent Lives",
+            "author": "Daniyal Mueenuddin",
+            "genre": "Literary",
+            "pages": 343,
+            "description": "In a Pakistani farm, intertwined lives of the poor and elite collide, exposing the brutal dynamics of caste and ambition.",
+            "cover": "https://assets.hardcover.app/edition/32669875/82fb748199bb2f4b31a7533b779ca0b3b19e4dc4.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover how power, love, and survival collide in a vivid portrait of feudal society.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32782723",
+            "title": "The Palm House",
+            "author": "Gwendoline Riley",
+            "genre": "Literary",
+            "pages": 224,
+            "description": "Two friends navigate grief, career crises, and personal turmoil while striving to revive their friendship.",
+            "cover": "https://assets.hardcover.app/edition/32782723/15634e77-5ee5-431a-a81c-f4c7ec8731c9.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how ordinary bonds withstand life's upheavals.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32565558",
+            "title": "Cool Machine",
+            "author": "Colson Whitehead",
+            "genre": "Literary",
+            "pages": 352,
+            "description": "A Harlem entrepreneur entangles with crime, love, and city change over five turbulent years.",
+            "cover": "https://assets.hardcover.app/external_data/2128548/d3bca9387bb4c6d5b3b29a8f73a35f5328f18098.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Witness a city’s rebirth through the eyes of a seasoned thief.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32720645",
+            "title": "Yesteryear",
+            "author": "Caro Claire Burke",
+            "genre": "Fiction",
+            "pages": 391,
+            "description": "A woman’s idyllic farm life turns surreal when she awakens in a strange, past‑style world.",
+            "cover": "https://assets.hardcover.app/edition/32720645/91d910bf-e696-4366-aa09-14f0a6a6cea9.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover a satirical twist on fame, tradition, and identity.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32437887",
+            "title": "Whistler",
+            "author": "Ann Patchett",
+            "genre": "Literary",
+            "pages": 295,
+            "description": "A reunion with a former stepfather reveals the lasting impact of a brief childhood encounter.",
+            "cover": "https://assets.hardcover.app/edition/32437887/394204facac3ab7a8cfc50c37928c0a72c7d6c80.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Reflect on how fleeting moments shape our lifelong choices.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32909733",
+            "title": "Hollow Bones",
+            "author": "Jodi Picoult",
+            "genre": "Literary",
+            "pages": 464,
+            "description": "A mother shaped by 9/11 grows to lead emergency prep, while secrets test her marriage and family ties.",
+            "cover": "https://assets.hardcover.app/edition/32909733/5220a49b-784c-4e63-a40c-a178af49c6f2.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Uncover the fragile balance between safety and emotional truth.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32820624",
+            "title": "Hollywood, Ending",
+            "author": "John Green",
+            "genre": "Literary",
+            "pages": 304,
+            "description": "Two rising actors star in a Warhol biopic while navigating fame, love, and the media spotlight.",
+            "cover": "https://assets.hardcover.app/edition/32820624/f948fd4f-459f-455c-bbc2-ec451abde261.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Examine the clash between personal privacy and Hollywood glare.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32569691",
+            "title": "Fruit Fly",
+            "author": "Josh Silver",
+            "genre": "Literary",
+            "pages": 403,
+            "description": "A blocked writer teams with a troubled addict to revive her career, risking truth and ambition.",
+            "cover": "https://assets.hardcover.app/edition/32569691/f3908c78-153f-45f3-9749-f5fc0a9acea1.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore the ethical line between storytelling and exploitation.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32447204",
+            "title": "Taipei Story",
+            "author": "R.F. Kuang",
+            "genre": "Uncategorized",
+            "pages": 288,
+            "description": "A summer in Taipei turns into a search for identity when Lily Chen faces cultural gaps and family secrets after her grandfather dies.",
+            "cover": "https://assets.hardcover.app/edition/32447204/d9173a6e-08ba-4f5a-84c4-b949bda0825d.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how unexpected loss can redirect a young woman's quest for belonging and self‑understanding.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32475485",
+            "title": "The Burning Side",
+            "author": "Sarah Damoff",
+            "genre": "Alzheimer's disease",
+            "pages": 336,
+            "description": "When a house fire forces April and Leo into April’s childhood home, buried family secrets surface and test their marriage.",
+            "cover": "https://assets.hardcover.app/external_data/1924166/7681d071a2831a687b5da5ad85e8a26d854a9ff5.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Witness a story that blends domestic crisis with the unraveling of hidden histories.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32517057",
+            "title": "The Things We Never Say",
+            "author": "Elizabeth Strout",
+            "genre": "Literary",
+            "pages": 208,
+            "description": "High school history teacher Artie Dam confronts isolation until a life‑changing secret forces him to rethink his relationships.",
+            "cover": "https://assets.hardcover.app/edition/32517057/138781be-1e27-40d1-8eea-a18b90eca8c4.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Delve into a narrative that probes the unseen bonds we share with those closest to us.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32502319",
+            "title": "John of John",
+            "author": "Douglas Stuart",
+            "genre": "Literary",
+            "pages": 416,
+            "description": "John‑Calum Macleod returns to Harris, where family ties and island life collide amid the fragile fabric of a close‑knit community.",
+            "cover": "https://assets.hardcover.app/edition/32502319/2dd3538bb67a7c7defbecb869b96dda1f9b20168.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Read about how returning home can reveal the quiet struggles and quiet strengths of a place.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32426136",
+            "title": "Where the Wildflowers Grow",
+            "author": "Terah Shelton Harris",
+            "genre": "Uncategorized",
+            "pages": 496,
+            "description": "Survivor Leigh finds refuge on a rural Alabama flower farm, where new relationships help her confront the ghosts of her past.",
+            "cover": "https://assets.hardcover.app/edition/32426136/6bd37e66-8e13-46a3-9094-ad0505307dc7.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover a tale of resilience where healing blooms amidst the remnants of tragedy.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32475544",
+            "title": "The Shampoo Effect",
+            "author": "Jenny Jackson",
+            "genre": "Literary",
+            "pages": 352,
+            "description": "Caroline Lash’s arrival in Greenhead sparks romance, friendship drama, and a town’s unraveling when a pregnancy changes the social order.",
+            "cover": "https://assets.hardcover.app/external_data/1924359/ebc23053c743b5786fe7217891861be525398db1.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Experience a lively story that mixes seaside charm with the complexities of adult relationships.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-fiction-books-2026"
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "genre": "nonfiction",
+      "title": "Nonfiction: the stories behind the facts",
+      "introduction": "This December selection brings together reporting, memoir and history, from the details of individual lives to the institutions that shaped them.",
+      "article": [
+        "Read a personal account beside an investigation or a historical study. The books ask different things of their evidence, and that difference is a reason to keep more than one kind of nonfiction on the shelf."
+      ],
+      "sources": [
+        {
+          "title": "The New Yorker: The Best Books of 2026",
+          "url": "https://www.newyorker.com/best-books-2026",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "2026 Goodreads Choice Awards",
+          "url": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026",
+          "date": "2026-12-03"
+        }
+      ],
+      "books": [
+        {
+          "book": {
+            "id": "hc_33385904",
+            "title": "Catch the Devil: A True Story of Murder, Deception, and Injustice on the Gulf Coast",
+            "author": "Pamela Colloff",
+            "genre": "Fiction",
+            "pages": 320,
+            "description": "A gripping true account of a master conman who exploited the legal system, deceiving men, women and authorities for decades.",
+            "cover": "https://assets.hardcover.app/external_data/4382964/7d1f3cbf981f78c7fc090e495616ef633517fc92.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover how one man’s lies reshaped lives and justice, revealing hidden flaws in the criminal justice system.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32305491",
+            "title": "Famesick: A Memoir",
+            "author": "Lena Dunham",
+            "genre": "Classic",
+            "pages": 416,
+            "description": "A memoir that charts a young woman’s rise to fame while battling chronic illness and the relentless pressures of celebrity life.",
+            "cover": "https://assets.hardcover.app/edition/32305491/c10870f0-e962-43d4-ab51-06a6b4b383a7.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Gain insight into the personal costs of ambition and the struggle to maintain identity amid fame’s glare.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32971915",
+            "title": "Days of Love and Rage: A Story of Ordinary People Forging a Revolution",
+            "author": "Anand Gopal",
+            "genre": "History",
+            "pages": 582,
+            "description": "A narrative of ordinary citizens in Manbij who, amid revolution, forged democracy through camaraderie, sacrifice, and conflict.",
+            "cover": "https://assets.hardcover.app/edition/32971915/c37ec5ebd67756b0a0c76727eb07203cd768f386.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how everyday bravery can ignite social change, offering a fresh lens on modern struggles for freedom.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_33172850",
+            "title": "Freedom Round the Globe: A World History of the American Revolution",
+            "author": "Sarah M. S. Pearsall",
+            "genre": "History",
+            "pages": 432,
+            "description": "A global history connecting the American Revolution to worldwide movements, revealing shared ideas across continents.",
+            "cover": "https://assets.hardcover.app/external_data/4104554/8d81ee72a9bc81035086a3b89c6ee696b3993e66.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Understand how revolutionary ideals transcended borders, shaping global quests for liberty and equality.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32735014",
+            "title": "On Morrison",
+            "author": "Namwali Serpell",
+            "genre": "Literary",
+            "pages": 372,
+            "description": "A scholarly exploration of Toni Morrison’s works, offering new perspectives on her literary innovations and influence.",
+            "cover": "https://assets.hardcover.app/edition/32735014/18b29163-66b2-4a8d-8eba-583cca9c7776.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Delve into fresh analyses that illuminate Morrison’s genius beyond her famed public persona.",
+          "sourceUrl": "https://www.newyorker.com/best-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32506698",
+            "title": "London Falling: A Mysterious Death in a Gilded City and a Family's Search for Truth",
+            "author": "Patrick Radden Keefe",
+            "genre": "Organized crime",
+            "pages": 361,
+            "description": "An investigative narrative following a family's quest to uncover the truth behind a mysterious death in London’s elite circles.",
+            "cover": "https://assets.hardcover.app/edition/32506698/e2b05a80-d834-48a4-bbb0-cbf25f394424.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Read the gripping journey that exposes hidden dangers lurking beneath society’s polished façade.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32895574",
+            "title": "Birth Vibes: Stories and Strategies for an Empowered Birth",
+            "author": "Jen Hamilton",
+            "genre": "Biography & Autobiography",
+            "pages": 352,
+            "description": "A practical guide to childbirth that blends humor, real stories, and flexible strategies for a confident birth experience.",
+            "cover": "https://assets.hardcover.app/edition/32895574/81f4ba724920de34934fda0ae1fd49ba4c967ee3.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Learn how to adapt to the unexpected in delivery rooms, empowering parents with confidence and calm.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32776123",
+            "title": "The Best Dog in the World: Essays on Love",
+            "author": "Alice Hoffman",
+            "genre": "Uncategorized",
+            "pages": 240,
+            "description": "Authors share heartwarming essays about the life‑changing bond between humans and dogs, celebrating loyalty and love.",
+            "cover": "https://assets.hardcover.app/edition/32776123/1df50d09-d119-426d-8506-d00052136127.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Perfect for dog lovers seeking humor, tears, and inspiration from celebrated writers.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32417468",
+            "title": "How to Be Okay When Nothing Is Okay: Tips and Tricks That Kept Me Alive, Happy, and Creative in Spite of Myself",
+            "author": "Jenny Lawson",
+            "genre": "Self-Help",
+            "pages": 270,
+            "description": "A humorous guide filled with more than a hundred practical tricks for thriving despite depression, anxiety, and ADHD.",
+            "cover": "https://assets.hardcover.app/edition/32417468/51c3306f5db7bd782253d9876269978a3445d9e5.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Ideal for anyone looking to stay creative and motivated while navigating mental health challenges.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32401043",
+            "title": "Monsters in the Archives: My Year of Fear with Stephen King",
+            "author": "Caroline Bicks",
+            "genre": "Fiction",
+            "pages": 285,
+            "description": "Caroline Bicks explores Stephen King’s early drafts, uncovering hidden scenes and insights into his writing process.",
+            "cover": "https://assets.hardcover.app/edition/32401043/7f883c4867e8e77db5ac95556df69bb1a084850a.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Great read for fans curious about how King’s iconic novels were shaped behind the scenes.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32643007",
+            "title": "The Land and Its People: Essays",
+            "author": "David Sedaris",
+            "genre": "Fiction",
+            "pages": 261,
+            "description": "David Sedaris offers a mix of humor and reflection as he navigates everyday mishaps and global adventures.",
+            "cover": "https://assets.hardcover.app/external_data/2352228/20ed2f2c62f63707da6280d2ddca6ceaad0ce8d4.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Enjoy a lively, observational collection that blends wit with poignant human moments.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_33223425",
+            "title": "The American Way of Killing: The Invention of an Epidemic",
+            "author": "Malcolm Gladwell",
+            "genre": "History",
+            "pages": 304,
+            "description": "Gladwell examines why the U.S. has an unusually high homicide rate through historical anecdotes and social science research.",
+            "cover": "https://assets.hardcover.app/external_data/4183436/5331fcdef027388c9663160faea11123a11edb2f.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Learn how historical and cultural factors shape modern crime trends in America.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_33082079",
+            "title": "Crossing the Wine-Dark Sea",
+            "author": "Emily Wilson",
+            "genre": "Classic",
+            "pages": 280,
+            "description": "Emily Wilson explores the art and challenges of translating ancient texts, revealing how words evolve across time.",
+            "cover": "https://assets.hardcover.app/edition/33082079/32d054e50d9497d2c795ac635cd9f8d0bf8825e2.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover the creative journey of bringing classical stories into contemporary language.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_33214529",
+            "title": "Biological War: A Scenario",
+            "author": "Annie Jacobsen",
+            "genre": "History",
+            "pages": 352,
+            "description": "Jacobsen presents a detailed scenario of a biological attack, outlining the rapid societal collapse that would ensue.",
+            "cover": "https://assets.hardcover.app/external_data/4170043/630a69e6ab0d3023361c285d79ea22e7b3c7156b.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "An essential read for understanding the urgent risks and responses to biological threats.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32930078",
+            "title": "Regime Change: Inside the Imperial Presidency of Donald Trump",
+            "author": "Maggie Haberman",
+            "genre": "Classic",
+            "pages": 496,
+            "description": "Inside Trump’s second term, a presidential style that flips rules and reshapes power from the Oval Office to the Situation Room.",
+            "cover": "https://assets.hardcover.app/edition/32930078/88ad8f5e-a0ec-4f0f-83ee-5159101b17cb.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Explore how unchecked executive actions can alter democratic norms.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32855631",
+            "title": "End Times Fascism: And the Fight for the Living World",
+            "author": "Naomi Klein",
+            "genre": "political science",
+            "pages": 384,
+            "description": "A global examination of the alliance between religious zeal, tech giants, and nationalists, predicting a climate-driven survivalist future.",
+            "cover": "https://assets.hardcover.app/edition/32855631/d362da63-408f-4730-adaa-aea156e92fdd.jpeg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Learn strategies to resist the rise of techno‑fascist disaster politics.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32453744",
+            "title": "Make Believe: On Telling Stories to Children",
+            "author": "Mac Barnett",
+            "genre": "Family & Relationships",
+            "pages": 160,
+            "description": "Mac Barnett urges that children’s literature is both a vital art form and a key to nurturing early imagination and literacy.",
+            "cover": "https://assets.hardcover.app/edition/32453744/0269bdca-2ef8-412c-be8e-c80e176b59e8.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Discover why young readers deserve quality storytelling that inspires.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32403514",
+            "title": "The Nerd Reich: Silicon Valley Fascism and the War on Democracy",
+            "author": "Gil Duran",
+            "genre": "History",
+            "pages": 352,
+            "description": "Gil Duran traces Silicon Valley’s push to replace elected governance with tech‑driven corporate control, revealing its underlying ideology.",
+            "cover": "https://assets.hardcover.app/edition/32403514/21f85e67-eafb-4fe1-9a97-74b8fbb9e793.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Understand the subtle ways code can erode democratic institutions.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_31478612",
+            "title": "Protocols: An Operating Manual for the Human Body",
+            "author": "Andrew D. Huberman",
+            "genre": "Self-Help",
+            "pages": 654,
+            "description": "Andrew Huberman offers a practical guide of science‑based habits to optimize sleep, stress, and learning for everyday performance.",
+            "cover": "https://assets.hardcover.app/edition/31478612/70e9e3cfde69ceefc45f0ad609ec701d103d004e.jpeg",
+            "color": "sage",
+            "year": 2025
+          },
+          "reason": "Apply simple protocols to enhance mental and physical well‑being.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        },
+        {
+          "book": {
+            "id": "hc_32959813",
+            "title": "The Castle: Adventures in a World of Unraveling Men",
+            "author": "Jon Ronson",
+            "genre": "Social Psychology & Interactions",
+            "pages": 336,
+            "description": "Jon Ronson follows a teenage girl into a strange New England castle, uncovering a bizarre crisis of modern masculinity and control.",
+            "cover": "https://assets.hardcover.app/edition/32959813/4dd31ff9-d7ec-4189-9267-d47ee0137865.jpg",
+            "color": "sage",
+            "year": 2026
+          },
+          "reason": "Examine the hidden currents shaping men’s identities in contemporary culture.",
+          "sourceUrl": "https://www.goodreads.com/choiceawards/best-nonfiction-books-2026"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "hc_32361774": {
+      "format": null,
+      "authors": [
+        "Devney Perry"
+      ],
+      "tags": [
+        "Fantasy",
+        "Fantasy romance",
+        "Royalty",
+        "hidden identity",
+        "Romance",
+        "Sacrifice",
+        "Romantasy",
+        "Monsters"
+      ],
+      "publisher": "Entangled: Red Tower Books",
+      "publishedDate": "2026-04-07",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1682816753"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781682816752"
+        }
+      ],
+      "providerId": "32361774",
+      "provider": "hardcover",
+      "providerSlug": "rites-of-the-starling"
+    },
+    "hc_32197284": {
+      "format": null,
+      "authors": [
+        "Kate Quinn"
+      ],
+      "tags": [
+        "Magical Realism",
+        "Fantasy",
+        "Adventure",
+        "Science Fiction",
+        "Young Adult",
+        "Fantasy & Science fiction",
+        "Easy to read"
+      ],
+      "publisher": "William Morrow",
+      "publishedDate": "2026-02-17",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063479753"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063479753"
+        }
+      ],
+      "providerId": "32197284",
+      "provider": "hardcover",
+      "providerSlug": "the-astral-library"
+    },
+    "hc_32457669": {
+      "format": null,
+      "authors": [
+        "Matt Haig"
+      ],
+      "tags": [
+        "Time Travel",
+        "Fantasy",
+        "Family life",
+        "Romance",
+        "Science Fiction",
+        "Marriage & Divorce",
+        "Second Chances"
+      ],
+      "publisher": "Viking",
+      "publishedDate": "2026-05-26",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593833376"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593833377"
+        }
+      ],
+      "providerId": "32457669",
+      "provider": "hardcover",
+      "providerSlug": "the-midnight-train"
+    },
+    "hc_32439652": {
+      "format": null,
+      "authors": [
+        "Leigh Bardugo"
+      ],
+      "tags": [
+        "Fantasy",
+        "Dark Academia",
+        "Supernatural",
+        "Demonology",
+        "Magic"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-09-15",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250884322"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250884329"
+        }
+      ],
+      "providerId": "32439652",
+      "provider": "hardcover",
+      "providerSlug": "dead-beat-2026"
+    },
+    "hc_32075801": {
+      "format": null,
+      "authors": [
+        "Ayana Gray"
+      ],
+      "tags": [
+        "Fantasy",
+        "Classics",
+        "Young Adult",
+        "Feminist fiction",
+        "greek mythology",
+        "LGBTQ"
+      ],
+      "publisher": "Random House",
+      "publishedDate": "2025-11-18",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593733762"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593733769"
+        }
+      ],
+      "providerId": "32075801",
+      "provider": "hardcover",
+      "providerSlug": "i-medusa"
+    },
+    "hc_31935198": {
+      "format": null,
+      "authors": [
+        "Ilona Andrews"
+      ],
+      "tags": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-03-31",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250377277"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250377272"
+        }
+      ],
+      "providerId": "31935198",
+      "provider": "hardcover",
+      "providerSlug": "this-kingdom-will-not-kill-me"
+    },
+    "hc_32276856": {
+      "format": null,
+      "authors": [
+        "Meg Shaffer"
+      ],
+      "tags": [
+        "Fantasy",
+        "Romance",
+        "Magical Realism"
+      ],
+      "publisher": "Random House",
+      "publishedDate": "2026-04-07",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593983580"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593983584"
+        }
+      ],
+      "providerId": "32276856",
+      "provider": "hardcover",
+      "providerSlug": "the-book-witch-2026"
+    },
+    "hc_32094332": {
+      "format": null,
+      "authors": [
+        "Shen Tao"
+      ],
+      "tags": [
+        "Fantasy",
+        "Fict"
+      ],
+      "publisher": "Bramble",
+      "publishedDate": "2026-01-20",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250406811"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250406811"
+        }
+      ],
+      "providerId": "32094332",
+      "provider": "hardcover",
+      "providerSlug": "the-poet-empress"
+    },
+    "hc_32166212": {
+      "format": null,
+      "authors": [
+        "Heather Fawcett"
+      ],
+      "tags": [
+        "Fantasy",
+        "cozy fantasy",
+        "Romance"
+      ],
+      "publisher": "Del Rey",
+      "publishedDate": "2026-02-17",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593973259"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593973257"
+        }
+      ],
+      "providerId": "32166212",
+      "provider": "hardcover",
+      "providerSlug": "agnes-auberts-mystical-cat-shelter"
+    },
+    "hc_31280227": {
+      "format": null,
+      "authors": [
+        "Robert Jackson Bennett"
+      ],
+      "tags": [
+        "Fantasy",
+        "Mystery",
+        "Science Fiction",
+        "LGBTQ",
+        "Thriller",
+        "Crime"
+      ],
+      "publisher": "Del Rey",
+      "publishedDate": "2026-08-04",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593723856"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593723852"
+        }
+      ],
+      "providerId": "31280227",
+      "provider": "hardcover",
+      "providerSlug": "a-trade-of-blood"
+    },
+    "hc_30409479": {
+      "format": null,
+      "authors": [
+        "S.A. Chakraborty"
+      ],
+      "tags": [
+        "Fantasy",
+        "Adventure",
+        "Young Adult",
+        "LGBTQ"
+      ],
+      "publisher": "Harper Voyager",
+      "publishedDate": "2026-05-19",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0062963546"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780062963543"
+        }
+      ],
+      "providerId": "30409479",
+      "provider": "hardcover",
+      "providerSlug": "the-tapestry-of-fate"
+    },
+    "hc_31992649": {
+      "format": null,
+      "authors": [
+        "Jim Butcher"
+      ],
+      "tags": [
+        "Fantasy",
+        "Science Fiction",
+        "Mystery",
+        "Thriller & Suspense",
+        "Science Fiction & Fantasy"
+      ],
+      "publisher": "Ace",
+      "publishedDate": "2026-01-20",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593199332"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593199336"
+        }
+      ],
+      "providerId": "31992649",
+      "provider": "hardcover",
+      "providerSlug": "twelve-months"
+    },
+    "hc_32400014": {
+      "format": null,
+      "authors": [
+        "Katherine Arden"
+      ],
+      "tags": [
+        "Fantasy",
+        "Historical Fantasy",
+        "Science Fiction",
+        "Historical Fiction",
+        "Romance",
+        "Romantasy"
+      ],
+      "publisher": "Del Rey",
+      "publishedDate": "2026-06-02",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593128281"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593128282"
+        }
+      ],
+      "providerId": "32400014",
+      "provider": "hardcover",
+      "providerSlug": "the-unicorn-hunters"
+    },
+    "hc_32347417": {
+      "format": null,
+      "authors": [
+        "Heba Al-Wasity"
+      ],
+      "tags": [
+        "Fantasy",
+        "Fiction / Fantasy / Dark Fantasy",
+        "Fiction / Gothic",
+        "Fiction / Fantasy / Romance"
+      ],
+      "publisher": "Del Rey",
+      "publishedDate": "2026-02-24",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593982576"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593982570"
+        }
+      ],
+      "providerId": "32347417",
+      "provider": "hardcover",
+      "providerSlug": "weavingshaw"
+    },
+    "hc_32173734": {
+      "format": null,
+      "authors": [
+        "Cameron Sullivan"
+      ],
+      "tags": [
+        "Fantasy",
+        "LGBTQ",
+        "Romance"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-02-24",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250362768"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250362766"
+        }
+      ],
+      "providerId": "32173734",
+      "provider": "hardcover",
+      "providerSlug": "the-red-winter-2026"
+    },
+    "hc_32532833": {
+      "format": null,
+      "authors": [
+        "Elizabeth Lim"
+      ],
+      "tags": [
+        "Fantasy",
+        "Magical Realism"
+      ],
+      "publisher": "Del Rey",
+      "publishedDate": "2026-07-28",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217092987"
+        }
+      ],
+      "providerId": "32532833",
+      "provider": "hardcover",
+      "providerSlug": "fishbone-cinderella"
+    },
+    "hc_32583590": {
+      "format": null,
+      "authors": [
+        "Scott Hawkins"
+      ],
+      "tags": [
+        "Dark Fantasy",
+        "Horror",
+        "Fantasy",
+        "Magical Realism",
+        "Animals"
+      ],
+      "publisher": "Crown",
+      "publishedDate": "2026-09-01",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217089963"
+        }
+      ],
+      "providerId": "32583590",
+      "provider": "hardcover",
+      "providerSlug": "blacktail"
+    },
+    "hc_32409766": {
+      "format": null,
+      "authors": [
+        "Sunyi Dean"
+      ],
+      "tags": [
+        "Historical",
+        "Fantasy",
+        "Horror"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250810213"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250810212"
+        }
+      ],
+      "providerId": "32409766",
+      "provider": "hardcover",
+      "providerSlug": "the-girl-with-a-thousand-faces"
+    },
+    "hc_32411740": {
+      "format": null,
+      "authors": [
+        "Savannah Stephens"
+      ],
+      "tags": [
+        "Fantasy",
+        "Young Adult"
+      ],
+      "publisher": "Penguin Group",
+      "publishedDate": "2025-01-01",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "059395520X"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593955208"
+        }
+      ],
+      "providerId": "32411740",
+      "provider": "hardcover",
+      "providerSlug": "witch-queen-rising"
+    },
+    "hc_32400051": {
+      "format": null,
+      "authors": [
+        "Mark Lawrence"
+      ],
+      "tags": [
+        "Fantasy",
+        "Azione e avventura",
+        "Ação e Aventura",
+        "Action & Abenteuer",
+        "Action and Adventure",
+        "Fantasy romance",
+        "Epic Fantasy",
+        "アクション・冒険",
+        "ファンタジー",
+        "Épico"
+      ],
+      "publisher": "Ace Books",
+      "publishedDate": "2026-03-24",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593818946"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593818947"
+        }
+      ],
+      "providerId": "32400051",
+      "provider": "hardcover",
+      "providerSlug": "daughter-of-crows"
+    },
+    "hc_32291282": {
+      "format": null,
+      "authors": [
+        "Carley Fortune"
+      ],
+      "tags": [
+        "Romance",
+        "Coming of Age",
+        "Women's Fiction",
+        "Contemporary",
+        "Roman féminin",
+        "Contemporaneo",
+        "Narrativa femminile",
+        "Passage à l'âge adulte",
+        "Frauenliteratur",
+        "Zeitgenössische Liebesromane"
+      ],
+      "publisher": "Penguin Group",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "059395324X"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593953242"
+        }
+      ],
+      "providerId": "32291282",
+      "provider": "hardcover",
+      "providerSlug": "our-perfect-storm"
+    },
+    "hc_32461296": {
+      "format": null,
+      "authors": [
+        "Annabel Monaghan"
+      ],
+      "tags": [
+        "Romance",
+        "conte",
+        "Summer",
+        "Audiobook",
+        "Contemporary",
+        "Contemporary Romance",
+        "Book Club",
+        "Summer Reads",
+        "Fake dating",
+        "Chick Lit"
+      ],
+      "publisher": "Penguin Group",
+      "publishedDate": "2026-05-26",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593853970"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593853979"
+        }
+      ],
+      "providerId": "32461296",
+      "provider": "hardcover",
+      "providerSlug": "dolly-all-the-time"
+    },
+    "hc_32154791": {
+      "format": null,
+      "authors": [
+        "Abby Jimenez"
+      ],
+      "tags": [
+        "Romance",
+        "Contemporary"
+      ],
+      "publisher": "Hachette International",
+      "publishedDate": "2026-03-24",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1538780690"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781538780695"
+        }
+      ],
+      "providerId": "32154791",
+      "provider": "hardcover",
+      "providerSlug": "the-night-we-met-2026"
+    },
+    "hc_32327318": {
+      "format": null,
+      "authors": [
+        "Libby Page"
+      ],
+      "tags": [
+        "Realistic Fiction",
+        "Romance"
+      ],
+      "publisher": "Viking",
+      "publishedDate": "2026-01-29",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "024172970X"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780241729700"
+        }
+      ],
+      "providerId": "32327318",
+      "provider": "hardcover",
+      "providerSlug": "this-book-made-me-think-of-you"
+    },
+    "hc_32606032": {
+      "format": null,
+      "authors": [
+        "Liz Tomforde"
+      ],
+      "tags": [
+        "Contemporary",
+        "Sports",
+        "Romance"
+      ],
+      "publisher": "Entangled: Amara",
+      "publishedDate": "2026-03-03",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "164937979X"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781649379795"
+        }
+      ],
+      "providerId": "32606032",
+      "provider": "hardcover",
+      "providerSlug": "in-her-own-league"
+    },
+    "hc_32287723": {
+      "format": null,
+      "authors": [
+        "Navessa Allen"
+      ],
+      "tags": [
+        "Dark Romance",
+        "Romance",
+        "Audiobook",
+        "smut",
+        "Romantic Suspense",
+        "DarkRomance",
+        "EnemiesToLovers",
+        "Dark",
+        "Romantic Comedy",
+        "Contemporary"
+      ],
+      "publisher": "Slowburn",
+      "publishedDate": "2026-03-31",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1638932271"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781638932277"
+        }
+      ],
+      "providerId": "32287723",
+      "provider": "hardcover",
+      "providerSlug": "game-on-2026"
+    },
+    "hc_32337413": {
+      "format": null,
+      "authors": [
+        "Brooke Averick"
+      ],
+      "tags": [],
+      "publisher": "Random House",
+      "publishedDate": "2026-05-26",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217088263"
+        }
+      ],
+      "providerId": "32337413",
+      "provider": "hardcover",
+      "providerSlug": "phoebe-bermans-gonna-lose-it"
+    },
+    "hc_32620600": {
+      "format": null,
+      "authors": [
+        "Emma Brodie"
+      ],
+      "tags": [
+        "Physical Illness & Disease",
+        "Contemporary",
+        "Acting & Auditioning",
+        "Friendship"
+      ],
+      "publisher": "Random House Publishing Group",
+      "publishedDate": "2026-04-07",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217093700"
+        }
+      ],
+      "providerId": "32620600",
+      "provider": "hardcover",
+      "providerSlug": "into-the-blue-2026"
+    },
+    "hc_31718207": {
+      "format": null,
+      "authors": [
+        "B.K. Borison"
+      ],
+      "tags": [],
+      "publisher": "Berkley",
+      "publishedDate": "2026-02-24",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593953142"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593953143"
+        }
+      ],
+      "providerId": "31718207",
+      "provider": "hardcover",
+      "providerSlug": "and-now-back-to-you"
+    },
+    "hc_32173650": {
+      "format": null,
+      "authors": [
+        "Elsie Silver"
+      ],
+      "tags": [],
+      "publisher": "Simon & Schuster Canada",
+      "publishedDate": "2026-05-19",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668203820"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668203828"
+        }
+      ],
+      "providerId": "32173650",
+      "provider": "hardcover",
+      "providerSlug": "fever-dream-2026"
+    },
+    "hc_30809254": {
+      "format": null,
+      "authors": [
+        "Ana Huang"
+      ],
+      "tags": [
+        "Romance",
+        "Fantasy",
+        "Contemporary",
+        "ContemporaryRomance",
+        "adult",
+        "Dark",
+        "Dark Romance"
+      ],
+      "publisher": "Piatkus",
+      "publishedDate": "2026-04-28",
+      "language": "en",
+      "identifiers": [],
+      "providerId": "30809254",
+      "provider": "hardcover",
+      "providerSlug": "king-of-gluttony"
+    },
+    "hc_31794925": {
+      "format": null,
+      "authors": [
+        "Cat Sebastian"
+      ],
+      "tags": [
+        "Romance",
+        "LGBTQ",
+        "Contemporary",
+        "Romantic Comedy",
+        "コンテンポラリー",
+        "Comédie romantique",
+        "Comedia romántica",
+        "Romanzo d'amore"
+      ],
+      "publisher": "Avon Books",
+      "publishedDate": "2026-03-03",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063429586"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063429581"
+        }
+      ],
+      "providerId": "31794925",
+      "provider": "hardcover",
+      "providerSlug": "star-shipped"
+    },
+    "hc_32461299": {
+      "format": null,
+      "authors": [
+        "Elle Kennedy"
+      ],
+      "tags": [
+        "Sports",
+        "Contemporary"
+      ],
+      "publisher": "Bloom Books",
+      "publishedDate": "2026-03-17",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1464241554"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781464241550"
+        }
+      ],
+      "providerId": "32461299",
+      "provider": "hardcover",
+      "providerSlug": "love-song-2026"
+    },
+    "hc_32606119": {
+      "format": null,
+      "authors": [
+        "Rioghnach Robinson"
+      ],
+      "tags": [
+        "Romance",
+        "コンテンポラリー",
+        "Roman féminin",
+        "女性文学",
+        "Women's Fiction",
+        "Contemporary",
+        "Zeitgenössische Liebesromane",
+        "Contemporary Romance",
+        "Frauenliteratur"
+      ],
+      "publisher": "St. Martin's Press",
+      "publishedDate": "2026-10-06",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250431298"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250431295"
+        }
+      ],
+      "providerId": "32606119",
+      "provider": "hardcover",
+      "providerSlug": "bad-words-2026"
+    },
+    "hc_32395704": {
+      "format": null,
+      "authors": [
+        "Kennedy Ryan"
+      ],
+      "tags": [],
+      "publisher": "Forever",
+      "publishedDate": "2026-05-19",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1538769654"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781538769652"
+        }
+      ],
+      "providerId": "32395704",
+      "provider": "hardcover",
+      "providerSlug": "score-2026"
+    },
+    "hc_32506164": {
+      "format": null,
+      "authors": [
+        "Avina St. Graves"
+      ],
+      "tags": [
+        "Dark Romance",
+        "Romantic Suspense",
+        "Gothic Romance",
+        "Dark"
+      ],
+      "publisher": "Gallery Books",
+      "publishedDate": "2026-08-04",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668218984"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668218983"
+        }
+      ],
+      "providerId": "32506164",
+      "provider": "hardcover",
+      "providerSlug": "pink-ink-2026"
+    },
+    "hc_32258220": {
+      "format": null,
+      "authors": [
+        "Natalie Messier"
+      ],
+      "tags": [
+        "Romance",
+        "Time Travel"
+      ],
+      "publisher": "Gallery Books",
+      "publishedDate": "2026-04-21",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668213648"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668213643"
+        }
+      ],
+      "providerId": "32258220",
+      "provider": "hardcover",
+      "providerSlug": "every-version-of-you-2026"
+    },
+    "hc_32953781": {
+      "format": null,
+      "authors": [
+        "Maurene Goo"
+      ],
+      "tags": [
+        "Women's Fiction",
+        "Contemporary",
+        "Romantic Comedy"
+      ],
+      "publisher": "Penguin",
+      "publishedDate": "2026-02-03",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217181179"
+        }
+      ],
+      "providerId": "32953781",
+      "provider": "hardcover",
+      "providerSlug": "one-and-only-2026"
+    },
+    "hc_32627949": {
+      "format": null,
+      "authors": [
+        "Bal Khabra"
+      ],
+      "tags": [],
+      "publisher": "Penguin Group",
+      "publishedDate": "2026-08-04",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217190881"
+        }
+      ],
+      "providerId": "32627949",
+      "provider": "hardcover",
+      "providerSlug": "embrace-2026"
+    },
+    "hc_32270566": {
+      "format": null,
+      "authors": [
+        "Tarah DeWitt"
+      ],
+      "tags": [],
+      "publisher": "St. Martin's Griffin",
+      "publishedDate": "2026-07-14",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250329477"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250329479"
+        }
+      ],
+      "providerId": "32270566",
+      "provider": "hardcover",
+      "providerSlug": "lost-and-found-2026"
+    },
+    "hc_32717068": {
+      "format": null,
+      "authors": [
+        "Viola Davis",
+        "James Patterson"
+      ],
+      "tags": [
+        "Thriller"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-03-09",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0316579831"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780316579834"
+        }
+      ],
+      "providerId": "32717068",
+      "provider": "hardcover",
+      "providerSlug": "judge-stone"
+    },
+    "hc_32526565": {
+      "format": null,
+      "authors": [
+        "Anthony Horowitz"
+      ],
+      "tags": [
+        "Crime Thrillers",
+        "Suspense",
+        "Private investigators"
+      ],
+      "publisher": "Harper",
+      "publishedDate": "2026-04-28",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063305747"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063305748"
+        }
+      ],
+      "providerId": "32526565",
+      "provider": "hardcover",
+      "providerSlug": "a-deadly-episode"
+    },
+    "hc_32596964": {
+      "format": null,
+      "authors": [
+        "Rob Rinder"
+      ],
+      "tags": [],
+      "publisher": "Random House",
+      "publishedDate": "2026-06-18",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1804950572"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781804950579"
+        }
+      ],
+      "providerId": "32596964",
+      "provider": "hardcover",
+      "providerSlug": "the-defence-2026"
+    },
+    "hc_32453879": {
+      "format": null,
+      "authors": [
+        "Liz Nugent"
+      ],
+      "tags": [],
+      "publisher": "Random House",
+      "publishedDate": "2026-03-12",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1844885747"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781844885749"
+        }
+      ],
+      "providerId": "32453879",
+      "provider": "hardcover",
+      "providerSlug": "the-truth-about-ruby-cooper"
+    },
+    "hc_32271500": {
+      "format": null,
+      "authors": [
+        "Gillian McAllister"
+      ],
+      "tags": [],
+      "publisher": "William Morrow",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063338475"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063338470"
+        }
+      ],
+      "providerId": "32271500",
+      "provider": "hardcover",
+      "providerSlug": "caller-unknown"
+    },
+    "hc_32196929": {
+      "format": null,
+      "authors": [
+        "Sally Hepworth"
+      ],
+      "tags": [
+        "Mystery",
+        "Contemporary",
+        "adult",
+        "Suspense",
+        "Humor",
+        "Thriller",
+        "Australia",
+        "Historical Fiction",
+        "Historical",
+        "Australian"
+      ],
+      "publisher": "St. Martin's Press",
+      "publishedDate": "2026-04-21",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250284546"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250284549"
+        }
+      ],
+      "providerId": "32196929",
+      "provider": "hardcover",
+      "providerSlug": "mad-mabel"
+    },
+    "hc_32034744": {
+      "format": null,
+      "authors": [
+        "Alice Feeney"
+      ],
+      "tags": [
+        "Mystery"
+      ],
+      "publisher": "Flatiron Books: Pine & Cedar",
+      "publishedDate": "2026-01-20",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "125033781X"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250337818"
+        }
+      ],
+      "providerId": "32034744",
+      "provider": "hardcover",
+      "providerSlug": "my-husbands-wife-2026"
+    },
+    "hc_32846306": {
+      "format": null,
+      "authors": [
+        "Freida McFadden"
+      ],
+      "tags": [
+        "Mystery/Thriller",
+        "Thriller",
+        "Women's Fiction",
+        "Psychological",
+        "Domestic Thrillers",
+        "Suspense"
+      ],
+      "publisher": "Poisoned Pen Press",
+      "publishedDate": "2026-10-06",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1464249644"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781464249648"
+        }
+      ],
+      "providerId": "32846306",
+      "provider": "hardcover",
+      "providerSlug": "the-witch-2026"
+    },
+    "hc_33337446": {
+      "format": null,
+      "authors": [
+        "Freida McFadden"
+      ],
+      "tags": [
+        "Murder",
+        "Psychology",
+        "Thriller & Suspense",
+        "Mystery/Thriller"
+      ],
+      "publisher": "Poisoned Pen Press",
+      "publishedDate": "2026-01-27",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1464266484"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781464266485"
+        }
+      ],
+      "providerId": "33337446",
+      "provider": "hardcover",
+      "providerSlug": "dear-debbie"
+    },
+    "hc_32769735": {
+      "format": null,
+      "authors": [
+        "Tiffany Crum"
+      ],
+      "tags": [
+        "Mystery",
+        "Thriller & Suspense"
+      ],
+      "publisher": "Flatiron Books: Pine & Cedar",
+      "publishedDate": "2026-03-10",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250395232"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250395238"
+        }
+      ],
+      "providerId": "32769735",
+      "provider": "hardcover",
+      "providerSlug": "this-story-might-save-your-life"
+    },
+    "hc_32409857": {
+      "format": null,
+      "authors": [
+        "Riley Sager"
+      ],
+      "tags": [
+        "Horror",
+        "Modern Detectives",
+        "Psychological",
+        "Suspense"
+      ],
+      "publisher": "Dutton",
+      "publishedDate": "2026-08-04",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217044092"
+        }
+      ],
+      "providerId": "32409857",
+      "provider": "hardcover",
+      "providerSlug": "the-unknown-a-novel"
+    },
+    "hc_32163575": {
+      "format": null,
+      "authors": [
+        "Marisa Kashino"
+      ],
+      "tags": [
+        "Thriller"
+      ],
+      "publisher": "Celadon Books",
+      "publishedDate": "2025-11-25",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250400546"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250400543"
+        }
+      ],
+      "providerId": "32163575",
+      "provider": "hardcover",
+      "providerSlug": "best-offer-wins"
+    },
+    "hc_32807364": {
+      "format": null,
+      "authors": [
+        "Lucy Foley"
+      ],
+      "tags": [
+        "Fiction; Mystery; Crime; & Thriller",
+        "Mystery"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-09-22",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063376695"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063376694"
+        }
+      ],
+      "providerId": "32807364",
+      "provider": "hardcover",
+      "providerSlug": "murder-at-the-grand-alpine-hotel"
+    },
+    "hc_32908760": {
+      "format": null,
+      "authors": [
+        "Liane Moriarty"
+      ],
+      "tags": [
+        "Fiction; Mystery; Crime; & Thriller"
+      ],
+      "publisher": "Crown",
+      "publishedDate": "2026-08-25",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593798635"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593798638"
+        }
+      ],
+      "providerId": "32908760",
+      "provider": "hardcover",
+      "providerSlug": "big-little-truths"
+    },
+    "hc_32173651": {
+      "format": null,
+      "authors": [
+        "Mary Kubica"
+      ],
+      "tags": [
+        "Mystery & Detective",
+        "Thrillers"
+      ],
+      "publisher": "Park Row Books",
+      "publishedDate": "2026-02-03",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0778387992"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780778387992"
+        }
+      ],
+      "providerId": "32173651",
+      "provider": "hardcover",
+      "providerSlug": "its-not-her"
+    },
+    "hc_32258224": {
+      "format": null,
+      "authors": [
+        "Ashley Elston"
+      ],
+      "tags": [],
+      "publisher": "Penguin Group",
+      "publishedDate": "2026-01-20",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593834453"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593834459"
+        }
+      ],
+      "providerId": "32258224",
+      "provider": "hardcover",
+      "providerSlug": "anatomy-of-an-alibi"
+    },
+    "hc_32908758": {
+      "format": null,
+      "authors": [
+        "Karin Slaughter"
+      ],
+      "tags": [
+        "Women Sleuths",
+        "Crime Fiction",
+        "Suspense",
+        "Weibliche Detektive",
+        "Medizin & Forensik",
+        "Medizin",
+        "Domestic thriller",
+        "Polizei"
+      ],
+      "publisher": "William Morrow",
+      "publishedDate": "2026-08-11",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063458780"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063458789"
+        }
+      ],
+      "providerId": "32908758",
+      "provider": "hardcover",
+      "providerSlug": "the-secrets-we-hide-2026"
+    },
+    "hc_32620789": {
+      "format": null,
+      "authors": [
+        "Jo Murray"
+      ],
+      "tags": [
+        "Mystery",
+        "Suspense",
+        "Thriller & Suspense",
+        "Crime Fiction"
+      ],
+      "publisher": "Penguin Group",
+      "publishedDate": "2026-05-07",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217177004"
+        }
+      ],
+      "providerId": "32620789",
+      "provider": "hardcover",
+      "providerSlug": "dissection-of-a-murder"
+    },
+    "hc_32456717": {
+      "format": null,
+      "authors": [
+        "Lisa Jewell"
+      ],
+      "tags": [
+        "Suspense",
+        "Contemporary",
+        "Thriller",
+        "女性文学",
+        "Thriller e suspense",
+        "Domestic Thrillers",
+        "サスペンス",
+        "Narrativa femminile",
+        "ドメスティックスリラー",
+        "Mystery"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-06-23",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668033909"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668033906"
+        }
+      ],
+      "providerId": "32456717",
+      "provider": "hardcover",
+      "providerSlug": "it-could-have-been-her"
+    },
+    "hc_32395346": {
+      "format": null,
+      "authors": [
+        "Laura Dave"
+      ],
+      "tags": [
+        "Mystery"
+      ],
+      "publisher": "Scribner",
+      "publishedDate": "2026-01-06",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668002965"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668002964"
+        }
+      ],
+      "providerId": "32395346",
+      "provider": "hardcover",
+      "providerSlug": "the-first-time-i-saw-him"
+    },
+    "hc_32039337": {
+      "format": null,
+      "authors": [
+        "Matt Dinniman"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Adventure",
+        "Fantasy",
+        "War",
+        "Humorous",
+        "Space Exploration",
+        "Science Fiction & Fantasy",
+        "Thrillers et romans à suspense",
+        "Thriller",
+        "Epic"
+      ],
+      "publisher": "Ace",
+      "publishedDate": "2026-02-10",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593820304"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593820308"
+        }
+      ],
+      "providerId": "32039337",
+      "provider": "hardcover",
+      "providerSlug": "operation-bounce-house"
+    },
+    "hc_32885364": {
+      "format": null,
+      "authors": [
+        "Becky Chambers"
+      ],
+      "tags": [
+        "Science Fiction",
+        "LGBTQ",
+        "Fantasy",
+        "Space",
+        "First contact",
+        "Space Exploration",
+        "Hard Science Fiction"
+      ],
+      "publisher": "Harper Voyager",
+      "publishedDate": "2026-10-13",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0062936069"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780062936066"
+        }
+      ],
+      "providerId": "32885364",
+      "provider": "hardcover",
+      "providerSlug": "as-you-wake-break-the-shell"
+    },
+    "hc_32406666": {
+      "format": null,
+      "authors": [
+        "Isabel J. Kim"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Fantasy",
+        "Fiction; Mystery; Crime; & Thriller; Speculative"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-06-02",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250376793"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250376794"
+        }
+      ],
+      "providerId": "32406666",
+      "provider": "hardcover",
+      "providerSlug": "sublimation"
+    },
+    "hc_32155978": {
+      "format": null,
+      "authors": [
+        "James S. A. Corey"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Space Opera",
+        "War",
+        "Space",
+        "Aliens",
+        "Science Fiction & Fantasy",
+        "Adventure",
+        "Fantasy"
+      ],
+      "publisher": "Orbit Books",
+      "publishedDate": "2026-04-14",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0316525677"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780316525671"
+        }
+      ],
+      "providerId": "32155978",
+      "provider": "hardcover",
+      "providerSlug": "the-faith-of-beasts"
+    },
+    "hc_32543987": {
+      "format": null,
+      "authors": [
+        "Deb Olin Unferth"
+      ],
+      "tags": [
+        "Space",
+        "Science Fiction"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-06-09",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1644453940"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781644453940"
+        }
+      ],
+      "providerId": "32543987",
+      "provider": "hardcover",
+      "providerSlug": "earth-7"
+    },
+    "hc_32407054": {
+      "format": null,
+      "authors": [
+        "Portia Elan"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Dystopian",
+        "Space",
+        "LGBTQ",
+        "Fantasy",
+        "Young Adult",
+        "Fiction; Literary; Speculative"
+      ],
+      "publisher": "Scribner",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668201739"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668201732"
+        }
+      ],
+      "providerId": "32407054",
+      "provider": "hardcover",
+      "providerSlug": "homebound-2026"
+    },
+    "hc_32742717": {
+      "format": null,
+      "authors": [
+        "James Islington"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Fantasy",
+        "Sci-fi",
+        "サイバーパンク",
+        "Cyberpunk",
+        "Abenteuer",
+        "Adventure",
+        "Avventura",
+        "Aventura",
+        "Aventure"
+      ],
+      "publisher": "Saga Press",
+      "publishedDate": "2026-09-01",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668239248"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668239247"
+        }
+      ],
+      "providerId": "32742717",
+      "provider": "hardcover",
+      "providerSlug": "scion-2026"
+    },
+    "hc_32075793": {
+      "format": null,
+      "authors": [
+        "Cameron Reed"
+      ],
+      "tags": [
+        "Science Fiction",
+        "LGBTQ",
+        "Fantasy",
+        "Fantasy; Fiction; Literary; Speculative"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-04-07",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250364736"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250364739"
+        }
+      ],
+      "providerId": "32075793",
+      "provider": "hardcover",
+      "providerSlug": "what-we-are-seeking"
+    },
+    "hc_31497166": {
+      "format": null,
+      "authors": [
+        "Nnedi Okorafor"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Fantasy",
+        "Young Adult",
+        "Adventure",
+        "Thriller",
+        "Dystopian"
+      ],
+      "publisher": "William Morrow",
+      "publishedDate": "2025-01-14",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063391147"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063391147"
+        }
+      ],
+      "providerId": "31497166",
+      "provider": "hardcover",
+      "providerSlug": "death-of-the-author"
+    },
+    "hc_32009049": {
+      "format": null,
+      "authors": [
+        "E. J. Swift"
+      ],
+      "tags": [],
+      "publisher": "Hachette UK",
+      "publishedDate": "2025-10-09",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1529436451"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781529436457"
+        }
+      ],
+      "providerId": "32009049",
+      "provider": "hardcover",
+      "providerSlug": "when-there-are-wolves-again"
+    },
+    "hc_31454859": {
+      "format": null,
+      "authors": [
+        "Adrian Tchaikovsky"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Science Fiction & Fantasy",
+        "Aliens",
+        "Dystopian",
+        "Fantasy",
+        "Science Fiction & Fantasy:Science Fiction:First Contact",
+        "Adventure",
+        "War",
+        "Space"
+      ],
+      "publisher": "Pan Macmillan",
+      "publishedDate": "2025-02-27",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1035013797"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781035013791"
+        }
+      ],
+      "providerId": "31454859",
+      "provider": "hardcover",
+      "providerSlug": "shroud-2025"
+    },
+    "hc_32462067": {
+      "format": null,
+      "authors": [
+        "Matt Dinniman"
+      ],
+      "tags": [
+        "Fantasy",
+        "litrpg",
+        "Science Fiction",
+        "Action & Adventure",
+        "Adventure",
+        "Movie",
+        "Humor",
+        "TV & Video Game Tie-Ins",
+        "Contemporary",
+        "Genre Fiction"
+      ],
+      "publisher": "Ace",
+      "publishedDate": "2026-05-12",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217190065"
+        }
+      ],
+      "providerId": "32462067",
+      "provider": "hardcover",
+      "providerSlug": "a-parade-of-horribles"
+    },
+    "hc_30399353": {
+      "format": null,
+      "authors": [
+        "V.E. Schwab"
+      ],
+      "tags": [
+        "Fantasy",
+        "Science Fiction",
+        "LGBTQ",
+        "Young Adult",
+        "Paranormal",
+        "Action & Adventure",
+        "superhero"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-10-06",
+      "language": "en",
+      "identifiers": [],
+      "providerId": "30399353",
+      "provider": "hardcover",
+      "providerSlug": "victorious"
+    },
+    "hc_32074833": {
+      "format": null,
+      "authors": [
+        "T.J. Klune"
+      ],
+      "tags": [
+        "Fantasy",
+        "Science Fiction",
+        "LGBTQ",
+        "Dystopian"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-04-28",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250881234"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250881236"
+        }
+      ],
+      "providerId": "32074833",
+      "provider": "hardcover",
+      "providerSlug": "we-burned-so-bright"
+    },
+    "hc_32453629": {
+      "format": null,
+      "authors": [
+        "Emily St. John Mandel"
+      ],
+      "tags": [
+        "Dystopian",
+        "Fiction; Hottest Books of the Season; Literary; Speculative",
+        "Science Fiction",
+        "心理学",
+        "Azione e avventura",
+        "Action & Adventure",
+        "Action & Abenteuer",
+        "Literary Fiction",
+        "Psychological",
+        "文芸小説"
+      ],
+      "publisher": "Picador",
+      "publishedDate": "2026-09-17",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1035081318"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781035081318"
+        }
+      ],
+      "providerId": "32453629",
+      "provider": "hardcover",
+      "providerSlug": "exit-party"
+    },
+    "hc_32156003": {
+      "format": null,
+      "authors": [
+        "Martha Wells"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Space",
+        "Humoristique",
+        "Fantasy",
+        "Science Fiction & Fantasy",
+        "Ciencia ficción dura",
+        "LGBTQ",
+        "Abenteuer",
+        "Humor",
+        "Adventure"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250827000"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250827005"
+        }
+      ],
+      "providerId": "32156003",
+      "provider": "hardcover",
+      "providerSlug": "platform-decay"
+    },
+    "hc_32441073": {
+      "format": null,
+      "authors": [
+        "Fonda Lee"
+      ],
+      "tags": [
+        "Science Fiction",
+        "Dystopian",
+        "Fantasy",
+        "Space"
+      ],
+      "publisher": "Orbit",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0356526712"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780356526713"
+        }
+      ],
+      "providerId": "32441073",
+      "provider": "hardcover",
+      "providerSlug": "the-last-contract-of-isako"
+    },
+    "hc_32929830": {
+      "format": null,
+      "authors": [
+        "Sarah Anderson"
+      ],
+      "tags": [
+        "Dystopian"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-09-15",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0374621144"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780374621148"
+        }
+      ],
+      "providerId": "32929830",
+      "provider": "hardcover",
+      "providerSlug": "fallow-2026"
+    },
+    "hc_32620728": {
+      "format": null,
+      "authors": [
+        "Jaclyn Moriarty"
+      ],
+      "tags": [
+        "Family life",
+        "Time Travel",
+        "Women's Fiction"
+      ],
+      "publisher": "Berkley",
+      "publishedDate": "2026-08-04",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593820339"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593820339"
+        }
+      ],
+      "providerId": "32620728",
+      "provider": "hardcover",
+      "providerSlug": "time-travel-for-beginners-2026"
+    },
+    "hc_32243791": {
+      "format": null,
+      "authors": [
+        "Veronica Roth"
+      ],
+      "tags": [
+        "Fantasy",
+        "LGBTQ",
+        "Dystopian",
+        "Science Fiction",
+        "War"
+      ],
+      "publisher": "Tor Books",
+      "publishedDate": "2026-05-12",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1250347904"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781250347909"
+        }
+      ],
+      "providerId": "32243791",
+      "provider": "hardcover",
+      "providerSlug": "seek-the-traitors-son"
+    },
+    "hc_32780504": {
+      "format": null,
+      "authors": [
+        "Harriet Clark"
+      ],
+      "tags": [
+        "Fiction; Literary"
+      ],
+      "publisher": "Farrar, Straus & Giroux",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0374614547"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780374614546"
+        }
+      ],
+      "providerId": "32780504",
+      "provider": "hardcover",
+      "providerSlug": "the-hill-2026"
+    },
+    "hc_33121271": {
+      "format": null,
+      "authors": [
+        "Emma Cline"
+      ],
+      "tags": [
+        "Psychological",
+        "Literary Fiction"
+      ],
+      "publisher": "Chatto & Windus",
+      "publishedDate": "2026-09-09",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1784746649"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781784746643"
+        }
+      ],
+      "providerId": "33121271",
+      "provider": "hardcover",
+      "providerSlug": "switzy"
+    },
+    "hc_33121989": {
+      "format": null,
+      "authors": [
+        "Marlon James"
+      ],
+      "tags": [
+        "Fiction / World Literature / Caribbean & West Indies",
+        "Fiction / LGBTQ+ / Gay",
+        "Fiction / Historical / 20th Century / General",
+        "Fiction / Literary",
+        "Fiction / General",
+        "Littérature et fiction",
+        "Literatur & Belletristik",
+        "Belletristik",
+        "Literature & Fiction",
+        "LGBTQ"
+      ],
+      "publisher": "Hamish Hamilton",
+      "publishedDate": "2026-09-03",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0241714400"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780241714409"
+        }
+      ],
+      "providerId": "33121989",
+      "provider": "hardcover",
+      "providerSlug": "the-disappearers"
+    },
+    "hc_32909764": {
+      "format": null,
+      "authors": [
+        "Min Jin Lee"
+      ],
+      "tags": [],
+      "publisher": "Cardinal",
+      "publishedDate": "2026-09-29",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1538752034"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781538752036"
+        }
+      ],
+      "providerId": "32909764",
+      "provider": "hardcover",
+      "providerSlug": "american-hagwon"
+    },
+    "hc_32608049": {
+      "format": null,
+      "authors": [
+        "Ben Lerner"
+      ],
+      "tags": [
+        "Literary Fiction",
+        "Novella",
+        "Fiction; Hottest Books of the Season; Literary",
+        "Family life"
+      ],
+      "publisher": "Farrar, Straus and Giroux",
+      "publishedDate": "2026-01-01",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0374618607"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780374618605"
+        }
+      ],
+      "providerId": "32608049",
+      "provider": "hardcover",
+      "providerSlug": "transcription-2026"
+    },
+    "hc_33041166": {
+      "format": null,
+      "authors": [
+        "Valeria Luiselli"
+      ],
+      "tags": [
+        "Fiction; Literary"
+      ],
+      "publisher": "Knopf",
+      "publishedDate": "2026-07-28",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217208326"
+        }
+      ],
+      "providerId": "33041166",
+      "provider": "hardcover",
+      "providerSlug": "beginning-middle-end"
+    },
+    "hc_32669875": {
+      "format": null,
+      "authors": [
+        "Daniyal Mueenuddin"
+      ],
+      "tags": [
+        "Fiction; Literary"
+      ],
+      "publisher": "Bloomsbury Publishing",
+      "publishedDate": "2026-01-13",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9781037200779"
+        }
+      ],
+      "providerId": "32669875",
+      "provider": "hardcover",
+      "providerSlug": "this-is-where-the-serpent-lives"
+    },
+    "hc_32782723": {
+      "format": null,
+      "authors": [
+        "Gwendoline Riley"
+      ],
+      "tags": [
+        "Fiction; Literary"
+      ],
+      "publisher": "Pan Macmillan",
+      "publishedDate": "2026-04-02",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1035021048"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781035021048"
+        }
+      ],
+      "providerId": "32782723",
+      "provider": "hardcover",
+      "providerSlug": "the-palm-house-2026"
+    },
+    "hc_32565558": {
+      "format": null,
+      "authors": [
+        "Colson Whitehead"
+      ],
+      "tags": [
+        "Fiction; Hottest Books of the Season; Literary; Mystery; Crime; & Thriller"
+      ],
+      "publisher": "Doubleday",
+      "publishedDate": "2026-07-21",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0385550510"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780385550512"
+        }
+      ],
+      "providerId": "32565558",
+      "provider": "hardcover",
+      "providerSlug": "cool-machine"
+    },
+    "hc_32720645": {
+      "format": null,
+      "authors": [
+        "Caro Claire Burke"
+      ],
+      "tags": [
+        "Suspense",
+        "Thrillers",
+        "Psychological",
+        "Dystopian",
+        "Genre Fiction",
+        "Literature & Fiction",
+        "Fiction; Hottest Books of the Season",
+        "Women",
+        "Family life",
+        "Marriage & Divorce"
+      ],
+      "publisher": "Alfred A. Knopf",
+      "publishedDate": "2026-04-07",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "059380421X"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593804216"
+        }
+      ],
+      "providerId": "32720645",
+      "provider": "hardcover",
+      "providerSlug": "yesteryear-2026"
+    },
+    "hc_32437887": {
+      "format": null,
+      "authors": [
+        "Ann Patchett"
+      ],
+      "tags": [
+        "Fiction; Literary",
+        "Fiction & Literature",
+        "Literary"
+      ],
+      "publisher": "Harper",
+      "publishedDate": "2026-06-02",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063511630"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063511637"
+        }
+      ],
+      "providerId": "32437887",
+      "provider": "hardcover",
+      "providerSlug": "whistler-2026"
+    },
+    "hc_32909733": {
+      "format": null,
+      "authors": [
+        "Jodi Picoult"
+      ],
+      "tags": [
+        "Fiction; Literary",
+        "Sagas",
+        "Literary Fiction",
+        "Women's Fiction"
+      ],
+      "publisher": "Ballantine Books",
+      "publishedDate": "2026-09-15",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593726251"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593726259"
+        }
+      ],
+      "providerId": "32909733",
+      "provider": "hardcover",
+      "providerSlug": "hollow-bones-2026"
+    },
+    "hc_32820624": {
+      "format": null,
+      "authors": [
+        "John Green"
+      ],
+      "tags": [
+        "New adult",
+        "New Adult Romance",
+        "Fiction / Literary"
+      ],
+      "publisher": "Dutton Books",
+      "publishedDate": "2026-09-22",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0525556656"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780525556657"
+        }
+      ],
+      "providerId": "32820624",
+      "provider": "hardcover",
+      "providerSlug": "hollywood-ending-2026"
+    },
+    "hc_32569691": {
+      "format": null,
+      "authors": [
+        "Josh Silver"
+      ],
+      "tags": [
+        "Literary Fiction",
+        "LGBTQ",
+        "Thriller",
+        "Psychological",
+        "Satire",
+        "Literature & Fiction",
+        "Dark humor",
+        "LGBTQ2S+",
+        "Gay",
+        "Dark Humour"
+      ],
+      "publisher": "Magpie",
+      "publishedDate": "2026-04-23",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1836431481"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781836431480"
+        }
+      ],
+      "providerId": "32569691",
+      "provider": "hardcover",
+      "providerSlug": "fruit-fly"
+    },
+    "hc_32447204": {
+      "format": null,
+      "authors": [
+        "R.F. Kuang"
+      ],
+      "tags": [],
+      "publisher": "William Morrow",
+      "publishedDate": "2026-09-08",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0063473747"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780063473744"
+        }
+      ],
+      "providerId": "32447204",
+      "provider": "hardcover",
+      "providerSlug": "taipei-story"
+    },
+    "hc_32475485": {
+      "format": null,
+      "authors": [
+        "Sarah Damoff"
+      ],
+      "tags": [
+        "Alzheimer's disease",
+        "Family Drama",
+        "Family life",
+        "Family"
+      ],
+      "publisher": "Simon & Schuster",
+      "publishedDate": "2026-06-16",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668085011"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668085011"
+        }
+      ],
+      "providerId": "32475485",
+      "provider": "hardcover",
+      "providerSlug": "the-burning-side"
+    },
+    "hc_32517057": {
+      "format": null,
+      "authors": [
+        "Elizabeth Strout"
+      ],
+      "tags": [
+        "Literary Fiction",
+        "Friendship",
+        "Amitié",
+        "Narrativa literaria",
+        "Familienleben",
+        "Genre Fiction",
+        "Vida em Família",
+        "家庭生活",
+        "Family life",
+        "Ficção Literária"
+      ],
+      "publisher": "Viking",
+      "publishedDate": "2026-05-07",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0241814308"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780241814307"
+        }
+      ],
+      "providerId": "32517057",
+      "provider": "hardcover",
+      "providerSlug": "the-things-we-never-say"
+    },
+    "hc_32502319": {
+      "format": null,
+      "authors": [
+        "Douglas Stuart"
+      ],
+      "tags": [
+        "Coming of Age",
+        "LGBTQ",
+        "Fiction; Hottest Books of the Season; LGBTQ Stories; Literary",
+        "Literary Fiction",
+        "Small Town & Rural",
+        "Family life",
+        "Family Drama"
+      ],
+      "publisher": "Grove Press",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0802167195"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780802167194"
+        }
+      ],
+      "providerId": "32502319",
+      "provider": "hardcover",
+      "providerSlug": "john-of-john"
+    },
+    "hc_32426136": {
+      "format": null,
+      "authors": [
+        "Terah Shelton Harris"
+      ],
+      "tags": [],
+      "publisher": "Sourcebooks Landmark",
+      "publishedDate": "2026-02-17",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1464229236"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781464229237"
+        }
+      ],
+      "providerId": "32426136",
+      "provider": "hardcover",
+      "providerSlug": "where-the-wildflowers-grow-2025"
+    },
+    "hc_32475544": {
+      "format": null,
+      "authors": [
+        "Jenny Jackson"
+      ],
+      "tags": [
+        "Family life",
+        "Literary Fiction",
+        "Women's Fiction"
+      ],
+      "publisher": "Penguin Group",
+      "publishedDate": "2026-06-30",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217059959"
+        }
+      ],
+      "providerId": "32475544",
+      "provider": "hardcover",
+      "providerSlug": "the-shampoo-effect"
+    },
+    "hc_33385904": {
+      "format": null,
+      "authors": [
+        "Pamela Colloff"
+      ],
+      "tags": [
+        "Investigative Journalism; Non-Fiction; True Crime"
+      ],
+      "publisher": "Knopf",
+      "publishedDate": "2026-07-14",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593230868"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593230862"
+        }
+      ],
+      "providerId": "33385904",
+      "provider": "hardcover",
+      "providerSlug": "catch-the-devil"
+    },
+    "hc_32305491": {
+      "format": null,
+      "authors": [
+        "Lena Dunham"
+      ],
+      "tags": [
+        "Memoir",
+        "Biography & Autobiography",
+        "Classics",
+        "Film & TV; Hottest Books of the Season; Memoir; Non-Fiction",
+        "Biography; Film &amp; TV"
+      ],
+      "publisher": "Random House",
+      "publishedDate": "2026-04-14",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217294152"
+        }
+      ],
+      "providerId": "32305491",
+      "provider": "hardcover",
+      "providerSlug": "famesick-a-memoir"
+    },
+    "hc_32971915": {
+      "format": null,
+      "authors": [
+        "Anand Gopal"
+      ],
+      "tags": [
+        "War",
+        "History",
+        "Middle East",
+        "Civil Wars"
+      ],
+      "publisher": "Simon & Schuster",
+      "publishedDate": "2026-03-03",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668062178"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668062173"
+        }
+      ],
+      "providerId": "32971915",
+      "provider": "hardcover",
+      "providerSlug": "days-of-love-and-rage"
+    },
+    "hc_33172850": {
+      "format": null,
+      "authors": [
+        "Sarah M. S. Pearsall"
+      ],
+      "tags": [
+        "History"
+      ],
+      "publisher": "Doubleday",
+      "publishedDate": "2026-05-26",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0385548729"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780385548724"
+        }
+      ],
+      "providerId": "33172850",
+      "provider": "hardcover",
+      "providerSlug": "freedom-round-the-globe"
+    },
+    "hc_32735014": {
+      "format": null,
+      "authors": [
+        "Namwali Serpell"
+      ],
+      "tags": [
+        "literary criticism",
+        "Biography; Criticism; Non-Fiction"
+      ],
+      "publisher": "Hogarth",
+      "publishedDate": "2026-02-17",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593732936"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593732939"
+        }
+      ],
+      "providerId": "32735014",
+      "provider": "hardcover",
+      "providerSlug": "on-morrison"
+    },
+    "hc_32506698": {
+      "format": null,
+      "authors": [
+        "Patrick Radden Keefe"
+      ],
+      "tags": [
+        "Organized crime",
+        "Suicide",
+        "Investigative journalism",
+        "True crime",
+        "Family & Relationships",
+        "Kidnapping & Missing Persons",
+        "Con Artists",
+        "Abductions",
+        "Hoaxes & Deceptions",
+        "Biography & Autobiography"
+      ],
+      "publisher": "Doubleday",
+      "publishedDate": "2026-04-07",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0385548532"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780385548533"
+        }
+      ],
+      "providerId": "32506698",
+      "provider": "hardcover",
+      "providerSlug": "london-falling-a-mysterious-death-in-a-gilded-city-and-a-familys-search-for-truth"
+    },
+    "hc_32895574": {
+      "format": null,
+      "authors": [
+        "Jen Hamilton"
+      ],
+      "tags": [
+        "Biography & Autobiography"
+      ],
+      "publisher": "Grand Central Publishing",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1538771470"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781538771471"
+        }
+      ],
+      "providerId": "32895574",
+      "provider": "hardcover",
+      "providerSlug": "birth-vibes"
+    },
+    "hc_32776123": {
+      "format": null,
+      "authors": [
+        "Alice Hoffman"
+      ],
+      "tags": [],
+      "publisher": null,
+      "publishedDate": "2026-03-10",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668209047"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668209042"
+        }
+      ],
+      "providerId": "32776123",
+      "provider": "hardcover",
+      "providerSlug": "the-best-dog-in-the-world-essays-on-love"
+    },
+    "hc_32417468": {
+      "format": null,
+      "authors": [
+        "Jenny Lawson"
+      ],
+      "tags": [
+        "Self-Help"
+      ],
+      "publisher": "Penguin Group",
+      "publishedDate": "2026-03-31",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "059383321X"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593833216"
+        }
+      ],
+      "providerId": "32417468",
+      "provider": "hardcover",
+      "providerSlug": "how-to-be-okay-when-nothing-is-okay"
+    },
+    "hc_32401043": {
+      "format": null,
+      "authors": [
+        "Caroline Bicks"
+      ],
+      "tags": [
+        "Language Arts & Disciplines",
+        "Art; Biography; Criticism; Non-Fiction"
+      ],
+      "publisher": "Random House",
+      "publishedDate": "2026-04-21",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0593736729"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780593736722"
+        }
+      ],
+      "providerId": "32401043",
+      "provider": "hardcover",
+      "providerSlug": "monsters-in-the-archives"
+    },
+    "hc_32643007": {
+      "format": null,
+      "authors": [
+        "David Sedaris"
+      ],
+      "tags": [
+        "Family & Relationships",
+        "Culture; Essays; LGBTQ Stories; Memoir; Non-Fiction",
+        "Biography & Autobiography"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-05-26",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0316264830"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780316264839"
+        }
+      ],
+      "providerId": "32643007",
+      "provider": "hardcover",
+      "providerSlug": "the-land-and-its-people-2026"
+    },
+    "hc_33223425": {
+      "format": null,
+      "authors": [
+        "Malcolm Gladwell"
+      ],
+      "tags": [
+        "Culture; Health; Investigative Journalism; Non-Fiction; Politics",
+        "Politics & Social Sciences",
+        "History",
+        "Gun & Firearm Policy",
+        "United States",
+        "Modern"
+      ],
+      "publisher": "Little, Brown and Company",
+      "publishedDate": "2026-09-29",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0316603783"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780316603782"
+        }
+      ],
+      "providerId": "33223425",
+      "provider": "hardcover",
+      "providerSlug": "the-american-way-of-killing"
+    },
+    "hc_33082079": {
+      "format": null,
+      "authors": [
+        "Emily Wilson"
+      ],
+      "tags": [
+        "History",
+        "literary criticism",
+        "Classics",
+        "Criticism; Culture; Essays; Non-Fiction"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-06-04",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1805225855"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781805225850"
+        }
+      ],
+      "providerId": "33082079",
+      "provider": "hardcover",
+      "providerSlug": "crossing-the-wine-dark-sea"
+    },
+    "hc_33214529": {
+      "format": null,
+      "authors": [
+        "Annie Jacobsen"
+      ],
+      "tags": [
+        "War",
+        "Science",
+        "Biology",
+        "Politics",
+        "Thriller",
+        "Speculative History",
+        "Dystopia",
+        "Horror",
+        "Terrorism",
+        "Journalism"
+      ],
+      "publisher": "Dutton, an imprint of Penguin Random House LLC",
+      "publishedDate": "2026-07-28",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_13",
+          "identifier": "9798217046041"
+        }
+      ],
+      "providerId": "33214529",
+      "provider": "hardcover",
+      "providerSlug": "biological-war"
+    },
+    "hc_32930078": {
+      "format": null,
+      "authors": [
+        "Maggie Haberman"
+      ],
+      "tags": [
+        "political science",
+        "Classics",
+        "Non-Fiction; Politics",
+        "Politics",
+        "Journalism",
+        "Populism",
+        "History"
+      ],
+      "publisher": "Simon & Schuster",
+      "publishedDate": "2026-06-23",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668067242"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668067246"
+        }
+      ],
+      "providerId": "32930078",
+      "provider": "hardcover",
+      "providerSlug": "regime-change-inside-the-imperial-presidency-of-donald-trump"
+    },
+    "hc_32855631": {
+      "format": null,
+      "authors": [
+        "Naomi Klein"
+      ],
+      "tags": [
+        "political science",
+        "social science"
+      ],
+      "publisher": "Allen Lane",
+      "publishedDate": "2026-09-15",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1837313075"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781837313075"
+        }
+      ],
+      "providerId": "32855631",
+      "provider": "hardcover",
+      "providerSlug": "end-times-fascism"
+    },
+    "hc_32453744": {
+      "format": null,
+      "authors": [
+        "Mac Barnett"
+      ],
+      "tags": [
+        "Family & Relationships",
+        "Relations",
+        "Schreiben & Veröffentlichen",
+        "Writing",
+        "ライティング・出版",
+        "lingua e grammatica",
+        "Relaciones",
+        "Lengua y gramática",
+        "Relacionamentos",
+        "Self-Help"
+      ],
+      "publisher": "Little, Brown and Company",
+      "publishedDate": "2026-05-05",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "0316607800"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9780316607803"
+        }
+      ],
+      "providerId": "32453744",
+      "provider": "hardcover",
+      "providerSlug": "make-believe-on-telling-stories-to-children"
+    },
+    "hc_32403514": {
+      "format": null,
+      "authors": [
+        "Gil Duran"
+      ],
+      "tags": [
+        "History"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-08-18",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668221403"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668221402"
+        }
+      ],
+      "providerId": "32403514",
+      "provider": "hardcover",
+      "providerSlug": "the-nerd-reich"
+    },
+    "hc_31478612": {
+      "format": null,
+      "authors": [
+        "Andrew D. Huberman"
+      ],
+      "tags": [
+        "Self-Help",
+        "Aging & Longevity",
+        "Physical Illness & Disease",
+        "Stress Management",
+        "Anatomy & Physiology"
+      ],
+      "publisher": "S&S/Simon Element",
+      "publishedDate": "2025-04-22",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1668032147"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781668032145"
+        }
+      ],
+      "providerId": "31478612",
+      "provider": "hardcover",
+      "providerSlug": "protocols"
+    },
+    "hc_32959813": {
+      "format": null,
+      "authors": [
+        "Jon Ronson"
+      ],
+      "tags": [
+        "Social Psychology & Interactions",
+        "Popular culture",
+        "Sociology",
+        "social science",
+        "Humor"
+      ],
+      "publisher": null,
+      "publishedDate": "2026-09-01",
+      "language": "en",
+      "identifiers": [
+        {
+          "type": "ISBN_10",
+          "identifier": "1594634203"
+        },
+        {
+          "type": "ISBN_13",
+          "identifier": "9781594634208"
+        }
+      ],
+      "providerId": "32959813",
+      "provider": "hardcover",
+      "providerSlug": "the-castle-adventures-in-a-world-of-unraveling-men"
+    }
+  }
+}

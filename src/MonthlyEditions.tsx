@@ -37,17 +37,15 @@ export function MonthlyEditions({
   useEffect(() => {
     if (!active) return;
     const controller = new AbortController();
+    const search = new URLSearchParams();
+    if (variant === "rail") search.set("view", "preview");
+    if (variant === "article" && selected) search.set("genre", selected);
+    if (queryMonth) search.set("month", queryMonth);
     setBusy(true);
     setError("");
-    api<EditionResponse>(
-      `/monthly-editions${queryMonth ? `?month=${encodeURIComponent(queryMonth)}` : ""}`,
-      {
-        signal: AbortSignal.any([
-          controller.signal,
-          AbortSignal.timeout(15000),
-        ]),
-      },
-    )
+    api<EditionResponse>(`/monthly-editions?${search}`, {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+    })
       .then((result) => {
         if (!controller.signal.aborted) setData(result);
       })
@@ -58,7 +56,7 @@ export function MonthlyEditions({
         if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
-  }, [queryMonth, revision, active]);
+  }, [queryMonth, revision, active, selected, variant]);
   const edition = data?.items.find(
     (item) =>
       item.genre === selected &&
@@ -147,7 +145,7 @@ export function MonthlyEditions({
               </span>
               <h3>{featured.title}</h3>
               <span className="monthly-rail-feature-foot">
-                {featured.books.length} books to explore{" "}
+                {featured.bookCount ?? featured.books.length} books to explore{" "}
                 <Icon name="arrowUpRight" />
               </span>
             </div>
@@ -165,7 +163,7 @@ export function MonthlyEditions({
                     <strong>{genre.name}</strong>
                     <small>
                       {item
-                        ? `${item.books.length} books · ${editionLabel(item.month)}`
+                        ? `${item.bookCount ?? item.books.length} books · ${editionLabel(item.month)}`
                         : "First edition coming soon"}
                     </small>
                   </span>
@@ -284,8 +282,8 @@ export function MonthlyEditions({
               supplies its own dates and market.
             </p>
             <p>
-              AI-researched and written, with linked reporting. Book details are
-              matched to Google Books. Published{" "}
+              Book details are checked against the catalogue, and selections
+              link to dated reporting. Reading notes are AI-assisted. Published{" "}
               {new Date(edition.publishedAt).toLocaleDateString("en")}.
             </p>
             <ul>

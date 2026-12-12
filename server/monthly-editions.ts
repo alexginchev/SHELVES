@@ -171,15 +171,38 @@ const defaults: Dependencies = { research, resolve };
 export async function monthlyEditions(
   db: Store,
   month = editionMonth(),
+  options: { genre?: EditorialGenre; preview?: boolean } = {},
 ): Promise<MonthlyEditions> {
   // Latest edition per genre; old editions retain their own month in the UI.
   const rows = await db.all<{ payload: string }>(
-    "SELECT e.payload FROM monthly_editions e WHERE e.month=(SELECT MAX(m.month) FROM monthly_editions m WHERE m.genre=e.genre AND m.month<=?) ORDER BY e.genre",
+    `SELECT e.payload FROM monthly_editions e WHERE e.month=(SELECT MAX(m.month) FROM monthly_editions m WHERE m.genre=e.genre AND m.month<=?) ${options.genre ? "AND e.genre=?" : ""} ORDER BY e.genre`,
     month,
+    ...(options.genre ? [options.genre] : []),
   );
+  const items = rows.map((row) => JSON.parse(row.payload) as MonthlyEdition);
+  if (!options.preview) return { month, items };
+  const feature =
+    items.find((edition) => edition.genre === "fantasy") || items[0];
   return {
     month,
-    items: rows.map((row) => JSON.parse(row.payload) as MonthlyEdition),
+    items: items.map((edition) => ({
+      month: edition.month,
+      genre: edition.genre,
+      title: edition.title,
+      publishedAt: edition.publishedAt,
+      introduction: "",
+      article: [],
+      sources: [],
+      bookCount: edition.books.length,
+      books:
+        edition === feature
+          ? edition.books.slice(0, 3).map(({ book }) => ({
+              book: { ...book, description: "" },
+              reason: "",
+              sourceUrl: "",
+            }))
+          : [],
+    })),
   };
 }
 

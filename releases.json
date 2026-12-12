@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.6.0",
+    "name": "The December Reading Edit",
+    "date": "2026-12-12",
+    "changes": [
+      "Read six complete genre editions with 120 sourced picks. The homepage downloads less, and quick search can show results while the other catalogue finishes."
+    ]
+  },
+  {
     "version": "0.5.0",
     "name": "A Wider Shelf",
     "date": "2026-12-12",

@@ -54,6 +54,7 @@ test("Hardcover fills catalogue and Groq gaps without duplicating matching Googl
   let googleMatch = true;
   let hardcoverCalls = 0;
   let hardcoverDown = false;
+  let quickGate: Promise<void> | undefined;
   globalThis.fetch = async (input, init) => {
     const url = new URL(String(input));
     if (url.hostname === "api.hardcover.app") {
@@ -66,6 +67,7 @@ test("Hardcover fills catalogue and Groq gaps without duplicating matching Googl
       assert(!query.includes("The Night Circus"));
       if (hardcoverDown) return Response.json({}, { status: 503 });
       if (query.includes("SearchBooks")) {
+        if (variables.term === "Quick results" && quickGate) await quickGate;
         if (variables.term === "*")
           assert.equal(variables.filter, "genres:=`Fantasy`");
         return Response.json({
@@ -98,6 +100,20 @@ test("Hardcover fills catalogue and Groq gaps without duplicating matching Googl
         data: { books: [{ ...work, editions: [edition] }] },
       });
     }
+    if (
+      url.hostname === "www.googleapis.com" &&
+      url.searchParams.get("q") === "Quick results"
+    )
+      return Response.json({
+        items: [1, 2, 3].map((n) => ({
+          id: `quick-${n}`,
+          volumeInfo: {
+            title: `Quick results ${n}`,
+            authors: ["Fixture author"],
+            language: "en",
+          },
+        })),
+      });
     if (url.hostname === "www.googleapis.com")
       return Response.json({
         items: googleMatch
@@ -196,4 +212,20 @@ test("Hardcover fills catalogue and Groq gaps without duplicating matching Googl
     picks.items.some((book) => book.id === "hc_29"),
     "Groq accepts a verified Hardcover edition when Google has no match",
   );
+  let releaseGate: () => void = () => {};
+  quickGate = new Promise<void>((resolve) => {
+    releaseGate = resolve;
+  });
+  try {
+    const quick = await searchCatalog(db, "Quick results", "", {
+      responsive: true,
+    });
+    assert("refreshing" in quick && quick.refreshing);
+    assert.equal(quick.items.length, 3);
+  } finally {
+    releaseGate();
+  }
+  const complete = await searchCatalog(db, "Quick results");
+  assert.equal(complete.source, "Google Books and Hardcover");
+  assert.equal(complete.items.length, 4);
 });

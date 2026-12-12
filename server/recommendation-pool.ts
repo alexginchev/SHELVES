@@ -162,21 +162,22 @@ export async function refreshRecommendationPool(
 /** Keep API latency bounded while the shared catalogue grows in the background. */
 async function catalogueRecommendations(db: Store, userId = "", language = "") {
   const preferred = language || "en";
-  if (
-    !process.env.GOOGLE_BOOKS_API_KEY?.trim() ||
-    process.env.NODE_ENV === "test"
-  )
-    return recommendations(db, userId, preferred).then(async (items) =>
-      items.length || preferred === "en"
-        ? items
-        : recommendations(db, userId, "en"),
-    );
+  const canRefresh =
+    process.env.NODE_ENV !== "test" &&
+    (!!process.env.GOOGLE_BOOKS_API_KEY?.trim() || hardcoverConfigured());
+  const refresh = canRefresh
+    ? refreshRecommendationPool(db, userId, preferred).catch(() => {
+        /* Catalogue maintenance must never take down the recommendations endpoint. */
+      })
+    : null;
+  const saved = await recommendations(db, userId, preferred);
+  if (saved.length) return saved;
+  if (!refresh)
+    return preferred === "en" ? [] : recommendations(db, userId, "en");
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
-      refreshRecommendationPool(db, userId, preferred).catch(() => {
-        /* Catalogue maintenance must never take down the recommendations endpoint. */
-      }),
+      refresh,
       new Promise<void>((resolve) => {
         timer = setTimeout(resolve, 2000);
       }),

@@ -5,7 +5,12 @@ import { Cover, ErrorMessage, Icon } from "./components";
 import { BrandLoading } from "./SiteIdentity";
 import { LanguageSelect } from "./LanguageSelect";
 
-type Results = { items: Book[]; source: string; warning: string | null };
+type Results = {
+  items: Book[];
+  source: string;
+  warning: string | null;
+  refreshing?: boolean;
+};
 export function HeaderSearch() {
   const [query, setQuery] = useState(""),
     [open, setOpen] = useState(false);
@@ -46,18 +51,20 @@ export function HeaderSearch() {
     const controller = new AbortController();
     const timer = setTimeout(
       () => {
-        api<Results>(
-          `/books/search?q=${encodeURIComponent(term)}&language=${encodeURIComponent(language)}&startIndex=${offset}`,
-          {
-            signal: AbortSignal.any([
-              controller.signal,
-              AbortSignal.timeout(15000),
-            ]),
-          },
-        )
-          .then((data) => {
-            if (!controller.signal.aborted)
-              setResponse({ key: requestKey, results: data, error: "" });
+        const path = `/books/search?q=${encodeURIComponent(term)}&language=${encodeURIComponent(language)}&startIndex=${offset}`;
+        const signal = AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(15000),
+        ]);
+        api<Results>(path + "&quick=1", { signal })
+          .then(async (data) => {
+            if (controller.signal.aborted) return;
+            setResponse({ key: requestKey, results: data, error: "" });
+            if (!data.refreshing) return;
+            // Reuse the in-flight provider requests while the first results stay usable.
+            const full = await api<Results>(path, { signal }).catch(() => null);
+            if (full?.items.length && !controller.signal.aborted)
+              setResponse({ key: requestKey, results: full, error: "" });
           })
           .catch((e) => {
             if (!controller.signal.aborted)

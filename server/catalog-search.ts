@@ -18,17 +18,72 @@ export async function searchCatalog(
   db: Store,
   query: string,
   language = "",
-  options: GoogleSearchOptions = {},
+  options: GoogleSearchOptions & { responsive?: boolean } = {},
 ) {
   if (!hardcoverConfigured())
     return searchGoogleBooks(db, query, language, options);
-  const [google, hardcover] = await Promise.allSettled([
-    searchGoogleBooks(db, query, language, {
-      ...options,
-      fields: options.fields ?? GOOGLE_REFERENCE_FIELDS,
-    }),
-    searchHardcover(db, query, language, options.startIndex),
-  ]);
+  const googleRequest = searchGoogleBooks(db, query, language, {
+    ...options,
+    fields: options.fields ?? GOOGLE_REFERENCE_FIELDS,
+  });
+  const hardcoverRequest = searchHardcover(
+    db,
+    query,
+    language,
+    options.startIndex,
+  );
+  const both = Promise.allSettled([googleRequest, hardcoverRequest] as const);
+  if (
+    options.responsive &&
+    !options.startIndex &&
+    !options.fields &&
+    !query.includes(":")
+  ) {
+    // Once we have useful results, allow a short window for the other catalogue.
+    // Its in-flight request can still warm the cache for the next search.
+    const first = await Promise.race([
+      googleRequest.then(
+        (page) => ({ kind: "google" as const, page }),
+        () => null,
+      ),
+      hardcoverRequest.then(
+        (page) => ({ kind: "hardcover" as const, page }),
+        () => null,
+      ),
+    ]);
+    if (
+      first &&
+      first.page.items.length >= 3 &&
+      (first.kind === "hardcover" || !first.page.warning)
+    ) {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const complete = await Promise.race([
+          both,
+          new Promise<null>((resolve) => {
+            timeout = setTimeout(() => resolve(null), 650);
+          }),
+        ]);
+        if (!complete) {
+          if (first.kind === "google")
+            return { ...first.page, refreshing: true };
+          return {
+            items: rankSearch(
+              first.page.items.map((item) => item.book),
+              query,
+            ),
+            source: "Hardcover",
+            warning: null,
+            hasMore: first.page.hasMore,
+            refreshing: true,
+          };
+        }
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+  }
+  const [google, hardcover] = await both;
   if (hardcover.status === "rejected") {
     if (google.status === "fulfilled") return google.value;
     throw google.reason;

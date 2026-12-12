@@ -5,10 +5,21 @@ import { createApp } from "./app.ts";
 import { openRuntimeDatabase } from "./runtime-db.ts";
 import { validateProductionConfig } from "./hosting-config.ts";
 import { startMonthlyEditor } from "./monthly-editions.ts";
+import {
+  publishCuratedIssue,
+  type CuratedIssue,
+} from "./publish-reading-edit.ts";
+import decemberIssue from "./editorial/2026-12.json" with { type: "json" };
 if (!existsSync("dist/index.html"))
   throw new Error("Run npm run build before npm start.");
 validateProductionConfig();
 const db = await openRuntimeDatabase();
+try {
+  await publishCuratedIssue(db, decemberIssue as CuratedIssue);
+} catch (error) {
+  await db.close();
+  throw error;
+}
 const app = createApp(db);
 const stopEditor = startMonthlyEditor(db);
 app.use(express.static(resolve("dist")));

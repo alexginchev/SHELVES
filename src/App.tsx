@@ -1,7 +1,4 @@
 import { AuthRecovery, readAuthLink } from "./AuthRecovery";
-import { AboutPage } from "./AboutPage";
-import { SupportPage } from "./SupportPage";
-import { AdminDashboard } from "./AdminDashboard";
 import { HeaderSearch } from "./HeaderSearch";
 import {
   BrandMark,
@@ -16,8 +13,15 @@ import { ProfileIdentity, ProfileManagement } from "./ProfileIdentity";
 import { CurrentlyReading } from "./CurrentlyReading";
 import { FeaturedShelf, type Theme } from "./FeaturedShelf";
 import { ReaderName } from "./ShelvesBadge";
-import { AuthorPage } from "./AuthorPage";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import type {
   Book,
   User,
@@ -45,23 +49,57 @@ import {
   SimpleForm,
   ShelfDialog,
 } from "./forms";
-import { BookPage } from "./BookPage";
-import { ReaderPage } from "./ReaderPage";
-import { Notifications, PostPage } from "./Notifications";
-import { Lists } from "./Lists";
-import { AccountSettings } from "./AccountSettings";
 import { BookLanguageSettings } from "./BookLanguageSettings";
 import { automaticBookLanguage } from "./book-language";
 import { CookieConsent } from "./CookieConsent";
 import { readCookieChoice } from "./cookie-choice";
-import { ReadingPreferences } from "./ReadingPreferences";
-import { Catalog } from "./Catalog";
-import { ReaderDirectory } from "./ReaderDirectory";
 import { ExploreShelf, LibraryShelves, LibraryShelf } from "./LibraryShelves";
 import { HomeFeedDiscovery } from "./HomeFeedDiscovery";
 import { MonthlyEditions } from "./MonthlyEditions";
 import { workIdentity } from "../shared/book-identity";
 import { RatingStars } from "./StarRating";
+
+function route<Props extends object>(
+  load: () => Promise<ComponentType<Props>>,
+) {
+  const View = lazy(async () => ({ default: await load() }));
+  return function Route(props: Props) {
+    return (
+      <Suspense fallback={<p role="status">Opening this page…</p>}>
+        <View {...props} />
+      </Suspense>
+    );
+  };
+}
+const AboutPage = route(() => import("./AboutPage").then((m) => m.AboutPage));
+const SupportPage = route(() =>
+  import("./SupportPage").then((m) => m.SupportPage),
+);
+const AdminDashboard = route(() =>
+  import("./AdminDashboard").then((m) => m.AdminDashboard),
+);
+const AuthorPage = route(() =>
+  import("./AuthorPage").then((m) => m.AuthorPage),
+);
+const BookPage = route(() => import("./BookPage").then((m) => m.BookPage));
+const ReaderPage = route(() =>
+  import("./ReaderPage").then((m) => m.ReaderPage),
+);
+const Notifications = route(() =>
+  import("./Notifications").then((m) => m.Notifications),
+);
+const PostPage = route(() => import("./Notifications").then((m) => m.PostPage));
+const Lists = route(() => import("./Lists").then((m) => m.Lists));
+const AccountSettings = route(() =>
+  import("./AccountSettings").then((m) => m.AccountSettings),
+);
+const ReadingPreferences = route(() =>
+  import("./ReadingPreferences").then((m) => m.ReadingPreferences),
+);
+const Catalog = route(() => import("./Catalog").then((m) => m.Catalog));
+const ReaderDirectory = route(() =>
+  import("./ReaderDirectory").then((m) => m.ReaderDirectory),
+);
 const views = {
   admin: "Admin dashboard",
   "admin-content": "Community content",
@@ -274,7 +312,7 @@ export function App() {
         localStorage.getItem("bookLanguage") ||
         (readCookieChoice() === "region" ? automaticBookLanguage() : "en");
       const snapshot = await api<Snapshot>(
-        `/snapshot?language=${encodeURIComponent(preferred)}`,
+        `/snapshot?view=shell&language=${encodeURIComponent(preferred)}`,
       );
       if (version === generation.current) {
         setData(snapshot);

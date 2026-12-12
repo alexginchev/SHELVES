@@ -12,6 +12,7 @@ import { editionRoutes } from "./editions.ts";
 import { authorRoutes } from "./authors.ts";
 import { proxyHops } from "./hosting-config.ts";
 import { monthlyEditions } from "./monthly-editions.ts";
+import { editorialGenres } from "../shared/monthly-editions.ts";
 import { createHomeFeed } from "./home-feed.ts";
 import { recommendationsWithStatus } from "./recommendation-pool.ts";
 import { refreshAIRecommendations } from "./groq-recommendations.ts";
@@ -172,7 +173,16 @@ export function createApp(db: Store) {
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
       .optional()
       .parse(req.query.month);
-    res.json(await monthlyEditions(db, month));
+    const genre = z
+      .enum(editorialGenres.map((genre) => genre.id))
+      .optional()
+      .parse(req.query.genre);
+    res.json(
+      await monthlyEditions(db, month, {
+        genre,
+        preview: req.query.view === "preview",
+      }),
+    );
   });
   app.get("/api/auth/me", (_req, res) =>
     res.json({ user: res.locals.user || null }),
@@ -200,7 +210,9 @@ export function createApp(db: Store) {
     ] = await Promise.all([
       all(
         db,
-        "SELECT * FROM books ORDER BY CASE WHEN id LIKE 'seed-%' THEN 0 ELSE 1 END,id LIMIT 100",
+        req.query.view === "shell"
+          ? "SELECT * FROM books WHERE id LIKE 'seed-%' ORDER BY id LIMIT 12"
+          : "SELECT * FROM books ORDER BY CASE WHEN id LIKE 'seed-%' THEN 0 ELSE 1 END,id LIMIT 100",
       ),
       recommendationsWithStatus(
         db,
@@ -370,6 +382,7 @@ export function createApp(db: Store) {
     res.json(
       await searchCatalog(db, q, languageSchema.parse(req.query.language), {
         startIndex,
+        responsive: req.query.quick === "1",
         fields: z.enum(["1"]).optional().parse(req.query.details)
           ? GOOGLE_REFERENCE_FIELDS
           : undefined,

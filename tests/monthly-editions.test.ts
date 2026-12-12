@@ -10,6 +10,51 @@ import {
 } from "../server/monthly-editions.ts";
 import type { Book } from "../shared/types.ts";
 import { createApp } from "../server/app.ts";
+import {
+  publishCuratedIssue,
+  type CuratedIssue,
+} from "../server/publish-reading-edit.ts";
+import decemberIssue from "../server/editorial/2026-12.json" with { type: "json" };
+
+test("the December issue installs all six editions and serves a small homepage preview", async (t) => {
+  const db = await testDatabase();
+  t.after(() => db.close());
+  const issue = decemberIssue as CuratedIssue;
+  await publishCuratedIssue(db, issue);
+  const all = await monthlyEditions(db, issue.month);
+  assert.equal(all.items.length, 6);
+  assert(all.items.every((edition) => edition.books.length === 20));
+  const ids = new Set(
+    all.items.flatMap((edition) => edition.books.map(({ book }) => book.id)),
+  );
+  assert.equal(ids.size, 120);
+  const preview = await monthlyEditions(db, issue.month, { preview: true });
+  assert(preview.items.every((edition) => edition.bookCount === 20));
+  assert.equal(preview.items.flatMap((edition) => edition.books).length, 3);
+  assert(JSON.stringify(preview).length < JSON.stringify(all).length / 10);
+  const romance = await monthlyEditions(db, issue.month, { genre: "romance" });
+  assert.deepEqual(
+    romance.items.map((item) => item.genre),
+    ["romance"],
+  );
+  const first = romance.items[0].books[0].book;
+  await db.run(
+    "UPDATE books SET description=? WHERE id=?",
+    "Locally enriched description",
+    first.id,
+  );
+  await publishCuratedIssue(db, issue);
+  assert.equal(
+    (
+      await db.get<{ description: string }>(
+        "SELECT description FROM books WHERE id=?",
+        first.id,
+      )
+    )?.description,
+    "Locally enriched description",
+  );
+  assert.deepEqual(await monthlyEditions(db, issue.month), all);
+});
 
 const month = "2020-01";
 function draft(count = 30): EditorialDraft {
