@@ -5,6 +5,7 @@ import type { Store } from "./store.ts";
 import { isAdmin } from "./admin.ts";
 import { ApiError } from "./services.ts";
 import { deliverDecision, queueDecision } from "./admin-mail.ts";
+import { adminUsage } from "./admin-usage.ts";
 
 export const decisionSchema = z
   .string()
@@ -29,6 +30,15 @@ export function adminDashboardRoutes(app: Express, db: Store) {
       (SELECT count(*) FROM account_suspensions) AS banned,
       (SELECT count(*) FROM admin_messages WHERE delivery!='sent') AS attention`),
     );
+  });
+  app.get("/api/admin/usage", async (req, res) => {
+    await admin(res);
+    const days = z.coerce
+      .number()
+      .default(7)
+      .refine((n) => n === 7 || n === 30, "Choose 7 or 30 days.")
+      .parse(req.query.days) as 7 | 30;
+    res.json(await adminUsage(db, days));
   });
   app.get("/api/admin/messages", async (req, res) => {
     await admin(res);

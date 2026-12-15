@@ -30,7 +30,22 @@ test("the December issue installs all six editions and serves a small homepage p
   assert.equal(ids.size, 120);
   const preview = await monthlyEditions(db, issue.month, { preview: true });
   assert(preview.items.every((edition) => edition.bookCount === 20));
-  assert.equal(preview.items.flatMap((edition) => edition.books).length, 3);
+  assert.equal(preview.items.flatMap((edition) => edition.books).length, 18);
+  for (const edition of preview.items) {
+    const full = all.items.find((item) => item.genre === edition.genre)!;
+    assert.deepEqual(
+      edition.books.map(({ book }) => book.id),
+      full.books.slice(0, 3).map(({ book }) => book.id),
+    );
+    assert(
+      edition.books.every(
+        ({ book, reason, sourceUrl }) =>
+          book.description === "" && reason === "" && sourceUrl === "",
+      ),
+    );
+    assert.deepEqual(edition.article, []);
+    assert.deepEqual(edition.sources, []);
+  }
   assert(JSON.stringify(preview).length < JSON.stringify(all).length / 10);
   const romance = await monthlyEditions(db, issue.month, { genre: "romance" });
   assert.deepEqual(

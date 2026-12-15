@@ -117,7 +117,7 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
             title:
               i === 0
                 ? seed.title
-                : `A remarkably long book title for checking responsive editorial layouts ${i}`,
+                : `${genre} book with a remarkably long title for checking responsive editorial layouts ${i}`,
             cover: null,
           },
           reason:
@@ -149,7 +149,22 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
         });
       if (mode === "loading") await new Promise((r) => setTimeout(r, 800));
       return route.fulfill({
-        json: mode === "empty" ? { month, items: [] } : fixture,
+        json:
+          mode === "empty"
+            ? { month, items: [] }
+            : route.request().url().includes("view=preview")
+              ? {
+                  ...fixture,
+                  items: fixture.items.map((item) => ({
+                    ...item,
+                    introduction: "",
+                    article: [],
+                    sources: [],
+                    bookCount: item.books.length,
+                    books: item.books.slice(0, 3),
+                  })),
+                }
+              : fixture,
       });
     });
     await page.goto(base + "/#home");
@@ -165,13 +180,124 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
       ),
     );
     assert.equal(await page.locator(".feed-column > .monthly-edit").count(), 0);
+    const preview = section.locator(".monthly-rail-feature");
+    const genreLink = (genre) =>
+      section.locator(`a.monthly-rail-genre[data-genre="${genre}"]`);
+    async function expectPreview(genre) {
+      await page.waitForFunction((genre) => {
+        const previews = document.querySelectorAll(".monthly-rail-feature");
+        return previews.length === 1 && previews[0].dataset.genre === genre;
+      }, genre);
+      assert.equal(
+        await preview.locator(".paper-cover, .real-cover").count(),
+        3,
+      );
+      assert.equal(
+        await genreLink(genre).locator(".monthly-rail-feature").count(),
+        1,
+      );
+    }
+    await expectPreview("fantasy");
+    for (const genre of [
+      "romance",
+      "mystery",
+      "fantasy",
+      "mystery",
+      "romance",
+    ]) {
+      await genreLink(genre).hover({ position: { x: 16, y: 24 } });
+      await expectPreview(genre);
+      await page.waitForTimeout(350);
+      await expectPreview(genre); // Collapsing the previous row must not trigger hover churn.
+      assert.match(
+        await preview.locator(".paper-cover").nth(1).innerText(),
+        new RegExp(genre, "i"),
+      );
+    }
+    await page.mouse.move(0, 0);
+    await expectPreview("fantasy");
+    await genreLink("romance").focus();
+    await expectPreview("romance");
+    await page.keyboard.press("Tab");
+    await expectPreview("mystery");
+    assert.equal(
+      await genreLink("mystery").evaluate(
+        (el) => el === document.activeElement,
+      ),
+      true,
+    );
+    await section.locator("#monthly-rail-title").focus();
+    await expectPreview("fantasy");
+    await genreLink("romance").hover({ position: { x: 16, y: 24 } });
+    await expectPreview("romance");
+    await section.screenshot({
+      path: "test-results/monthly-hover-romance.png",
+    });
+    await page.mouse.move(0, 0);
+    await expectPreview("fantasy");
     await monthlyContrast(page);
     mkdirSync("test-results", { recursive: true });
-    for (const width of [1440, 768, 390, 320]) {
+    for (const width of [
+      1440, 1280, 1279, 1240, 1201, 1200, 1024, 768, 390, 320,
+    ]) {
       await page.setViewportSize({ width, height: 950 });
       await section.scrollIntoViewIfNeeded();
       await auditLayout(page, `Monthly previews at ${width}`);
       assert(await section.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+      const positions = await page.locator(".right-rail").evaluate((rail) => {
+        const people = rail
+          .querySelector(".people-card")
+          .getBoundingClientRect();
+        const reading = rail
+          .querySelector(".monthly-rail")
+          .getBoundingClientRect();
+        return {
+          people: {
+            left: people.left,
+            right: people.right,
+            bottom: people.bottom,
+          },
+          reading: {
+            left: reading.left,
+            right: reading.right,
+            top: reading.top,
+            width: reading.width,
+          },
+        };
+      });
+      assert(
+        positions.reading.top >= positions.people.bottom,
+        `Reading Edit must follow Readers at ${width}px`,
+      );
+      assert(
+        Math.abs(positions.reading.left - positions.people.left) <= 1,
+        `Sidebar panels align at ${width}px`,
+      );
+      assert(
+        Math.abs(positions.reading.right - positions.people.right) <= 1,
+        `Sidebar panels share the full width at ${width}px`,
+      );
+      assert(
+        positions.reading.width >= 240,
+        `Reading Edit stays readable at ${width}px`,
+      );
+      await genreLink("romance").hover({ position: { x: 16, y: 24 } });
+      await expectPreview("romance");
+      await page.waitForTimeout(200);
+      await expectPreview("romance");
+      await page.mouse.move(0, 0);
+      await expectPreview("fantasy");
+      if (width === 1240 || width === 390) {
+        for (const theme of ["dark", "light"]) {
+          await page.evaluate(
+            (theme) => (document.documentElement.dataset.theme = theme),
+            theme,
+          );
+          await page.locator(".right-rail").screenshot({
+            path: `test-results/monthly-sidebar-${width}-${theme}.png`,
+          });
+        }
+      }
       if (width === 390)
         await section.screenshot({
           path: "test-results/monthly-preview-mobile.png",
@@ -181,9 +307,35 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
           .locator(".right-rail")
           .screenshot({ path: "test-results/monthly-sidebar-desktop.png" });
     }
+    const touchContext = await browser.newContext({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+    });
+    await touchContext.addInitScript(() =>
+      localStorage.setItem("shelvesCookieChoice", "essential"),
+    );
+    const touchPage = await touchContext.newPage();
+    await touchPage.route("**/api/monthly-editions*", (route) =>
+      route.fulfill({ json: fixture }),
+    );
+    await touchPage.goto(base + "/#home");
+    await touchPage.locator('.monthly-rail-genre[data-genre="romance"]').tap();
+    await touchPage
+      .locator(".monthly-article .monthly-edit-books > li")
+      .first()
+      .waitFor();
+    assert.equal(
+      await touchPage
+        .locator(".monthly-article .monthly-edit-books > li")
+        .count(),
+      30,
+      "A single touch opens the selected list",
+    );
+    await touchContext.close();
     await page.setViewportSize({ width: 1280, height: 950 });
     const open = section.getByRole("link", {
-      name: "Fantasy: stories finding their readers",
+      name: "Read Fantasy: Fantasy: stories finding their readers",
       exact: true,
     });
     await open.focus();
@@ -240,7 +392,7 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
     section = page.locator(".monthly-article");
     await section.locator(".monthly-edit-books > li").first().waitFor();
     assert.equal(await section.locator(".monthly-edit-books > li").count(), 30);
-    await section.getByRole("link", { name: "← All genre editions" }).click();
+    await section.getByRole("link", { name: "All genre editions" }).click();
     section = page.locator(".monthly-rail");
     await page.waitForFunction(
       () => document.activeElement?.id === "monthly-rail-title",

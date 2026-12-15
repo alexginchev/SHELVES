@@ -1,3 +1,4 @@
+import { Icon } from "./components";
 import { useState } from "react";
 import type { Reading } from "../shared/types";
 import { api, json } from "./api";
@@ -16,7 +17,7 @@ export function CurrentlyReading({
       <div className="collection-heading">
         <h2>Currently reading</h2>
         <a className="plain-link" href="#shelves">
-          Open my shelves ↗
+          Open my shelves <Icon name="arrowUpRight" />
         </a>
       </div>
       <p className="reading-privacy">

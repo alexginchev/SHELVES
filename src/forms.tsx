@@ -2,7 +2,8 @@ import { credentialCharacterError } from "../shared/credentials";
 import { AuthRecovery, Captcha, useAuthConfig } from "./AuthRecovery";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Book, Reading, Shelf, User, Post } from "../shared/types";
-import { Dialog, ErrorMessage, Form, Icon } from "./components";
+import { Avatar, Cover, Dialog, ErrorMessage, Form, Icon } from "./components";
+import "./profile-settings.css";
 import { BrandMark } from "./SiteIdentity";
 import { StarRatingInput } from "./StarRating";
 import { api, json } from "./api";
@@ -325,7 +326,6 @@ export function AuthDialog({
                   : register
                     ? "Create my account"
                     : "Sign in"}
-                <span className="auth-sr-only"> ↗</span>
               </span>
               {busy ? null : <Icon name="arrowUpRight" />}
             </button>
@@ -479,11 +479,17 @@ export function BookDialog({
         <p className="local-note">Only you can see this reading record.</p>
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
-          {busy
-            ? "Saving…"
-            : user
-              ? "Save reading update ↗"
-              : "Sign in to save ↗"}
+          {busy ? (
+            "Saving…"
+          ) : user ? (
+            <>
+              Save reading update <Icon name="arrowUpRight" />
+            </>
+          ) : (
+            <>
+              Sign in to save <Icon name="arrowUpRight" />
+            </>
+          )}
         </button>
         {record ? (
           <>
@@ -611,15 +617,23 @@ export function SimpleForm({
         )}
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
-          {busy
-            ? "Saving…"
-            : kind === "shelf"
-              ? "Create shelf ↗"
-              : kind === "delete"
-                ? "Delete post"
-                : kind === "comment"
-                  ? "Add note ↗"
-                  : "Share with the community ↗"}
+          {busy ? (
+            "Saving…"
+          ) : kind === "shelf" ? (
+            <>
+              Create shelf <Icon name="arrowUpRight" />
+            </>
+          ) : kind === "delete" ? (
+            "Delete post"
+          ) : kind === "comment" ? (
+            <>
+              Add note <Icon name="arrowUpRight" />
+            </>
+          ) : (
+            <>
+              Share with the community <Icon name="arrowUpRight" />
+            </>
+          )}
         </button>
       </Form>
     </Dialog>
@@ -628,10 +642,18 @@ export function SimpleForm({
 export function ProfileForm({
   user,
   onSaved,
+  finished = 0,
+  books = [],
 }: {
   user: User;
   onSaved: (u: User) => Promise<void>;
+  finished?: number;
+  books?: Book[];
 }) {
+  const [name, setName] = useState(user.displayName);
+  const [bio, setBio] = useState(user.bio);
+  const [goal, setGoal] = useState(String(user.goal));
+  const goalValue = Math.min(500, Math.max(1, Number(goal) || user.goal));
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [saved, setSaved] = useState(false);
@@ -659,40 +681,129 @@ export function ProfileForm({
     }
   }
   return (
-    <Form noValidate className="profile-form" onSubmit={submit}>
-      <label>
-        Your name
-        <input
-          name="displayName"
-          defaultValue={user.displayName}
-          required
-          maxLength={60}
+    <Form noValidate className="profile-form profile-editor" onSubmit={submit}>
+      <div className="profile-editor-preview">
+        <div
+          className="profile-editor-banner"
+          style={
+            user.bannerVersion
+              ? {
+                  backgroundImage: `url(/api/readers/${user.id}/images/banner?v=${user.bannerVersion})`,
+                }
+              : undefined
+          }
         />
-      </label>
-      <label>
-        A little about you
-        <textarea
-          className="resize-none"
-          name="bio"
-          defaultValue={user.bio}
-          maxLength={300}
-        />
-      </label>
-      <label>
-        Reading goal for {new Date().getFullYear()}
-        <input
-          name="goal"
-          type="number"
-          min={1}
-          max={500}
-          defaultValue={user.goal}
-          required
-        />
-      </label>
+        <div className="profile-editor-person">
+          <Avatar
+            name={name || user.displayName}
+            src={
+              user.avatarVersion
+                ? `/api/readers/${user.id}/images/avatar?v=${user.avatarVersion}`
+                : undefined
+            }
+          />
+          <div>
+            <h3>{name || user.displayName}</h3>
+            <span>@{user.username}</span>
+          </div>
+          <a className="outline-btn" href="#profile">
+            View profile <Icon name="arrowUpRight" />
+          </a>
+        </div>
+        <p>{bio || "Tell readers a little about yourself."}</p>
+      </div>
+      <div className="profile-editor-grid">
+        <div className="profile-editor-fields">
+          <label>
+            Your name
+            <input
+              name="displayName"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+              maxLength={60}
+            />
+          </label>
+          <label>
+            A little about you
+            <textarea
+              className="resize-none"
+              name="bio"
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+              maxLength={300}
+            />
+          </label>
+        </div>
+        <section
+          className="profile-goal-editor"
+          aria-labelledby="profile-goal-title"
+        >
+          <div className="settings-section-heading">
+            <Icon name="target" />
+            <h3 id="profile-goal-title">Your next chapter</h3>
+          </div>
+          <div className="profile-goal-jackets" aria-hidden="true">
+            {books.length ? (
+              books
+                .slice(0, 3)
+                .map((book) => <Cover key={book.id} book={book} />)
+            ) : (
+              <Icon name="shelves" />
+            )}
+          </div>
+          <p className="profile-goal-count">
+            <strong>{finished.toLocaleString()}</strong>
+            <span>of {goalValue} books finished this year</span>
+          </p>
+          <progress
+            aria-label="Annual reading goal preview"
+            value={Math.min(finished, goalValue)}
+            max={goalValue}
+          />
+          <label>
+            Reading goal for {new Date().getFullYear()}
+            <input
+              name="goal"
+              type="number"
+              min={1}
+              max={500}
+              value={goal}
+              onChange={(event) => setGoal(event.target.value)}
+              required
+            />
+          </label>
+          <div
+            className="profile-goal-presets"
+            aria-label="Suggested annual goals"
+          >
+            {[12, 24, 52].map((value) => (
+              <button
+                key={value}
+                type="button"
+                className="outline-btn"
+                aria-pressed={Number(goal) === value}
+                onClick={() => setGoal(String(value))}
+              >
+                {value} books
+              </button>
+            ))}
+          </div>
+          <p className="profile-goal-note">
+            A goal that fits your pace. Changes are saved with your profile.
+          </p>
+        </section>
+      </div>
       <ErrorMessage message={error} />
       {saved ? <p role="status">Your profile and goal are saved.</p> : null}
-      <button className="primary-btn" disabled={busy}>
-        {busy ? "Saving…" : "Save profile ↗"}
+      <button className="primary-btn profile-save" disabled={busy}>
+        {busy ? (
+          "Saving…"
+        ) : (
+          <>
+            Save profile <Icon name="arrowUpRight" />
+          </>
+        )}
       </button>
     </Form>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { bookLanguages, languageName } from "../shared/languages";
 import { api, json } from "./api";
 import { automaticLanguageLabel } from "./book-language";
+import { Icon } from "./components";
 
 export function BookLanguageSettings({
   value,
@@ -39,8 +40,16 @@ export function BookLanguageSettings({
   }
   return (
     <section className="view-panel book-language-settings">
-      <span className="section-kicker">YOUR READING LANGUAGE</span>
       <h2>Books in your language</h2>
+      <div className="language-graphic">
+        <Icon name="globe" />
+        <div>
+          <strong>
+            {language ? languageName(language) : automaticLanguageLabel()}
+          </strong>
+          <span>Recommendation language</span>
+        </div>
+      </div>
       <p>
         Choose the language for book recommendations. Automatic uses your
         browser’s region as a hint. When there are no matching books, Shelves

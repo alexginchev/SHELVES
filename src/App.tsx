@@ -807,49 +807,55 @@ export function App() {
               ) : null}
               {!loading && view === "settings" ? (
                 <div className="settings-workspace">
-                  <BookLanguageSettings
-                    value={
-                      data.user
-                        ? data.bookLanguagePreference
-                        : localStorage.getItem("bookLanguage") || ""
-                    }
-                    signedIn={!!data.user}
-                    onSaved={refresh}
-                  />
-                  {data.user ? (
-                    <>
+                  <div className="settings-main">
+                    {data.user ? (
                       <section className="view-panel settings-profile">
-                        <span className="section-kicker">MAKE IT YOURS</span>
-                        <h2>Profile & reading goal</h2>
-                        <ProfileForm user={data.user} onSaved={saved} />
+                        <div className="settings-section-heading">
+                          <Icon name="profile" />
+                          <h2>Profile & reading goal</h2>
+                        </div>
+                        <ProfileForm
+                          user={data.user}
+                          onSaved={saved}
+                          finished={data.stats?.finished || 0}
+                          books={data.library
+                            .slice(0, 3)
+                            .map((row) => row.book)}
+                        />
                       </section>
-                      <ProfileManagement user={data.user} />
-                    </>
-                  ) : null}
-                  <AccountSettings
-                    user={data.user}
-                    onAuth={() => setAuth(true)}
-                    onEnded={async () => {
-                      generation.current++;
-                      setData(empty);
-                      setShelf("");
-                      await refresh();
-                    }}
-                  />
-                  {data.user ? (
-                    <button
-                      className="plain-link settings-sign-out"
-                      disabled={busy}
-                      onClick={() => void signOut()}
-                    >
-                      Sign out
-                    </button>
-                  ) : null}
-                  {data.user?.isAdmin ? (
-                    <a className="outline-btn" href="#admin">
-                      Admin dashboard
-                    </a>
-                  ) : null}
+                    ) : null}
+                    <AccountSettings
+                      user={data.user}
+                      onAuth={() => setAuth(true)}
+                      onEnded={async () => {
+                        generation.current++;
+                        setData(empty);
+                        setShelf("");
+                        await refresh();
+                      }}
+                    />
+                    {data.user ? (
+                      <button
+                        className="plain-link settings-sign-out"
+                        disabled={busy}
+                        onClick={() => void signOut()}
+                      >
+                        Sign out
+                      </button>
+                    ) : null}
+                  </div>
+                  <aside className="settings-aside">
+                    <BookLanguageSettings
+                      value={
+                        data.user
+                          ? data.bookLanguagePreference
+                          : localStorage.getItem("bookLanguage") || ""
+                      }
+                      signedIn={!!data.user}
+                      onSaved={refresh}
+                    />
+                    {data.user ? <ProfileManagement user={data.user} /> : null}
+                  </aside>
                 </div>
               ) : null}
               {!loading && view === "preferences" ? (
@@ -1198,9 +1204,15 @@ export function App() {
                               : startPost()
                           }
                         >
-                          {filter === "following"
-                            ? "Find readers ↗"
-                            : "Share a thought ↗"}
+                          {filter === "following" ? (
+                            <>
+                              Find readers <Icon name="arrowUpRight" />
+                            </>
+                          ) : (
+                            <>
+                              Share a thought <Icon name="arrowUpRight" />
+                            </>
+                          )}
                         </button>
                       </section>
                     ) : null}
@@ -1478,7 +1490,7 @@ export function App() {
                             className="primary-btn"
                             onClick={() => navigate("discover")}
                           >
-                            Discover books ↗
+                            Discover books <Icon name="arrowUpRight" />
                           </button>
                         </div>
                       ) : null}
@@ -1498,7 +1510,7 @@ export function App() {
                         className="primary-btn"
                         onClick={() => setAuth(true)}
                       >
-                        Join Shelves ↗
+                        Join Shelves <Icon name="arrowUpRight" />
                       </button>
                     </div>
                   )}
@@ -1694,7 +1706,8 @@ export function App() {
                         className="primary-btn"
                         onClick={() => navigate("shelves")}
                       >
-                        <Icon name="shelves" /> Visit my shelves ↗
+                        <Icon name="shelves" /> Visit my shelves{" "}
+                        <Icon name="arrowUpRight" />
                       </button>
                     </div>
                   ) : null}
@@ -1783,7 +1796,7 @@ export function App() {
                       className="primary-btn"
                       onClick={() => setAuth(true)}
                     >
-                      Join Shelves ↗
+                      Join Shelves <Icon name="arrowUpRight" />
                     </button>
                   </section>
                 )
@@ -1828,7 +1841,7 @@ export function App() {
                         data.user ? navigate("profile") : setAuth(true)
                       }
                     >
-                      ↗
+                      <Icon name="arrowUpRight" />
                     </button>
                   </div>
                   <div className="goal-number">
@@ -1848,7 +1861,7 @@ export function App() {
                       className="plain-link"
                       onClick={() => setAuth(true)}
                     >
-                      Set your own goal ↗
+                      Set your own goal <Icon name="arrowUpRight" />
                     </button>
                   ) : null}
                 </section>
@@ -1916,7 +1929,9 @@ export function App() {
                       <Icon name="community" /> Find readers
                     </>
                   ) : (
-                    "Explore your reading circle ↗"
+                    <>
+                      Explore your reading circle <Icon name="arrowUpRight" />
+                    </>
                   )}
                 </button>
               </section>

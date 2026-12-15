@@ -1,3 +1,4 @@
+import { Icon } from "./components";
 import { useCursorPages } from "./useCursorPages";
 import { ActivityMore } from "./PagedFeed";
 import { useCallback, useEffect, useState } from "react";
@@ -233,7 +234,7 @@ export function PostPage({
     <>
       <section className="view-panel">
         <a className="plain-link" href="#notifications">
-          ← Notifications
+          <Icon name="back" /> Notifications
         </a>
         <h2>A conversation worth keeping.</h2>
         {error ? (

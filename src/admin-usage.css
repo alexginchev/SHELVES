@@ -1,0 +1,245 @@
+.admin-usage {
+  margin-top: 24px;
+  min-width: 0;
+}
+.usage-heading {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.usage-heading > .shelves-icon {
+  width: 36px;
+  height: 36px;
+  color: var(--brand-accent);
+}
+.usage-heading h2 {
+  margin: 0;
+}
+.usage-heading p {
+  color: var(--ink-soft);
+  margin: 8px 0 0;
+}
+.usage-period {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.usage-period button {
+  border: 0;
+  min-height: 44px;
+}
+.usage-period button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.usage-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 24px;
+  margin-block: 24px;
+}
+.usage-chart-panel {
+  min-width: 0;
+}
+.usage-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.usage-metrics button {
+  flex: 1 1 110px;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  min-height: 76px;
+}
+.usage-metrics button[aria-pressed="true"] {
+  border: 2px solid var(--ink);
+  padding: 11px;
+}
+.usage-metrics strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 8px;
+}
+.usage-chart-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.usage-chart-title h3 {
+  font-size: 18px;
+  margin: 0;
+}
+.usage-chart-title span {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.usage-chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin-top: 16px;
+}
+.usage-chart line {
+  stroke: var(--line);
+}
+.usage-chart text {
+  fill: var(--ink-soft);
+  font-size: 12px;
+}
+.usage-chart rect {
+  fill: var(--ink);
+}
+.usage-empty {
+  color: var(--ink-soft);
+  text-align: center;
+}
+.usage-community {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 24px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.usage-community > .shelves-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--brand-accent);
+}
+.usage-community h3 {
+  font-size: 20px;
+  margin: 16px 0;
+}
+.usage-reader-total strong {
+  display: block;
+  font-size: 48px;
+  line-height: 1.1;
+}
+.usage-verification progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--ink);
+}
+.usage-verification p {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.usage-community dl {
+  margin-bottom: 0;
+}
+.usage-community dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.usage-community dt {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.usage-community dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.usage-table {
+  margin-top: 16px;
+}
+.usage-table summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+}
+.usage-table-scroll {
+  overflow: auto;
+}
+.usage-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.usage-table :is(th, td) {
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.usage-table caption {
+  text-align: left;
+  padding-block: 12px;
+}
+.admin-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.admin-heading > div > .shelves-icon {
+  width: 44px;
+  height: 44px;
+  color: var(--brand-accent);
+}
+.admin-nav a {
+  gap: 8px;
+}
+.admin-overview a > .shelves-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--brand-accent);
+  flex-shrink: 0;
+}
+.admin-overview a {
+  background: var(--paper);
+  color: var(--ink);
+}
+.admin-overview {
+  gap: 8px;
+  border: 0;
+}
+.admin-overview a {
+  border: 0;
+  border-radius: 12px;
+}
+@media (max-width: 1000px) {
+  .usage-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .usage-community dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+}
+@media (max-width: 560px) {
+  .usage-community dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .usage-community {
+    padding: 20px;
+  }
+  .usage-heading {
+    align-items: start;
+  }
+  .usage-heading > .shelves-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .admin-overview a {
+    gap: 12px;
+    padding: 16px;
+  }
+  .admin-overview strong {
+    font-size: 28px;
+  }
+}

@@ -1,3 +1,4 @@
+import { Icon } from "./components";
 import { LanguageSelect } from "./LanguageSelect";
 import { useEffect, useState } from "react";
 import type { Book } from "../shared/types";
@@ -61,7 +62,7 @@ export function Catalog({
         <div className="collection-heading">
           <h2>Books and editions</h2>
           <a className="plain-link" href="#discover">
-            Discover more ↗
+            Discover more <Icon name="arrowUpRight" />
           </a>
         </div>
       ) : (

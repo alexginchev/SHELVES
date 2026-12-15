@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { User } from "../shared/types";
 import { api, json } from "./api";
-import { Dialog, ErrorMessage, Form } from "./components";
+import { Dialog, ErrorMessage, Form, Icon } from "./components";
 
 type Action = "password" | "sessions" | "delete";
 const titles = {
@@ -46,8 +46,10 @@ export function AccountSettings({
   return (
     <>
       <section className="view-panel account-settings">
-        <span className="section-kicker">YOUR ACCOUNT, YOUR CONTROL</span>
-        <h2>Keep your reading life secure.</h2>
+        <div className="settings-section-heading">
+          <Icon name="shield" />
+          <h2>Keep your reading life secure.</h2>
+        </div>
         {success ? <p role="status">{success}</p> : null}
         {!user ? (
           <>
@@ -77,10 +79,12 @@ export function AccountSettings({
             ) : (
               <dl className="account-details">
                 <div>
+                  <Icon name="mail" />
                   <dt>Email</dt>
                   <dd>{account.email}</dd>
                 </div>
                 <div>
+                  <Icon name="monitor" />
                   <dt>Active sessions</dt>
                   <dd>
                     {account.activeSessions} signed-in{" "}
@@ -91,53 +95,62 @@ export function AccountSettings({
               </dl>
             )}
             <div className="account-section">
-              <h3>Password</h3>
-              <p>
-                Use your current password to choose a new one. You’ll sign in
-                again on every device afterward.
-              </p>
-              <button
-                className="outline-btn"
-                onClick={() => {
-                  setSuccess("");
-                  setAction("password");
-                }}
-              >
-                Change password
-              </button>
+              <Icon name="lock" />
+              <div>
+                <h3>Password</h3>
+                <p>
+                  Use your current password to choose a new one. You’ll sign in
+                  again on every device afterward.
+                </p>
+                <button
+                  className="outline-btn"
+                  onClick={() => {
+                    setSuccess("");
+                    setAction("password");
+                  }}
+                >
+                  Change password
+                </button>
+              </div>
             </div>
             <div className="account-section">
-              <h3>Signed-in devices</h3>
-              <p>
-                Sign out every active session, including this browser. Your
-                books and notes stay saved.
-              </p>
-              <button
-                className="outline-btn"
-                onClick={() => {
-                  setSuccess("");
-                  setAction("sessions");
-                }}
-              >
-                Sign out all devices
-              </button>
+              <Icon name="monitor" />
+              <div>
+                <h3>Signed-in devices</h3>
+                <p>
+                  Sign out every active session, including this browser. Your
+                  books and notes stay saved.
+                </p>
+                <button
+                  className="outline-btn"
+                  onClick={() => {
+                    setSuccess("");
+                    setAction("sessions");
+                  }}
+                >
+                  Sign out all devices
+                </button>
+              </div>
             </div>
-            <div className="account-section">
-              <h3>Delete your account</h3>
-              <p>
-                Permanently remove your profile, library, notes, shelves, lists,
-                posts, reviews, comments, and social activity. This cannot be
-                undone.
-              </p>
-              <button
-                className="outline-btn"
-                onClick={() => {
-                  setSuccess("");
-                  setAction("delete");
-                }}
-              >
-                Delete account
-              </button>
+            <div className="account-section account-delete">
+              <Icon name="trash" />
+              <div>
+                <h3>Delete your account</h3>
+                <p>
+                  Permanently remove your profile, library, notes, shelves,
+                  lists, posts, reviews, comments, and social activity. This
+                  cannot be undone.
+                </p>
+                <button
+                  className="outline-btn"
+                  onClick={() => {
+                    setSuccess("");
+                    setAction("delete");
+                  }}
+                >
+                  Delete account
+                </button>
+              </div>
             </div>
           </>
         )}

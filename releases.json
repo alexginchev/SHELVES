@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.7.0",
+    "name": "A clearer reading space",
+    "date": "2026-12-15",
+    "changes": [
+      "Fixed the compressed sidebar so Readers to know and The Reading Edit stay aligned at full width.",
+      "Book previews now move into the hovered or keyboard-focused genre, returning to the first edition when inactive.",
+      "Kept homepage loading bounded to three cover previews per genre, with full articles loaded only when opened.",
+      "Replaced decorative character icons with a consistent set of theme-matched SVG icons.",
+      "Redesigned account settings with a live profile preview, visual reading goals, and clearer security and community controls.",
+      "Added administrator-only app statistics with 7-day and 30-day charts, community totals, and an accessible daily breakdown."
+    ]
+  },
+  {
     "version": "0.6.0",
     "name": "The December Reading Edit",
     "date": "2026-12-12",

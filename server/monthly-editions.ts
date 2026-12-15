@@ -181,8 +181,6 @@ export async function monthlyEditions(
   );
   const items = rows.map((row) => JSON.parse(row.payload) as MonthlyEdition);
   if (!options.preview) return { month, items };
-  const feature =
-    items.find((edition) => edition.genre === "fantasy") || items[0];
   return {
     month,
     items: items.map((edition) => ({
@@ -194,14 +192,11 @@ export async function monthlyEditions(
       article: [],
       sources: [],
       bookCount: edition.books.length,
-      books:
-        edition === feature
-          ? edition.books.slice(0, 3).map(({ book }) => ({
-              book: { ...book, description: "" },
-              reason: "",
-              sourceUrl: "",
-            }))
-          : [],
+      books: edition.books.slice(0, 3).map(({ book }) => ({
+        book: { ...book, description: "" },
+        reason: "",
+        sourceUrl: "",
+      })),
     })),
   };
 }

@@ -1,3 +1,4 @@
+import { Icon } from "./components";
 import { useEffect, useState } from "react";
 import type { User } from "../shared/types";
 import { api } from "./api";
@@ -9,13 +10,14 @@ import { AdminContent } from "./AdminContent";
 import { AdminMessages } from "./AdminMessages";
 import { ShelvesBadge } from "./ShelvesBadge";
 import "./admin.css";
+import { AdminUsagePanel } from "./AdminUsage";
 const tabs = [
-  ["admin", "Overview"],
-  ["moderation", "Reports"],
-  ["support-inbox", "Support"],
-  ["moderation-accounts", "Accounts"],
-  ["admin-content", "Content"],
-  ["admin-history", "Decision history"],
+  ["admin", "Overview", "chart"],
+  ["moderation", "Reports", "flag"],
+  ["support-inbox", "Support", "mail"],
+  ["moderation-accounts", "Accounts", "community"],
+  ["admin-content", "Content", "comment"],
+  ["admin-history", "Decision history", "clock"],
 ];
 export function AdminDashboard({
   user,
@@ -58,7 +60,7 @@ export function AdminDashboard({
     <div className="admin-workspace">
       <header className="admin-heading">
         <div>
-          <span className="section-kicker">SHELVES ADMINISTRATION</span>
+          <Icon name="shield" />
           <h2>Community care</h2>
         </div>
         <p>
@@ -66,52 +68,69 @@ export function AdminDashboard({
         </p>
       </header>
       <nav className="admin-nav" aria-label="Administration">
-        {tabs.map(([route, label]) => (
+        {tabs.map(([route, label, icon]) => (
           <a
             key={route}
             href={`#${route}`}
             aria-current={view === route ? "page" : undefined}
           >
+            <Icon name={icon} />
             {label}
           </a>
         ))}
       </nav>
       {view === "admin" && (
-        <section className="view-panel">
-          <div className="admin-section-heading">
-            <h2>Needs your attention</h2>
-            <button
-              className="plain-link"
-              onClick={() => setRevision((n) => n + 1)}
-            >
-              Refresh overview
-            </button>
-          </div>
-          <ErrorMessage message={error} />
-          {!overview && !error && <p role="status">Loading dashboard…</p>}
-          {overview && (
-            <div className="admin-overview">
-              {[
-                ["reports", "Open reports", "moderation"],
-                ["support", "Open support requests", "support-inbox"],
-                ["attention", "Emails to check", "admin-history"],
-                ["accounts", "Reader accounts", "moderation-accounts"],
-                ["banned", "Banned accounts", "moderation-accounts"],
-              ].map(([key, label, route]) => (
-                <a key={key} href={`#${route}`}>
-                  <strong>{overview[key]}</strong>
-                  <span>{label}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              ))}
+        <>
+          <section className="view-panel">
+            <div className="admin-section-heading">
+              <h2>Needs your attention</h2>
+              <button
+                className="plain-link"
+                onClick={() => setRevision((n) => n + 1)}
+              >
+                Refresh overview
+              </button>
             </div>
-          )}
-          <p className="admin-note">
-            Review each case, explain the decision, and follow its email status
-            in Decision history. Bans revoke active sessions and hide public
-            activity until access is restored.
-          </p>
-        </section>
+            <ErrorMessage message={error} />
+            {!overview && !error && <p role="status">Loading dashboard…</p>}
+            {overview && (
+              <div className="admin-overview">
+                {[
+                  ["reports", "Open reports", "moderation", "flag"],
+                  ["support", "Open support requests", "support-inbox", "mail"],
+                  ["attention", "Emails to check", "admin-history", "clock"],
+                  [
+                    "accounts",
+                    "Reader accounts",
+                    "moderation-accounts",
+                    "community",
+                  ],
+                  [
+                    "banned",
+                    "Banned accounts",
+                    "moderation-accounts",
+                    "shield",
+                  ],
+                ].map(([key, label, route, icon]) => (
+                  <a key={key} href={`#${route}`}>
+                    <Icon name={icon} />
+                    <strong>{overview[key]}</strong>
+                    <span>{label}</span>
+                    <span aria-hidden="true">
+                      <Icon name="arrowUpRight" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
+            <p className="admin-note">
+              Review each case, explain the decision, and follow its email
+              status in Decision history. Bans revoke active sessions and hide
+              public activity until access is restored.
+            </p>
+          </section>
+          <AdminUsagePanel revision={revision} />
+        </>
       )}
       {view === "moderation" && <AdminReports user={user} />}
       {view === "support-inbox" && <SupportInbox user={user} onAuth={onAuth} />}

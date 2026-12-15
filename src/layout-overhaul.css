@@ -1134,6 +1134,9 @@ body {
 .social-home .feed-column {
   gap: 18px;
 }
+.social-home > .right-rail {
+  grid-template-columns: minmax(0, 1fr);
+}
 .social-home .compose-card {
   padding: 16px 18px;
   background: var(--white);

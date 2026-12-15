@@ -197,7 +197,7 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     assert.equal(await page.locator(".welcome-card").count(), 0);
     assert.equal(
       await page
-        .getByRole("link", { name: "Choose reading preferences ↗" })
+        .getByRole("link", { name: "Choose reading preferences" })
         .count(),
       0,
     );
@@ -205,7 +205,10 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
       .getByRole("button", { name: "Create shelf", exact: true })
       .click();
     await page.getByLabel("Shelf name").fill("Favorites");
-    await page.getByRole("button", { name: "Create shelf ↗" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Create shelf", exact: true })
+      .click();
     await page.getByRole("dialog").waitFor({ state: "hidden" });
     await page
       .locator(".main-nav")
@@ -643,7 +646,10 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     await page
       .getByLabel("Password", { exact: true })
       .fill("A-secure-test-password");
-    await page.getByRole("button", { name: "Sign in ↗" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
     await page.getByRole("dialog").waitFor({ state: "hidden" });
     await page.goto(`${base}/#book/seed-overstory`);
     await page
@@ -1267,7 +1273,10 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     await page
       .getByLabel("Shelf name")
       .fill("Shelf 0 with a long title and room for favorite rereads");
-    await page.getByRole("button", { name: "Create shelf ↗" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Create shelf", exact: true })
+      .click();
     await page
       .getByRole("dialog")
       .getByText("You already have a shelf with that name.", { exact: true })
@@ -1391,7 +1400,8 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
         .getByLabel("Password", { exact: true })
         .fill("a-new-secure-password");
       await page
-        .getByRole("button", { name: "Sign in ↗", exact: true })
+        .getByRole("dialog")
+        .getByRole("button", { name: "Sign in", exact: true })
         .click();
       await page.getByRole("dialog").waitFor({ state: "hidden" });
       await page.goto(`${base}/#settings`);

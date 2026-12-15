@@ -21,6 +21,11 @@ export function MonthlyEditions({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const [revision, setRevision] = useState(0);
+  const [hoveredGenre, setHoveredGenre] = useState<string | null>(null);
+  const [focusedGenre, setFocusedGenre] = useState<string | null>(null);
+  const [previewInput, setPreviewInput] = useState<"pointer" | "focus">(
+    "pointer",
+  );
   const [params, setParams] = useState(() => location.hash.split("?")[1] || "");
   const heading = useRef<HTMLHeadingElement>(null);
   const previousSelection = useRef<string | null>(null);
@@ -91,8 +96,16 @@ export function MonthlyEditions({
   ) : null;
 
   if (variant === "rail") {
-    const featured =
-      data?.items.find((item) => item.genre === "fantasy") || data?.items[0];
+    const firstPublished = editorialGenres.find((genre) =>
+      data?.items.some((item) => item.genre === genre.id),
+    )?.id;
+    const preferred =
+      previewInput === "focus"
+        ? focusedGenre || hoveredGenre
+        : hoveredGenre || focusedGenre;
+    const previewGenre = data?.items.some((item) => item.genre === preferred)
+      ? preferred
+      : firstPublished;
     return (
       <section
         className="monthly-rail"
@@ -127,38 +140,25 @@ export function MonthlyEditions({
           </p>
         )}
         {retry}
-        {featured && (
-          <a
-            className="monthly-rail-feature"
-            href={`#home?edition=${featured.genre}&month=${featured.month}`}
-            aria-label={featured.title}
-          >
-            <div className="monthly-rail-feature-art" aria-hidden="true">
-              {featured.books.slice(0, 3).map(({ book }) => (
-                <Cover key={book.id} book={book} />
-              ))}
-            </div>
-            <div className="monthly-rail-feature-copy">
-              <span className="monthly-rail-kicker">
-                IN FOCUS /{" "}
-                {editorialGenres.find((g) => g.id === featured.genre)?.name}
-              </span>
-              <h3>{featured.title}</h3>
-              <span className="monthly-rail-feature-foot">
-                {featured.bookCount ?? featured.books.length} books to explore{" "}
-                <Icon name="arrowUpRight" />
-              </span>
-            </div>
-          </a>
-        )}
         {data && (
-          <div className="monthly-rail-genres">
+          <div
+            className="monthly-rail-genres"
+            onPointerLeave={() => setHoveredGenre(null)}
+            onBlur={(event) => {
+              if (
+                !event.currentTarget.contains(
+                  event.relatedTarget as Node | null,
+                )
+              )
+                setFocusedGenre(null);
+            }}
+          >
             {editorialGenres.map((genre) => {
               const item = data.items.find(
                 (edition) => edition.genre === genre.id,
               );
               const content = (
-                <>
+                <span className="monthly-rail-genre-heading">
                   <span className="monthly-rail-genre-copy">
                     <strong>{genre.name}</strong>
                     <small>
@@ -174,19 +174,56 @@ export function MonthlyEditions({
                       —
                     </span>
                   )}
-                </>
+                </span>
               );
               return item ? (
                 <a
                   key={genre.id}
                   className="monthly-rail-genre"
+                  data-genre={genre.id}
+                  data-preview-active={previewGenre === genre.id || undefined}
                   href={`#home?edition=${genre.id}&month=${item.month}`}
                   aria-label={`Read ${genre.name}: ${item.title}`}
+                  onPointerEnter={(event) => {
+                    if (
+                      event.pointerType === "mouse" ||
+                      event.pointerType === "pen"
+                    ) {
+                      setHoveredGenre(genre.id);
+                      setPreviewInput("pointer");
+                    }
+                  }}
+                  onFocus={() => {
+                    setFocusedGenre(genre.id);
+                    setPreviewInput("focus");
+                  }}
                 >
                   {content}
+                  {previewGenre === genre.id && (
+                    <div className="monthly-rail-feature" data-genre={genre.id}>
+                      <div
+                        className="monthly-rail-feature-art"
+                        aria-hidden="true"
+                      >
+                        {item.books.slice(0, 3).map(({ book }) => (
+                          <Cover key={book.id} book={book} />
+                        ))}
+                      </div>
+                      <div className="monthly-rail-feature-copy">
+                        <h3>{item.title}</h3>
+                        <span className="monthly-rail-feature-foot">
+                          {item.bookCount ?? item.books.length} books to explore
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </a>
               ) : (
-                <div key={genre.id} className="monthly-rail-genre is-pending">
+                <div
+                  key={genre.id}
+                  className="monthly-rail-genre is-pending"
+                  onPointerEnter={() => setHoveredGenre(null)}
+                >
                   {content}
                 </div>
               );
@@ -240,7 +277,7 @@ export function MonthlyEditions({
       {edition ? (
         <>
           <a className="monthly-edit-back" href="#home">
-            ← All genre editions
+            <Icon name="back" /> All genre editions
           </a>
           <div className="monthly-edit-byline">
             A Shelves reading edit · {edition.books.length} books · Refreshed

@@ -60,9 +60,7 @@ const { auditLayout } = require("./layout.cjs");
     await dialog
       .getByLabel("Password", { exact: true })
       .fill("test-password-long");
-    await dialog
-      .getByRole("button", { name: "Sign in ↗", exact: true })
-      .click();
+    await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
     await dialog.waitFor({ state: "hidden" });
     await page.setViewportSize({ width: 651, height: 603 });
     await page.goto(base + "/#shelves");

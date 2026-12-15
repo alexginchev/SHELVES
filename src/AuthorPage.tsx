@@ -1,3 +1,4 @@
+import { Icon } from "./components";
 import { useEffect, useRef, useState } from "react";
 import type { Book } from "../shared/types";
 import { api } from "./api";
@@ -139,7 +140,7 @@ export function AuthorPage({ onBook }: { onBook: (book: Book) => void }) {
               target="_blank"
               rel="noreferrer"
             >
-              Author information from Open Library ↗
+              Author information from Open Library <Icon name="arrowUpRight" />
             </a>
           ) : (
             <p>Books & editions in Shelves</p>

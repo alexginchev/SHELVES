@@ -151,7 +151,7 @@
   font-size: 39px;
   font-weight: 800;
   line-height: 0.96;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.03em;
 }
 .monthly-rail-heading h2 span {
   color: var(--brand-accent);
@@ -164,13 +164,14 @@
 }
 .monthly-rail-feature {
   display: block;
-  margin-block-end: 18px;
-  border: 1px solid var(--line);
+  margin-block-end: 16px;
   background: var(--paper-deep);
-  border-radius: 6px;
+  color: var(--ink);
+  border-radius: 12px;
   overflow: hidden;
 }
 .monthly-rail-feature-art {
+  display: block;
   position: relative;
   height: 150px;
   margin: 0 12px;
@@ -212,21 +213,20 @@
   line-height: 1.2;
 }
 .monthly-rail-feature-copy {
+  display: block;
   padding: 16px;
-}
-.monthly-rail-kicker {
-  color: var(--ink-soft);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 .monthly-rail-feature h3 {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.17;
-  margin: 9px 0 16px;
+  line-height: 1.2;
+  margin: 0 0 16px;
+  min-block-size: 3.6em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 .monthly-rail-feature-foot {
   display: flex;
@@ -245,13 +245,17 @@
   border-block-start: 1px solid var(--line);
 }
 .monthly-rail-genre {
+  display: block;
+  min-width: 0;
+  border-block-end: 1px solid var(--line);
+}
+.monthly-rail-genre-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   min-height: 70px;
   padding: 15px 0;
-  border-block-end: 1px solid var(--line);
 }
 .monthly-rail-genre-copy {
   min-width: 0;
@@ -292,7 +296,7 @@ a.monthly-rail-genre:hover svg {
   font-size: 37px;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.08em;
+  letter-spacing: -0.03em;
 }
 .monthly-rail-footer p {
   margin: 0;
@@ -403,11 +407,6 @@ a.monthly-rail-genre:hover svg {
   .monthly-rail-feature-art {
     margin: 12px;
     border-block-end: 0;
-  }
-  .monthly-rail-genres {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 24px;
   }
 }
 @media (max-width: 560px) {

@@ -1,0 +1,29 @@
+.shelves-icon {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+.app-dialog-close .shelves-icon,
+.top-search-clear .shelves-icon {
+  width: 18px;
+  height: 18px;
+}
+.cover-flower .shelves-icon {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  stroke-width: 1;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

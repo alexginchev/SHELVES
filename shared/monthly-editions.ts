@@ -39,7 +39,7 @@ export type MonthlyEdition = {
   publishedAt: number;
   sources: EditorialSource[];
   books: { book: Book; reason: string; sourceUrl: string }[];
-  /** Total when the homepage response includes only the feature's cover previews. */
+  /** Total when the homepage response includes only three cover previews per genre. */
   bookCount?: number;
 };
 export type MonthlyEditions = {

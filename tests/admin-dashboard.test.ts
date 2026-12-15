@@ -109,6 +109,7 @@ test("administrator dashboard: sole owner, private queues, email decisions, remo
     );
     for (const route of [
       "/admin/overview",
+      "/admin/usage",
       "/admin/messages",
       "/admin/content",
       "/admin/reports",
@@ -117,6 +118,22 @@ test("administrator dashboard: sole owner, private queues, email decisions, remo
     ]) {
       assert.equal((await call(route)).status, 401);
       assert.equal((await call(route, "GET", undefined, reader)).status, 403);
+    }
+    for (const days of ["0", "8", "365", "abc"])
+      assert.equal(
+        (await call(`/admin/usage?days=${days}`, "GET", undefined, admin))
+          .status,
+        400,
+      );
+    for (const days of [7, 30]) {
+      const usage = await call(
+        `/admin/usage?days=${days}`,
+        "GET",
+        undefined,
+        admin,
+      );
+      assert.equal(usage.status, 200);
+      assert.equal((await usage.json()).daily.length, days);
     }
     const ticket = await (
       await call("/support", "POST", {

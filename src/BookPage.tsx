@@ -113,11 +113,17 @@ export function PublicReviewDialog({
         <p className="local-note">Your review and rating will be public.</p>
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
-          {busy
-            ? "Publishing…"
-            : mine
-              ? "Save public review changes ↗"
-              : "Publish review ↗"}
+          {busy ? (
+            "Publishing…"
+          ) : mine ? (
+            <>
+              Save public review changes <Icon name="arrowUpRight" />
+            </>
+          ) : (
+            <>
+              Publish review <Icon name="arrowUpRight" />
+            </>
+          )}
         </button>
       </Form>
     </Dialog>
@@ -321,7 +327,7 @@ export function BookPage({
           Try again
         </button>
         <a className="plain-link" href="#discover">
-          Back to discovery ↗
+          Back to discovery <Icon name="arrowUpRight" />
         </a>
       </section>
     );
@@ -331,7 +337,7 @@ export function BookPage({
     <>
       <section className="view-panel book-page">
         <a className="plain-link book-page-back" href="#discover">
-          ← Discover books
+          <Icon name="back" /> Discover books
         </a>
         <div className="book-page-hero">
           <div className="book-page-cover">
@@ -375,7 +381,15 @@ export function BookPage({
             </p>
             <div className="book-page-actions">
               <button className="primary-btn" onClick={() => onRead(book)}>
-                {record ? "Update reading ↗" : "Add to my library ↗"}
+                {record ? (
+                  <>
+                    Update reading <Icon name="arrowUpRight" />
+                  </>
+                ) : (
+                  <>
+                    Add to my library <Icon name="arrowUpRight" />
+                  </>
+                )}
               </button>
               <button
                 className="book-page-icon-action"
@@ -429,7 +443,14 @@ export function BookPage({
                     className={`${number === series.position ? "current" : ""} ${finished ? "finished" : ""}`}
                   >
                     <span>
-                      {finished ? "✓" : number.toString().padStart(2, "0")}
+                      {finished ? (
+                        <>
+                          <Icon name="check" />
+                          <span className="sr-only">Finished</span>
+                        </>
+                      ) : (
+                        number.toString().padStart(2, "0")
+                      )}
                     </span>
                     <small>{title}</small>
                   </li>
@@ -489,14 +510,14 @@ export function BookPage({
                   {data.metadata.provider === "hardcover"
                     ? "Hardcover"
                     : "Google Books"}{" "}
-                  ↗
+                  <Icon name="arrowUpRight" />
                 </a>
                 <p>
                   <a
                     className="plain-link"
                     href={`#author?name=${encodeURIComponent(data.metadata.authors[0] || book.author)}&q=${encodeURIComponent(book.title)}`}
                   >
-                    Explore related editions ↗
+                    Explore related editions <Icon name="arrowUpRight" />
                   </a>
                 </p>
               </details>
@@ -508,7 +529,7 @@ export function BookPage({
                 target="_blank"
                 rel="noreferrer"
               >
-                Book data from Open Library ↗
+                Book data from Open Library <Icon name="arrowUpRight" />
               </a>
             ) : null}
           </aside>
@@ -698,7 +719,13 @@ export function BookPage({
             </p>
             <ErrorMessage message={dialogError} />
             <button className="primary-btn" disabled={busy}>
-              {busy ? "Adding…" : "Add note ↗"}
+              {busy ? (
+                "Adding…"
+              ) : (
+                <>
+                  Add note <Icon name="arrowUpRight" />
+                </>
+              )}
             </button>
           </Form>
         </Dialog>

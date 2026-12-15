@@ -52,6 +52,23 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     assert.equal(response.status(), 200);
     await page.reload();
     await page.getByRole("heading", { name: "Needs your attention" }).waitFor();
+    await page.locator(".usage-chart").waitFor();
+    const usage = await (
+      await context.request.get(base + "/api/admin/usage?days=7")
+    ).json();
+    assert.equal(
+      await page.locator(".usage-reader-total strong").textContent(),
+      usage.totals.readers.toLocaleString(),
+    );
+    await page.getByRole("button", { name: "30 days", exact: true }).click();
+    await page.locator(".usage-chart").waitFor();
+    await page.locator(".usage-table summary").click();
+    assert.equal(await page.locator(".usage-table tbody tr").count(), 30);
+    await page.getByRole("button", { name: /^Reading updates/ }).click();
+    await page
+      .getByRole("heading", { name: "Reading updates per day" })
+      .waitFor();
+    await page.locator(".usage-table summary").click();
     let checks = 0;
     async function inspect(label) {
       for (const width of [1440, 1024, 768, 390, 320]) {
@@ -74,6 +91,50 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     }
     await inspect("overview");
     await assertSurfaceContrast(page, ".admin-workspace .view-panel");
+    await page.route(
+      "**/api/admin/usage?days=7",
+      (r) =>
+        r.fulfill({
+          status: 503,
+          json: { error: "Statistics fixture unavailable" },
+        }),
+      { times: 1 },
+    );
+    await page.getByRole("button", { name: "7 days", exact: true }).click();
+    await page
+      .getByText("Statistics fixture unavailable", { exact: true })
+      .waitFor();
+    await page
+      .getByRole("button", { name: "Retry statistics", exact: true })
+      .click();
+    await page.locator(".usage-chart").waitFor();
+    await page.goto(base + "/#settings");
+    await page.locator(".profile-editor-preview").waitFor();
+    await inspect("settings");
+    await assertSurfaceContrast(page, ".settings-workspace .view-panel");
+    await page
+      .getByLabel("Your name", { exact: true })
+      .fill("A new reading name");
+    assert.equal(
+      await page.locator(".profile-editor-person h3").textContent(),
+      "A new reading name",
+    );
+    await page.getByRole("button", { name: "52 books", exact: true }).click();
+    assert.equal(await page.locator('input[name="goal"]').inputValue(), "52");
+    assert.equal(
+      await page
+        .getByRole("progressbar", { name: "Annual reading goal preview" })
+        .getAttribute("max"),
+      "52",
+    );
+    await page
+      .getByRole("button", { name: "Save profile", exact: true })
+      .click();
+    await page
+      .getByText("Your profile and goal are saved.", { exact: true })
+      .waitFor();
+    await page.goto(base + "/#admin");
+    await page.getByRole("heading", { name: "Needs your attention" }).waitFor();
     assert(
       await page
         .getByRole("img", { name: "Verified Shelves administrator" })

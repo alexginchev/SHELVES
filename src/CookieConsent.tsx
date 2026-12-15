@@ -1,3 +1,4 @@
+import { Icon } from "./components";
 import { useEffect, useState } from "react";
 import {
   readCookieChoice,
@@ -54,7 +55,10 @@ export function CookieConsent() {
           className="primary-btn"
           onClick={() => choose("region")}
         >
-          Use my region <span aria-hidden="true">↗</span>
+          Use my region{" "}
+          <span aria-hidden="true">
+            <Icon name="arrowUpRight" />
+          </span>
         </button>
         <button
           type="button"

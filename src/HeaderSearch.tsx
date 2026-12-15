@@ -168,7 +168,7 @@ export function HeaderSearch() {
               input.current?.focus();
             }}
           >
-            ×
+            <Icon name="close" />
           </button>
         )}
       </div>
@@ -236,7 +236,9 @@ export function HeaderSearch() {
                           <strong>{book.title}</strong>
                           <small>{book.author}</small>
                         </span>
-                        <span aria-hidden="true">↗</span>
+                        <span aria-hidden="true">
+                          <Icon name="arrowUpRight" />
+                        </span>
                       </a>
                     ))}
                   </div>

@@ -335,22 +335,32 @@ export function ProfileManagement({ user }: { user: User }) {
       className="view-panel profile-management"
       aria-labelledby="profile-management-title"
     >
-      <span className="section-kicker">YOUR CIRCLE, YOUR CHOICE</span>
-      <h2 id="profile-management-title">Community controls</h2>
+      <div className="settings-section-heading">
+        <Icon name="community" />
+        <h2 id="profile-management-title">Community controls</h2>
+      </div>
       <p className="view-intro">
         Manage the readers and conversations in your space.
       </p>
       <nav className="profile-management-links" aria-label="Profile management">
         <a href="#safety">
+          <Icon name="shield" />
           <strong>
-            Muted and blocked readers <span aria-hidden="true">↗</span>
+            Muted and blocked readers{" "}
+            <span aria-hidden="true">
+              <Icon name="arrowUpRight" />
+            </span>
           </strong>
           <span>Review your list and unmute or unblock accounts.</span>
         </a>
         {user.isAdmin ? (
           <a href="#admin">
+            <Icon name="chart" />
             <strong>
-              Admin dashboard <span aria-hidden="true">↗</span>
+              Admin dashboard{" "}
+              <span aria-hidden="true">
+                <Icon name="arrowUpRight" />
+              </span>
             </strong>
             <span>
               Review reports, support requests, accounts and community content.

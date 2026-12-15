@@ -1,3 +1,4 @@
+import "./icons.css";
 import { api } from "./api";
 import { RatingStars } from "./StarRating";
 import { CommentActions } from "./CommentActions";
@@ -15,6 +16,48 @@ import {
 import type { Book, Post, User, Comment } from "../shared/types";
 export function Icon({ name }: { name: string }) {
   const paths: Record<string, ReactNode> = {
+    chart: (
+      <>
+        <path d="M4 3v17h17M8 16v-5m5 5V7m5 9v-9" />
+      </>
+    ),
+    shield: (
+      <>
+        <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z" />
+        <path d="m8 12 3 3 5-6" />
+      </>
+    ),
+    target: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1" />
+      </>
+    ),
+    globe: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3a17 17 0 0 1 0 18 17 17 0 0 1 0-18Z" />
+      </>
+    ),
+    monitor: (
+      <>
+        <rect x="3" y="4" width="18" height="13" rx="2" />
+        <path d="M8 21h8m-4-4v4" />
+      </>
+    ),
+    calendar: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M7 3v4m10-4v4M3 11h18m-13 4h2m4 0h2" />
+      </>
+    ),
+    flower: (
+      <>
+        <path d="M12 9c-6-10-12 0-4 3-10 5 0 12 4 3 5 9 14 2 4-3 8-4 1-13-4-3Z" />
+        <circle cx="12" cy="12" r="2" />
+      </>
+    ),
     mail: (
       <>
         <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -136,6 +179,7 @@ export function Icon({ name }: { name: string }) {
   };
   return (
     <svg
+      className="shelves-icon"
       viewBox="0 0 24 24"
       aria-hidden="true"
       fill="none"
@@ -221,7 +265,7 @@ export function Dialog({
           onClick={requestClose}
           aria-label="Close dialog"
         >
-          ×
+          <Icon name="close" />
         </button>
       </div>
       {children}
@@ -284,7 +328,9 @@ export function PaperCover({
     >
       <span className="cover-small">A SHELVES PICK</span>
       <strong title={book.title}>{book.title.toUpperCase()}</strong>
-      <span className="cover-flower">✿</span>
+      <span className="cover-flower">
+        <Icon name="flower" />
+      </span>
       <small>{book.author.toUpperCase()}</small>
     </div>
   );
