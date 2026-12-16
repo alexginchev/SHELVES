@@ -47,7 +47,7 @@ export async function library(db: Store, userId: string): Promise<Reading[]> {
   const [rows, assignments] = await Promise.all([
     all<Book & Omit<Reading, "book" | "shelfIds"> & { details: string | null }>(
       db,
-      'SELECT b.*,m.details,r.book_id AS "bookId",r.status,r.page,r.rating,r.review,r.finished_at AS "finishedAt" FROM reading r JOIN books b ON b.id=r.book_id LEFT JOIN book_metadata m ON m.book_id=b.id WHERE r.user_id=? ORDER BY r.updated_at DESC',
+      'SELECT b.*,m.details,r.book_id AS "bookId",r.status,r.page,r.rating,r.share_rating AS "shareRating",r.review,r.finished_at AS "finishedAt" FROM reading r JOIN books b ON b.id=r.book_id LEFT JOIN book_metadata m ON m.book_id=b.id WHERE r.user_id=? ORDER BY r.updated_at DESC',
       userId,
     ),
     all<{ bookId: string; shelfId: string }>(
@@ -71,6 +71,7 @@ export async function library(db: Store, userId: string): Promise<Reading[]> {
     status,
     page,
     rating,
+    shareRating,
     review,
     finishedAt,
     details,
@@ -83,6 +84,7 @@ export async function library(db: Store, userId: string): Promise<Reading[]> {
       status,
       page,
       rating,
+      shareRating: Boolean(shareRating),
       review,
       finishedAt,
       book,
@@ -159,7 +161,7 @@ export async function saveReading(
       );
     }
     await tx.run(
-      `INSERT INTO reading (user_id,book_id,status,page,rating,review,finished_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,book_id) DO UPDATE SET status=excluded.status,page=excluded.page,rating=excluded.rating,review=excluded.review,finished_at=excluded.finished_at,updated_at=CURRENT_TIMESTAMP`,
+      `INSERT INTO reading (user_id,book_id,status,page,rating,review,finished_at,share_rating) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(user_id,book_id) DO UPDATE SET status=excluded.status,page=excluded.page,rating=excluded.rating,share_rating=excluded.share_rating,review=excluded.review,finished_at=excluded.finished_at,updated_at=CURRENT_TIMESTAMP`,
       userId,
       bookId,
       input.status,
@@ -167,6 +169,7 @@ export async function saveReading(
       input.rating,
       input.review,
       finished,
+      Number(!!input.shareRating && input.rating > 0),
     );
     await tx.run(
       "DELETE FROM shelf_books WHERE book_id=? AND shelf_id IN (SELECT id FROM shelves WHERE user_id=?)",
@@ -404,16 +407,31 @@ export async function feed(
 async function reviewScores(db: Store, ids: string[]) {
   const scores = new Map<string, BookSummary>();
   if (!ids.length) return scores;
-  const rows = await db.all<{ book_id: string; total: number; n: number }>(
-    `SELECT book_id,sum(rating) AS total,count(*) AS n FROM posts
-    WHERE kind='review' AND rating BETWEEN 1 AND 5 AND book_id IN (${ids.map(() => "?").join(",")})
-    GROUP BY book_id`,
+  // A published review takes precedence over that reader's shared library stars.
+  const slots = ids.map(() => "?").join(",");
+  const rows = await db.all<{
+    book_id: string;
+    total: number;
+    n: number;
+    reviews: number;
+  }>(
+    `WITH written AS (
+    SELECT book_id,user_id,rating FROM posts WHERE kind='review' AND rating BETWEEN 1 AND 5 AND book_id IN (${slots})
+  ), votes AS (
+    SELECT book_id,rating,1 AS written_count FROM written
+    UNION ALL
+    SELECT r.book_id,r.rating,0 FROM reading r WHERE r.share_rating=1 AND r.rating BETWEEN 1 AND 5 AND r.book_id IN (${slots})
+    AND NOT EXISTS (SELECT 1 FROM written w WHERE w.user_id=r.user_id AND w.book_id=r.book_id)
+  )
+  SELECT book_id,sum(rating) AS total,count(*) AS n,sum(written_count) AS reviews FROM votes GROUP BY book_id`,
+    ...ids,
     ...ids,
   );
   for (const row of rows)
     scores.set(row.book_id, {
       starTotal: row.total,
-      reviewCount: row.n,
+      reviewCount: row.reviews,
+      ratingCount: row.n,
       averageRating: row.total / row.n,
     });
   return scores;
@@ -439,6 +457,7 @@ export async function bookSummary(
       averageRating: null,
       reviewCount: 0,
       starTotal: 0,
+      ratingCount: 0,
     }
   );
 }

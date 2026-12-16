@@ -64,6 +64,7 @@ export async function recommendations(
   db: Store,
   userId = "",
   language = "",
+  existing: Recommendation[] = [],
 ): Promise<Recommendation[]> {
   const hidden = await hiddenReaders(db, userId);
   const preference = userId
@@ -204,10 +205,14 @@ export async function recommendations(
     ...identityKeys({ ...b, workId: metadata.get(b.id)?.workId || b.workId }),
     ...isbnIdentities(metadata.get(b.id) ?? null),
   ];
-  const seen = new Set([...excluded, ...favorites].flatMap(keys)),
+  const seen = new Set([...excluded, ...favorites, ...existing].flatMap(keys)),
     authorCounts = new Map<string, number>(),
     genreCounts = new Map<string, number>();
 
+  for (const book of existing) {
+    const author = identity(book.author);
+    authorCounts.set(author, (authorCounts.get(author) || 0) + 1);
+  }
   const readerHistory = userId
     ? await db.all<Book & { status: string }>(
         "SELECT b.*,r.status FROM reading r JOIN books b ON b.id=r.book_id WHERE r.user_id=?",
@@ -281,16 +286,21 @@ export async function recommendations(
   });
   // A cold start can use complete, covered novels imported from the catalogues.
   // Keep local unverified imports out of this pool; the starter books remain safe defaults.
-  const pool = relevantCandidates.length
-    ? relevantCandidates
-    : candidates.filter(
-        (book) =>
-          (book.id.startsWith("seed-") ||
-            (/^(?:gb|hc)_/.test(book.id) && !!book.cover)) &&
-          eligible(book) &&
-          pleasantFit(book),
-      );
-  const result: Recommendation[] = [];
+  const pool =
+    relevantCandidates.length && !existing.length
+      ? relevantCandidates
+      : candidates.filter(
+          (book) =>
+            (book.id.startsWith("seed-") ||
+              (/^(?:gb|hc)_/.test(book.id) && !!book.cover)) &&
+            (!existing.length ||
+              (book.authorAffinity >= 0 &&
+                book.genreAffinity >= 0 &&
+                !negativeTheme.has(book.id))) &&
+            eligible(book) &&
+            pleasantFit(book),
+        );
+  const result: Recommendation[] = [...existing];
   const day = Math.floor(Date.now() / 86400000);
   const scoreOf = (book: Candidate) =>
     Number(book.score) +
@@ -323,7 +333,7 @@ export async function recommendations(
   }
   const rank = (book: Candidate) =>
     scoreOf(book) - (genreCounts.get(book.genre) || 0) * 0.5;
-  while (remaining.length && result.length < 24) {
+  while (remaining.length && result.length < (existing.length ? 4 : 24)) {
     // A small diversity penalty preserves strong matches while letting other genres surface.
     remaining.sort((a, b) => rank(b) - rank(a));
     const candidate = remaining.shift()!;

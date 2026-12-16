@@ -554,6 +554,25 @@ export function createApp(db: Store) {
     await saveReading(db, me.id, id(req), readingSchema.parse(req.body));
     res.json({ items: await library(db, me.id) });
   });
+  app.patch("/api/library/:id/stars", async (req, res) => {
+    const me = user(res);
+    const { rating, share } = z
+      .object({ rating: z.number().int().min(1).max(5), share: z.boolean() })
+      .parse(req.body);
+    const result = await db.run(
+      "UPDATE reading SET share_rating=? WHERE user_id=? AND book_id=? AND rating=?",
+      Number(share),
+      me.id,
+      id(req),
+      rating,
+    );
+    if (!result.changes)
+      throw new ApiError(
+        409,
+        "Your rating changed. Refresh the book and try again.",
+      );
+    res.status(204).end();
+  });
   app.delete("/api/library/:id", async (req, res) => {
     await removeReading(db, user(res).id, id(req));
     res.status(204).end();

@@ -1,3 +1,4 @@
+import { recommendationsWithStatus } from "../server/recommendation-pool.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { testDatabase } from "./database.ts";
@@ -171,6 +172,11 @@ test("Groq proposals become verified Google editions, with duplicates, later vol
     assert.equal(cached?.status, "ready");
     assert.equal(groqCalls, 2);
     assert(googleCalls >= 4);
+    const shelf = await recommendationsWithStatus(db, "ai-reader", "en");
+    assert.equal(shelf.items.length, 4);
+    assert.deepEqual(shelf.items.slice(0, 2), cached?.items);
+    assert.equal(new Set(shelf.items.map((b) => b.title)).size, 4);
+    assert(!shelf.items.some((b) => b.title === "Piranesi"));
     // The provider keeps proposing The Starless Sea. Never replace a pair
     // of verified picks with just that repeated title.
     await db.run(

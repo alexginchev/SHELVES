@@ -46,6 +46,7 @@ export const readingSchema = z.object({
   status: statusSchema,
   page: z.number().int().min(0).max(50000),
   rating: z.number().int().min(0).max(5),
+  shareRating: z.boolean().optional(),
   review: z.string().trim().max(4000),
   shelfIds: z.array(z.string().uuid()).max(50),
 });
@@ -138,6 +139,7 @@ export type Reading = {
   status: ReadingStatus;
   page: number;
   rating: number;
+  shareRating?: boolean;
   review: string;
   finishedAt: string | null;
   shelfIds: string[];
@@ -171,6 +173,7 @@ export type Post = {
 };
 export type BookSummary = {
   starTotal: number;
+  ratingCount: number;
   averageRating: number | null;
   reviewCount: number;
 };

@@ -98,12 +98,12 @@ export function RatingStars({
 }
 
 export function PublicScore({ score }: { score?: BookSummary }) {
-  if (!score?.reviewCount || score.averageRating === null) return null;
+  if (!score?.ratingCount || score.averageRating === null) return null;
   return (
     <span className="public-score">
       <RatingStars rating={score.averageRating} />
       <b>{score.averageRating.toFixed(1)}</b>
-      <span>({score.reviewCount})</span>
+      <span>({score.ratingCount})</span>
     </span>
   );
 }

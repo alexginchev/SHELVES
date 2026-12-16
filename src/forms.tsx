@@ -396,6 +396,7 @@ export function BookDialog({
           status: d.get("status"),
           page: Number(d.get("page")),
           rating: Number(d.get("rating")),
+          shareRating: d.has("shareRating"),
           review: d.get("review"),
           shelfIds: d.getAll("shelf"),
         }),
@@ -444,6 +445,18 @@ export function BookDialog({
           </select>
         </label>
         <StarRatingInput initial={record?.rating || 0} disabled={busy} />
+        <label className="shelf-check">
+          <input
+            type="checkbox"
+            name="shareRating"
+            defaultChecked={record?.shareRating && record.bookId === book.id}
+          />
+          Include my stars in the public score
+        </label>
+        <p className="local-note">
+          Your notes stay private. A published review takes priority so your
+          vote counts once.
+        </p>
         <label>
           Page reached
           <input
@@ -476,7 +489,9 @@ export function BookDialog({
             {s.name}
           </label>
         ))}
-        <p className="local-note">Only you can see this reading record.</p>
+        <p className="local-note">
+          Your notes, progress and shelves stay private.
+        </p>
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
           {busy ? (

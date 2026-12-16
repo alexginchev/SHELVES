@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.2",
+    "name": "Share Your Stars",
+    "date": "2026-12-16",
+    "changes": [
+      "Include your stars in a book’s public score without writing a review. Your notes stay private. Short recommendation shelves now draw on more catalogue picks, and Follow buttons stay aligned."
+    ]
+  },
+  {
     "version": "0.8.1",
     "name": "Stars from Readers",
     "date": "2026-12-16",

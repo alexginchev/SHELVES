@@ -2357,3 +2357,33 @@ body {
 .preview-body .notification-item.unread {
   box-shadow: inset 3px 0 var(--sage);
 }
+
+/* Follow and Following share a column even on the narrow desktop rail. */
+.people-card .person-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.people-card .person-info {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.people-card .follow-btn {
+  min-width: 76px;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+.saved-stars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: -6px 0 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.saved-stars .plain-link {
+  min-height: 36px;
+  color: var(--brand-accent);
+}

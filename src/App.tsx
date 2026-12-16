@@ -1883,7 +1883,8 @@ export function App() {
                         </strong>
                       </a>
                       <small>@{r.username}</small>
-                      {r.reason ? (
+                      {r.reason &&
+                      r.reason !== "Explore their reading corner" ? (
                         <small className="reader-match">{r.reason}</small>
                       ) : null}
                     </div>

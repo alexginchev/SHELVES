@@ -674,6 +674,17 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
         "Be the first",
       ),
     );
+    await page.getByRole("button", { name: "Share stars only" }).click();
+    await page
+      .locator(".community-score")
+      .getByText("5 stars from 1 public rating")
+      .waitFor();
+    await page.reload();
+    await page.getByRole("button", { name: "Make stars private" }).click();
+    await page
+      .locator(".community-score")
+      .getByText(/Be the first/)
+      .waitFor();
     await page
       .getByRole("button", { name: "Write a public review", exact: true })
       .click();

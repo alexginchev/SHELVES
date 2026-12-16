@@ -248,6 +248,25 @@ export function BookPage({
     await onChanged();
     await load();
   };
+  async function shareStars(saved: Reading) {
+    setBusy(true);
+    setError("");
+    try {
+      await api(
+        `/library/${saved.bookId}/stars`,
+        json("PATCH", { rating: saved.rating, share: !saved.shareRating }),
+      );
+      await changed();
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Could not change your rating visibility.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   async function like(post: Post) {
     if (!user) {
       onAuth();
@@ -373,14 +392,44 @@ export function BookPage({
                   <span>
                     {summary.starTotal}{" "}
                     {summary.starTotal === 1 ? "star" : "stars"} from{" "}
-                    {summary.reviewCount} public{" "}
-                    {summary.reviewCount === 1 ? "review" : "reviews"}
+                    {summary.ratingCount} public{" "}
+                    {summary.ratingCount === summary.reviewCount
+                      ? summary.ratingCount === 1
+                        ? "review"
+                        : "reviews"
+                      : summary.ratingCount === 1
+                        ? "rating"
+                        : "ratings"}
                   </span>
                 </>
               ) : (
-                <span>Be the first to leave a public review.</span>
+                <span>Be the first to share a public rating.</span>
               )}
             </p>
+            {record?.rating &&
+            record.bookId === book.id &&
+            !reviews.mine &&
+            !reviews.busy &&
+            !reviews.error ? (
+              <div className="saved-stars">
+                <span>
+                  Your {record.rating}/5 rating is{" "}
+                  {record.shareRating
+                    ? "included in the public score"
+                    : "private"}
+                  .
+                </span>
+                <button
+                  className="plain-link"
+                  disabled={busy}
+                  onClick={() => void shareStars(record)}
+                >
+                  {record.shareRating
+                    ? "Make stars private"
+                    : "Share stars only"}
+                </button>
+              </div>
+            ) : null}
             <div className="book-page-actions">
               <button className="primary-btn" onClick={() => onRead(book)}>
                 {record ? (

@@ -198,9 +198,17 @@ export async function recommendationsWithStatus(
 ) {
   const preferred = language || "en";
   const ai = userId ? await aiRecommendations(db, userId, preferred) : null;
+  const initial = ai?.items.length
+    ? ai.items
+    : await catalogueRecommendations(db, userId, preferred);
+  // Fill the four display slots without repeating a work, ignoring a pass,
+  // or unlocking a sequel. Keep verified picks first.
+  const items =
+    userId && initial.length && initial.length < 4
+      ? await recommendations(db, userId, preferred, initial)
+      : initial;
   if (ai?.items.length)
-    return { items: ai.items, source: "groq" as const, status: ai.status };
-  const items = await catalogueRecommendations(db, userId, preferred);
+    return { items, source: "groq" as const, status: ai.status };
   return {
     items,
     source: "shelves" as const,

@@ -773,8 +773,28 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
         averageRating: null,
         starTotal: 0,
         reviewCount: 0,
+        ratingCount: 0,
       },
     );
+    const stars = (share: boolean, cookie = a.cookie, rating = 5) =>
+      req("/library/seed-garden/stars", "PATCH", { share, rating }, cookie);
+    assert.equal((await stars(true, b.cookie)).status, 409);
+    assert.equal((await stars(true, a.cookie, 2)).status, 409);
+    assert.equal((await stars(true)).status, 204);
+    assert.deepEqual(await bookSummary(db, "seed-garden"), {
+      starTotal: 5,
+      ratingCount: 1,
+      reviewCount: 0,
+      averageRating: 5,
+    });
+    assert(
+      !(await (await req("/books/seed-garden?cached=1")).text()).includes(
+        "Private words",
+      ),
+    );
+    assert.equal((await stars(false)).status, 204);
+    assert.equal((await bookSummary(db, "seed-garden")).ratingCount, 0);
+    assert.equal((await stars(true)).status, 204);
     const review = {
       body: "Public words contain a plot detail",
       rating: 5,
@@ -823,6 +843,7 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
         averageRating: 3,
         starTotal: 3,
         reviewCount: 1,
+        ratingCount: 1,
       },
     );
     await req(
@@ -837,6 +858,7 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
         averageRating: 4,
         starTotal: 8,
         reviewCount: 2,
+        ratingCount: 2,
       },
     );
     assert.deepEqual(
@@ -844,7 +866,12 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
       [
         {
           id: "seed-garden",
-          publicScore: { averageRating: 4, reviewCount: 2, starTotal: 8 },
+          publicScore: {
+            averageRating: 4,
+            reviewCount: 2,
+            ratingCount: 2,
+            starTotal: 8,
+          },
         },
         { id: "unrated" },
       ],
@@ -879,6 +906,7 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
       ).status,
       400,
     );
+    assert.equal((await stars(false)).status, 204);
     await req(`/posts/${firstId}/like`, "PUT", undefined, b.cookie);
     await req(
       `/posts/${firstId}/comments`,
@@ -896,6 +924,7 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
         averageRating: 5,
         starTotal: 5,
         reviewCount: 1,
+        ratingCount: 1,
       },
     );
     assert.equal(
