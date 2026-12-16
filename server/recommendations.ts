@@ -7,7 +7,13 @@ import type { BookMetadata } from "../shared/book-metadata.ts";
 import { hiddenReaders } from "./social-safety.ts";
 import type { Store } from "./store.ts";
 import type { Book, Recommendation } from "../shared/types.ts";
-import { workIdentity, seriesPosition } from "../shared/book-identity.ts";
+import {
+  identityKeys,
+  isbnIdentities,
+  seriesProgress,
+  seriesReady,
+} from "./recommendation-identity.ts";
+import { workIdentity } from "../shared/book-identity.ts";
 
 type Candidate = Book & {
   score: number;
@@ -19,10 +25,9 @@ type Candidate = Book & {
 };
 const identity = (text: string) =>
   text.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
-// Stable for one day and one reader: reloading does not shuffle the shelf,
-// while equally scored books do not occupy the same slots forever.
-function dailyOrder(book: Book, userId: string, day: number) {
-  const value = `${userId}:${day}:${book.id}`;
+// Seed each reader's rotation independently.
+function readerOrder(book: Book, userId: string) {
+  const value = `${userId}:${book.id}`;
   let hash = 2166136261;
   for (const character of value)
     hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
@@ -188,32 +193,23 @@ export async function recommendations(
       ...book,
       workId: metadata.get(book.id)?.workId || book.workId,
     });
-  const seen = new Set([...excluded, ...favorites].map(workKey)),
+  const keys = (b: Book) => [
+    ...identityKeys({ ...b, workId: metadata.get(b.id)?.workId || b.workId }),
+    ...isbnIdentities(metadata.get(b.id) ?? null),
+  ];
+  const seen = new Set([...excluded, ...favorites].flatMap(keys)),
     authorCounts = new Map<string, number>(),
     genreCounts = new Map<string, number>();
-  const completedSeries = new Map<string, number>();
+
   const readerHistory = userId
     ? await db.all<Book & { status: string }>(
         "SELECT b.*,r.status FROM reading r JOIN books b ON b.id=r.book_id WHERE r.user_id=?",
         userId,
       )
     : [];
-  for (const book of readerHistory) {
-    const series = seriesPosition(book);
-    if (series && series.position > 0 && book.status === "Finished")
-      completedSeries.set(
-        series.series,
-        Math.max(completedSeries.get(series.series) || 0, series.position),
-      );
-  }
-  const seriesReady = (book: Book) => {
-    const series = seriesPosition(book);
-    return (
-      !series ||
-      (series.position > 0 &&
-        series.position <= (completedSeries.get(series.series) || 0) + 1)
-    );
-  };
+  const completedSeries = seriesProgress(readerHistory);
+  const eligible = (book: Book) =>
+    seriesReady(book, completedSeries) && !keys(book).some((k) => seen.has(k));
   const liked = userId
     ? await db.all<Book>(
         `SELECT b.* FROM books b WHERE EXISTS
@@ -270,10 +266,9 @@ export async function recommendations(
       (book.id.startsWith("seed-") ? "en" : "")) === language;
   const relevantCandidates = candidates.filter((b) => {
     if (
-      seen.has(workKey(b)) ||
+      !eligible(b) ||
       b.authorAffinity < 0 ||
       !pleasantFit(b) ||
-      !seriesReady(b) ||
       !matchesLanguage(b)
     )
       return false;
@@ -289,35 +284,52 @@ export async function recommendations(
   });
   // A cold start can use complete, covered novels imported from the catalogues.
   // Keep local unverified imports out of this pool; the starter books remain safe defaults.
-  const remaining = relevantCandidates.length
+  const pool = relevantCandidates.length
     ? relevantCandidates
     : candidates.filter(
         (book) =>
           (book.id.startsWith("seed-") ||
             (/^(?:gb|hc)_/.test(book.id) && !!book.cover)) &&
-          !seen.has(workKey(book)) &&
+          eligible(book) &&
           pleasantFit(book) &&
-          seriesReady(book) &&
           matchesLanguage(book),
       );
   const result: Recommendation[] = [];
   const day = Math.floor(Date.now() / 86400000);
-  const rank = (book: Candidate) =>
-    book.score +
+  const scoreOf = (book: Candidate) =>
+    Number(book.score) +
     (themeMatch.get(book.id)?.strength || 0) -
-    (negativeTheme.get(book.id) || 0) -
-    (genreCounts.get(book.genre) || 0) * 0.5 +
-    // Rotate close matches across days without outweighing strong taste evidence.
-    (dailyOrder(book, userId, day) % 1000) / 700;
+    (negativeTheme.get(book.id) || 0);
+  // Pick a representative before rotating, so extra editions never buy extra slots.
+  const remaining: Candidate[] = [];
+  const groups = new Map<number, Candidate[]>();
+  pool.sort(
+    (a, b) =>
+      scoreOf(b) - scoreOf(a) ||
+      Number(!!metadata.get(b.id)?.workId) -
+        Number(!!metadata.get(a.id)?.workId) ||
+      readerOrder(a, userId) - readerOrder(b, userId),
+  );
+  for (const candidate of pool) {
+    const aliases = keys(candidate);
+    if (aliases.some((k) => seen.has(k))) continue;
+    aliases.forEach((k) => seen.add(k));
+    const score = scoreOf(candidate);
+    const group = groups.get(score) ?? [];
+    group.push(candidate);
+    groups.set(score, group);
+  }
+  // Move one shelf of equally good matches per day, keeping stronger signals first.
+  for (const group of groups.values()) {
+    const step = Math.min(5, Math.floor(group.length / 2));
+    const offset = (day * step) % group.length;
+    remaining.push(...group.slice(offset), ...group.slice(0, offset));
+  }
+  const rank = (book: Candidate) =>
+    scoreOf(book) - (genreCounts.get(book.genre) || 0) * 0.5;
   while (remaining.length && result.length < 24) {
     // A small diversity penalty preserves strong matches while letting other genres surface.
-    remaining.sort(
-      (a, b) =>
-        rank(b) - rank(a) ||
-        dailyOrder(a, userId, day) - dailyOrder(b, userId, day) ||
-        a.title.localeCompare(b.title) ||
-        a.id.localeCompare(b.id),
-    );
+    remaining.sort((a, b) => rank(b) - rank(a));
     const candidate = remaining.shift()!;
     const {
       score,
@@ -328,14 +340,9 @@ export async function recommendations(
       peers,
       ...book
     } = candidate;
-    const author = identity(book.author),
-      key = workKey(book);
-    if (
-      seen.has(key) ||
-      (author !== "unknown author" && (authorCounts.get(author) || 0) >= 2)
-    )
+    const author = identity(book.author);
+    if (author !== "unknown author" && (authorCounts.get(author) || 0) >= 2)
       continue;
-    seen.add(key);
     authorCounts.set(author, (authorCounts.get(author) || 0) + 1);
     genreCounts.set(book.genre, (genreCounts.get(book.genre) || 0) + 1);
     const favoriteAuthor = favorites.find(

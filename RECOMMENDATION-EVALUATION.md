@@ -1,9 +1,8 @@
 # Recommendation evaluation — first repeatable baseline
 
-Run `npm run evaluate:recommendations` to score two fixed synthetic readers against
+Run `npm run evaluate:recommendations` to score four fixed synthetic readers against
 the real Shelves catalogue recommender. The fixtures live in
-`tests/recommendation-evaluation.test.ts`; they never read real accounts or call
-Groq, Google Books or Supabase. `npm test` includes the safety assertions.
+`tests/recommendation-evaluation.test.ts`; the default run uses in-memory SQLite with no real accounts or provider requests. `npm test` includes the safety assertions.
 
 The report prints the first five titles, number actually shown, precision at five,
 relevant share of shown titles, duplicate works, already-read works, wrong-language
@@ -20,6 +19,12 @@ consented reader taste cases, richer candidate sets, and human relevance labels
 before changing weights or claiming a quality improvement. Record actual visible
 impressions and More/Pass outcomes with a privacy design before using behavioral
 metrics.
+
+## English and Bulgarian regression cases
+
+Two larger mystery profiles each have ten equally strong matches, a weaker genre match, an unlinked duplicate, a finished book without its work ID, a later volume and an edition in the other language. Before the fix each returned both copies. On the fixed December 1–2 dates the top five in both languages contained five relevant works, with five new works the next day. Refreshing on the same day preserved order. Separate tests check out-of-order finishes and incomplete volumes in both languages.
+
+Rotation applies within tied catalogue scores. Small pools, stronger matches and verified AI suggestions may recur. English fallback remains available when the preferred edition is unavailable.
 
 ## Work identity review
 

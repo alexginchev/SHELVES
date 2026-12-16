@@ -18,8 +18,10 @@ const emptyInbox: NotificationInbox = {
 export function Notifications({
   revision,
   onChanged,
+  closePreview,
 }: {
   revision: number;
+  closePreview?: () => void;
   onChanged: () => Promise<void>;
 }) {
   const [error, setError] = useState(""),
@@ -41,11 +43,13 @@ export function Notifications({
         { method: item ? "PATCH" : "POST" },
       );
       await onChanged();
-      if (open && item)
+      if (open && item) {
+        closePreview?.();
         location.hash =
           item.kind === "follow"
             ? `reader/${item.actorId}`
             : `post/${item.postId}`;
+      }
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not update notifications.",
@@ -54,7 +58,85 @@ export function Notifications({
       setBusy(false);
     }
   }
-  const items = inbox.items;
+  const items = closePreview ? inbox.items.slice(0, 5) : inbox.items;
+  const list = (
+    <div className="notification-list">
+      {items.map((item) => (
+        <article
+          className={`notification-item ${item.readAt ? "" : "unread"}`}
+          key={item.id}
+        >
+          <Avatar name={item.displayName} />
+          <div className="notification-content">
+            <a
+              className="reader-link"
+              href={
+                item.kind === "follow"
+                  ? `#reader/${item.actorId}`
+                  : `#post/${item.postId}`
+              }
+              onClick={(e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                  e.preventDefault();
+                  void read(item, true);
+                }
+              }}
+            >
+              <strong>{item.displayName}</strong>{" "}
+              {item.kind === "follow"
+                ? "started following you."
+                : item.kind === "like"
+                  ? "appreciated your post."
+                  : "left a note on your post."}
+            </a>
+            <small>
+              {new Date(
+                item.createdAt.includes("T")
+                  ? item.createdAt
+                  : item.createdAt.replace(" ", "T") + "Z",
+              ).toLocaleString(undefined, {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+              })}
+              {item.readAt ? "" : " · Unread"}
+            </small>
+          </div>
+          {!closePreview && !item.readAt ? (
+            <button
+              className="plain-link"
+              disabled={busy || inbox.busy}
+              onClick={() => void read(item)}
+            >
+              Mark read
+            </button>
+          ) : null}
+        </article>
+      ))}
+    </div>
+  );
+  if (closePreview)
+    return (
+      <div className="preview-body">
+        <ErrorMessage message={error || inbox.error} />
+        {inbox.error ? (
+          <button className="plain-link" onClick={() => setRetry((r) => r + 1)}>
+            Try again
+          </button>
+        ) : null}
+        {items.length ? (
+          list
+        ) : !inbox.error ? (
+          <p role="status">
+            {inbox.busy
+              ? "Loading activity…"
+              : "No activity yet. New followers, notes and appreciations will appear here."}
+          </p>
+        ) : null}
+      </div>
+    );
   return (
     <section className="view-panel">
       <span className="section-kicker">FROM YOUR READING CIRCLE</span>
@@ -103,63 +185,10 @@ export function Notifications({
       {
         <>
           <p className="search-source">
-            {inbox.unread} unread · {inbox.items.length} notifications loaded
+            {inbox.unread} unread · {inbox.items.length}{" "}
+            {inbox.items.length === 1 ? "notification" : "notifications"} loaded
           </p>
-          <div className="notification-list">
-            {items.map((item) => (
-              <article
-                className={`notification-item ${item.readAt ? "" : "unread"}`}
-                key={item.id}
-              >
-                <Avatar name={item.displayName} />
-                <div className="notification-content">
-                  <a
-                    className="reader-link"
-                    href={
-                      item.kind === "follow"
-                        ? `#reader/${item.actorId}`
-                        : `#post/${item.postId}`
-                    }
-                    onClick={(e) => {
-                      if (
-                        !e.ctrlKey &&
-                        !e.metaKey &&
-                        !e.shiftKey &&
-                        e.button === 0
-                      ) {
-                        e.preventDefault();
-                        void read(item, true);
-                      }
-                    }}
-                  >
-                    <strong>{item.displayName}</strong>{" "}
-                    {item.kind === "follow"
-                      ? "started following you."
-                      : item.kind === "like"
-                        ? "appreciated your post."
-                        : "left a note on your post."}
-                  </a>
-                  <small>
-                    {new Date(
-                      item.createdAt.includes("T")
-                        ? item.createdAt
-                        : item.createdAt.replace(" ", "T") + "Z",
-                    ).toLocaleString()}
-                    {item.readAt ? "" : " · Unread"}
-                  </small>
-                </div>
-                {!item.readAt ? (
-                  <button
-                    className="plain-link"
-                    disabled={busy || inbox.busy}
-                    onClick={() => void read(item)}
-                  >
-                    Mark read
-                  </button>
-                ) : null}
-              </article>
-            ))}
-          </div>
+          {list}
           <ActivityMore
             activity={inbox}
             moreLabel="Load older notifications"

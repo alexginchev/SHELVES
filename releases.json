@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.0",
+    "name": "Next on Your Shelf",
+    "date": "2026-12-16",
+    "changes": [
+      "Find fresh picks among equally strong matches, see fewer repeated editions and follow numbered series in order. Preview recent activity from the bell and open All notifications for your full inbox."
+    ]
+  },
+  {
     "version": "0.7.0",
     "name": "A clearer reading space",
     "date": "2026-12-15",

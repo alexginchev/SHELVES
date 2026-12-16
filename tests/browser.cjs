@@ -547,6 +547,16 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     await page
       .getByRole("button", { name: "Notifications, 3 unread", exact: true })
       .click();
+    const preview = page.locator("#notification-preview");
+    await preview.locator(".notification-item").first().waitFor();
+    assert(!page.url().includes("#notifications"));
+    await auditLayout(page, "bell preview desktop");
+    await page.screenshot({ path: "test-results/bell-desktop.png" });
+    await page.keyboard.press("Escape");
+    await preview.waitFor({ state: "hidden" });
+    await page.locator(".notification-bell").click();
+    await preview.getByRole("link", { name: "All notifications" }).click();
+    await page.waitForURL(/#notifications$/);
     await page.locator(".notification-item").first().waitFor();
     assert.equal(await page.locator(".notification-item.unread").count(), 3);
     await auditLayout(page, "notification inbox desktop");
@@ -566,6 +576,10 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     await page
       .getByRole("button", { name: "Notifications, 2 unread", exact: true })
       .click();
+    await preview.locator(".notification-item").first().waitFor();
+    await auditLayout(page, "bell preview 320px");
+    await page.screenshot({ path: "test-results/bell-mobile.png" });
+    await preview.getByRole("link", { name: "All notifications" }).click();
     await page.getByRole("button", { name: "Mark all as read" }).click();
     await page
       .getByRole("button", { name: "Notifications, 0 unread", exact: true })

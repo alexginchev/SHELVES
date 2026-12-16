@@ -43,15 +43,17 @@ export function seriesPosition(book: Pick<Book, "title" | "author">) {
       return { series: "acotar", position: 0 };
   }
   // Only use explicit numbering; inferring order from a shared author is unsafe.
-  const numbered = /^(.*?)\s+(?:book|volume|#)\s*(\d{1,2})(?:\b|$)/i.exec(
-    book.title,
-  );
-  return numbered
-    ? {
-        series: clean(numbered[1]) + "\0" + clean(book.author),
-        position: Number(numbered[2]),
-      }
-    : null;
+  // Catalogue titles may put the series in brackets after an individual title.
+  const title = book.title.normalize("NFKC").trim();
+  const numbered =
+    /(?:^|[(\[])([^()[\]]+?)[\s,:–-]+(?:book|volume|vol\.?|книга|том|#)\s*#?\s*(\d{1,2})(?![\p{L}\d]|[.,]\d)/iu.exec(
+      title,
+    );
+  if (!numbered) return null;
+  return {
+    series: clean(numbered[1]) + "\0" + clean(book.author),
+    position: Number(numbered[2]),
+  };
 }
 export function workIdentity(
   book: Pick<Book, "title" | "author" | "workId"> & {

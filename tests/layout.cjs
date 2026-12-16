@@ -13,7 +13,7 @@ async function auditLayout(page, label) {
     if (document.documentElement.scrollWidth > innerWidth + 1)
       issues.push("page overflows viewport");
     const boxes =
-      ".view-panel,.post-card,.book-tile,.rail-card,.compose-card,.book-dialog,.library-tabs,.post-actions,.person-info,.profile-hero,.post-author,.shelf-link,.compose-placeholder,.mobile-nav,.list-summary,.list-fields,.list-picker,.list-actions";
+      ".notification-preview,.preview-body,.notification-item,.view-panel,.post-card,.book-tile,.rail-card,.compose-card,.book-dialog,.library-tabs,.post-actions,.person-info,.profile-hero,.post-author,.shelf-link,.compose-placeholder,.mobile-nav,.list-summary,.list-fields,.list-picker,.list-actions";
     for (const e of document.querySelectorAll(boxes)) {
       if (!visible(e)) continue;
       if (e.scrollWidth > e.clientWidth + 2)
@@ -37,9 +37,12 @@ async function auditLayout(page, label) {
       }
     }
     for (const group of document.querySelectorAll(
-      ".book-grid,.library-tabs,.post-actions,.post-head,.compose-top,.compose-bottom,.profile-hero,.topbar,.top-actions,.mobile-nav",
+      ".preview-heading,.notification-item,.book-grid,.library-tabs,.post-actions,.post-head,.compose-top,.compose-bottom,.profile-hero,.topbar,.top-actions,.mobile-nav",
     )) {
-      const children = [...group.children].filter(visible);
+      // Native popovers occupy the top layer and float over normal-flow siblings.
+      const children = [...group.children].filter(
+        (e) => visible(e) && !e.matches(":popover-open"),
+      );
       for (let i = 0; i < children.length; i++)
         for (let j = i + 1; j < children.length; j++) {
           const a = children[i].getBoundingClientRect(),
@@ -50,6 +53,26 @@ async function auditLayout(page, label) {
           )
             issues.push(name(children[i]) + " overlaps " + name(children[j]));
         }
+    }
+    const preview = document.querySelector(
+      ".notification-preview:popover-open",
+    );
+    if (preview) {
+      const rect = preview.getBoundingClientRect();
+      const bell = document
+        .querySelector(".notification-bell")
+        .getBoundingClientRect();
+      const footer = preview
+        .querySelector(".preview-all")
+        .getBoundingClientRect();
+      if (
+        rect.left < 0 ||
+        rect.right > innerWidth ||
+        rect.top < bell.bottom ||
+        rect.bottom > innerHeight ||
+        footer.bottom > rect.bottom + 1
+      )
+        issues.push("notification preview or footer outside available space");
     }
     const dialog = document.querySelector("dialog[open]");
     if (dialog) {

@@ -1,8 +1,12 @@
+import {
+  seriesProgress,
+  seriesReady,
+} from "../server/recommendation-identity.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openDatabase } from "../server/db.ts";
+import { testDatabase } from "./database.ts";
 import { recommendations } from "../server/recommendations.ts";
-import { sqliteStore, type Store } from "../server/store.ts";
+import type { Store } from "../server/store.ts";
 import { workIdentity, seriesPosition } from "../shared/book-identity.ts";
 import type { Book, Recommendation } from "../shared/types.ts";
 
@@ -16,6 +20,7 @@ type Scenario = {
   candidates: FixtureBook[];
   relevantWorks: string[];
   excludedWorks: string[];
+  expectedPoolSize?: number;
 };
 
 const cover = "https://books.google.com/books/content?id=fixture";
@@ -146,6 +151,92 @@ const scenarios: Scenario[] = [
   },
 ];
 
+for (const language of ["en", "bg"]) {
+  const bg = language === "bg";
+  const description = bg
+    ? "Млада детективка разследва изчезване на морския бряг и намира тайна карта на пристанището."
+    : "A detective investigates a disappearance near the coast and finds a secret map of the harbour.";
+  const favorite = book(
+    "mystery",
+    bg ? "Тихият бряг" : "Quiet Shore",
+    bg ? "Мила Петрова" : "Lila Gray",
+    "Mystery",
+    description,
+    { language, workId: "OL30001W" },
+  );
+  const titles = bg
+    ? [
+        "Фарът",
+        "Прилив",
+        "Солена вода",
+        "Вълноломът",
+        "Лодката",
+        "Корабокрушение",
+        "Заливът",
+        "Кеят",
+        "Флотът",
+        "Морска мъгла",
+      ]
+    : [
+        "The Lighthouse",
+        "High Tide",
+        "Saltwater",
+        "The Breakwater",
+        "The Boat",
+        "Shipwreck",
+        "The Bay",
+        "The Pier",
+        "The Fleet",
+        "Sea Fog",
+      ];
+  const matches = titles.map((title, i) =>
+    book(
+      "pick-" + i,
+      title,
+      (bg ? "Ива " : "Isla ") + i,
+      "Mystery",
+      description,
+      { language, workId: "OL3001" + i + "W" },
+    ),
+  );
+  scenarios.push({
+    name: language + " coastal mystery reader with mixed catalogue editions",
+    language,
+    favorite,
+    candidates: [
+      ...matches,
+      { ...matches[0], id: "missing-link", workId: undefined },
+      { ...favorite, id: "missing-read-link", workId: undefined },
+      {
+        ...matches[1],
+        id: "late",
+        title: bg ? "Завръщане (Буря, книга 3)" : "Return (Storm, Vol. 3)",
+        workId: undefined,
+      },
+      {
+        ...matches[2],
+        id: "other-language",
+        language: bg ? "en" : "bg",
+        workId: undefined,
+        title: "Other",
+      },
+      book(
+        "unrelated",
+        bg ? "Музеят" : "The Museum",
+        "A. Fox",
+        "Mystery",
+        bg
+          ? "Кражба в музея на изкуствата отвежда полицията до частна колекция от картини."
+          : "A museum theft leads police to a private collection of paintings.",
+        { language },
+      ),
+    ],
+    expectedPoolSize: 11,
+    relevantWorks: matches.map(workIdentity),
+    excludedWorks: [workIdentity(favorite)],
+  });
+}
+
 async function insertBook(db: Store, item: FixtureBook) {
   await db.run(
     "INSERT INTO books VALUES (?,?,?,?,?,?,?,?,?)",
@@ -210,7 +301,7 @@ function evaluate(
 
 for (const scenario of scenarios) {
   test(`recommendation evaluation: ${scenario.name}`, async () => {
-    const db = sqliteStore(openDatabase(":memory:"));
+    const db = await testDatabase();
     const originalNow = Date.now;
     try {
       // Remove starter titles so a fixed fixture measures this taste, not seed order.
@@ -253,7 +344,30 @@ for (const scenario of scenarios) {
         "evaluation-reader",
         scenario.language,
       );
-      const metrics = evaluate(scenario, first, next);
+      const metrics = evaluate(scenario, next, first);
+      if (scenario.expectedPoolSize) {
+        for (const picks of [first, next]) {
+          const ids = picks.map((b) => b.id);
+          assert.equal(
+            picks.filter((b) => b.title === scenario.candidates[0].title)
+              .length,
+            1,
+          );
+          assert(
+            !ids.some((id) =>
+              ["missing-read-link", "late", "other-language"].includes(id),
+            ),
+            ids.join(","),
+          );
+          assert.equal(picks.length, scenario.expectedPoolSize);
+          assert.equal(evaluate(scenario, picks, []).precisionAt5, 1);
+        }
+        assert.equal(metrics.newWorksNextDay, 5, JSON.stringify(metrics));
+        assert.deepEqual(
+          next,
+          await recommendations(db, "evaluation-reader", scenario.language),
+        );
+      }
       assert.equal(metrics.duplicateWorks, 0, JSON.stringify(metrics));
       assert.equal(metrics.alreadyReadWorks, 0, JSON.stringify(metrics));
       assert.equal(metrics.wrongLanguage, 0, JSON.stringify(metrics));
@@ -268,6 +382,7 @@ for (const scenario of scenarios) {
         JSON.stringify({
           scenario: scenario.name,
           first: first.slice(0, 5).map((item) => item.title),
+          next: next.slice(0, 5).map((item) => item.title),
           metrics,
         }),
       );
@@ -275,5 +390,29 @@ for (const scenario of scenarios) {
       Date.now = originalNow;
       await db.close();
     }
+  });
+}
+
+for (const titles of [
+  ["Dawn (Storm, Book 1)", "Storm #2", "Storm Vol. 3", "Storm Volume 4"],
+  ["Изгрев (Буря, книга 1)", "Буря, том 2", "Буря книга 3", "Буря #4"],
+]) {
+  test("series gaps and unfinished volumes: " + titles[0], () => {
+    const volumes = titles.map((title, i) => ({
+      ...book("volume-" + i, title, "M. Vale", "Fantasy", ""),
+      status: "Finished",
+    }));
+    const [one, two, three] = volumes;
+    const ready = (history: typeof volumes) =>
+      volumes
+        .filter((b) => seriesReady(b, seriesProgress(history)))
+        .map((b) => b.title);
+    assert.deepEqual(ready([three]), [titles[0]]);
+    assert.deepEqual(
+      ready([three, one, { ...two, status: "Currently reading" }]),
+      [titles[1]],
+    );
+    assert.deepEqual(ready([three, one, two]), [titles[3]]);
+    assert.equal(seriesPosition({ ...one, title: "Summer 2026" }), null);
   });
 }

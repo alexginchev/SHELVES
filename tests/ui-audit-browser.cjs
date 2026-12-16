@@ -220,12 +220,10 @@ function textContrast() {
         const response = await route.fetch();
         const payload = await response.json();
         if (payload.recommendations.length < 4)
-          payload.recommendations = payload.books
-            .slice(0, 4)
-            .map((book) => ({
-              ...book,
-              reason: "A visual fixture recommendation.",
-            }));
+          payload.recommendations = payload.books.slice(0, 4).map((book) => ({
+            ...book,
+            reason: "A visual fixture recommendation.",
+          }));
         await route.fulfill({ response, json: payload });
       },
     );
@@ -258,6 +256,25 @@ function textContrast() {
           }
           item.contrast = await page.evaluate(textContrast);
           checks.push(item);
+          if (route === "notifications") {
+            await page.locator(".notification-bell").click();
+            const preview = page.locator("#notification-preview");
+            await preview.locator(".notification-item").first().waitFor();
+            await auditLayout(page, "notification preview " + width);
+            checks.push({
+              route: "bell",
+              width,
+              theme,
+              layout: [],
+              contrast: await page.evaluate(textContrast),
+            });
+            await preview.screenshot({
+              path:
+                "test-results/ui-audit/bell-" + width + "-" + theme + ".png",
+            });
+            await page.mouse.click(2, 2);
+            await preview.waitFor({ state: "hidden" });
+          }
           if (width === 1440 || width === 390)
             await page.screenshot({
               path: `test-results/ui-audit/${route.replace(/[^a-z0-9]/gi, "-")}-${width}-${theme}.png`,

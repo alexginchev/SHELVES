@@ -171,6 +171,19 @@ test("Groq proposals become verified Google editions, with duplicates, later vol
     assert.equal(cached?.status, "ready");
     assert.equal(groqCalls, 2);
     assert(googleCalls >= 4);
+    // The provider keeps proposing The Starless Sea. Never replace a pair
+    // of verified picks with just that repeated title.
+    await db.run(
+      "UPDATE ai_recommendation_cache SET generated_at=? WHERE user_id=?",
+      Date.now() - 25 * 3600000,
+      "ai-reader",
+    );
+    const repeated = await refreshAIRecommendations(db, "ai-reader", "en");
+    assert.equal(repeated?.status, "stale");
+    assert.deepEqual(
+      repeated?.items.map((b) => b.title),
+      ["The Night Circus", "The Starless Sea"],
+    );
   } finally {
     globalThis.fetch = previousFetch;
     if (previousGroq === undefined) delete process.env.GROQ_API_KEY;

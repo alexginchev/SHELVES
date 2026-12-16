@@ -643,20 +643,12 @@ export function App() {
                 <Icon name={theme === "dark" ? "sun" : "moon"} />
               </button>
               {data.user ? (
-                <button
-                  className="notification-bell"
-                  onClick={() => navigate("notifications")}
-                  aria-label={`Notifications, ${data.unreadNotifications} unread`}
-                >
-                  <Icon name="bell" />
-                  {data.unreadNotifications > 0 ? (
-                    <span className="notification-count">
-                      {data.unreadNotifications > 99
-                        ? "99+"
-                        : data.unreadNotifications}
-                    </span>
-                  ) : null}
-                </button>
+                <NotificationBell
+                  key={data.user.id}
+                  unread={data.unreadNotifications}
+                  revision={revision}
+                  onChanged={refresh}
+                />
               ) : null}
               {data.user ? (
                 <button
@@ -2049,6 +2041,96 @@ export function App() {
         {notice}
       </div>
       {view !== "cookies" ? <CookieConsent /> : null}
+    </>
+  );
+}
+
+function NotificationBell({
+  unread,
+  revision,
+  onChanged,
+}: {
+  unread: number;
+  revision: number;
+  onChanged: () => Promise<void>;
+}) {
+  const trigger = useRef<HTMLButtonElement>(null),
+    panel = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  function close() {
+    panel.current?.hidePopover();
+  }
+  function position() {
+    if (!trigger.current || !panel.current) return;
+    const rect = trigger.current.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const right = Math.max(12, Math.min(width - rect.right, width - 392));
+    panel.current.style.right = right + "px";
+    const top = Math.max(8, rect.bottom + 10);
+    panel.current.style.top = top + "px";
+    panel.current.style.maxHeight = `min(570px, 100dvh - ${top + 12}px)`;
+  }
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("resize", position);
+    window.addEventListener("hashchange", close);
+    window.addEventListener("scroll", close);
+    return () => {
+      window.removeEventListener("resize", position);
+      window.removeEventListener("hashchange", close);
+      window.removeEventListener("scroll", close);
+    };
+  }, [open]);
+  return (
+    <>
+      <button
+        className="notification-bell"
+        ref={trigger}
+        popoverTarget="notification-preview"
+        aria-expanded={open}
+        aria-controls="notification-preview"
+        aria-label={`Notifications, ${unread} unread`}
+      >
+        <Icon name="bell" />
+        {unread > 0 ? (
+          <span className="notification-count">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        ) : null}
+      </button>
+      <div
+        id="notification-preview"
+        className="notification-preview"
+        ref={panel}
+        popover="auto"
+        role="region"
+        aria-label="Recent notifications"
+        onBeforeToggle={(e) => {
+          if (e.newState === "open") position();
+        }}
+        onToggle={(e) => setOpen(e.newState === "open")}
+      >
+        <div className="preview-heading">
+          <h2>Notifications</h2>
+          <button
+            aria-label="Close notifications"
+            popoverTarget="notification-preview"
+            popoverTargetAction="hide"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+        {open ? (
+          <Notifications
+            revision={revision}
+            onChanged={onChanged}
+            closePreview={close}
+          />
+        ) : null}
+        <a className="preview-all" href="#notifications" onClick={close}>
+          All notifications <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </>
   );
 }

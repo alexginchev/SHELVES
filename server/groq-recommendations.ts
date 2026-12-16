@@ -2,14 +2,15 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { Book, Recommendation } from "../shared/types.ts";
 import type { BookMetadata } from "../shared/book-metadata.ts";
-import { seriesPosition, workIdentity } from "../shared/book-identity.ts";
+import {
+  identityKeys,
+  isbnIdentities,
+  seriesProgress,
+  seriesReady,
+} from "./recommendation-identity.ts";
 import { normalizedText, recommendationQuality } from "./book-quality.ts";
 import { bookMetadata, searchGoogleBooks } from "./google-books.ts";
-import {
-  editionKeys,
-  hardcoverConfigured,
-  searchHardcover,
-} from "./hardcover.ts";
+import { hardcoverConfigured, searchHardcover } from "./hardcover.ts";
 import { linkBookWorks, storedWorkId } from "./work-linking.ts";
 import type { Store } from "./store.ts";
 
@@ -64,19 +65,8 @@ function safeJSON<T>(value: string, fallback: T): T {
     return fallback;
   }
 }
-function isbnIdentities(metadata: BookMetadata | null) {
-  return Array.isArray(metadata?.identifiers)
-    ? editionKeys({ metadata }).map((isbn) => `isbn:${isbn}`)
-    : [];
-}
 function label(book: TasteBook): TasteBook {
   return { title: book.title.slice(0, 160), author: book.author.slice(0, 120) };
-}
-function identityKeys(book: Book) {
-  return [
-    workIdentity(book),
-    `${normalizedText(book.title)}\0${normalizedText(book.author)}`,
-  ];
 }
 function sameTitle(actual: string, proposed: string) {
   const found = normalizedText(actual);
@@ -142,20 +132,23 @@ export async function buildTasteProfile(
         .slice(0, 5)
     : [];
   const favorites = favoriteIds.length
-    ? await db.all<Book>(
-        `SELECT * FROM books WHERE id IN (${favoriteIds.map(() => "?").join(",")})`,
+    ? await db.all<Book & { details: string | null }>(
+        `SELECT b.*,m.details FROM books b LEFT JOIN book_metadata m ON m.book_id=b.id WHERE b.id IN (${favoriteIds.map(() => "?").join(",")})`,
         ...favoriteIds,
       )
     : [];
   const favoritesById = new Map(favorites.map((book) => [book.id, book]));
   const orderedFavorites = favoriteIds
     .map((id) => favoritesById.get(id))
-    .filter((book): book is Book => !!book);
+    .filter((book) => !!book)
+    .map(({ details, ...book }) => ({
+      ...book,
+      workId: storedWorkId(details),
+    }));
   const reading = await db.all<
-    Book & { rating: number; status: string; details: string | null }
+    Pick<Book, "title" | "author"> & { rating: number; status: string }
   >(
-    `SELECT b.*,r.rating,r.status,m.details FROM reading r JOIN books b ON b.id=r.book_id
-     LEFT JOIN book_metadata m ON m.book_id=b.id WHERE r.user_id=? ORDER BY r.updated_at DESC LIMIT 200`,
+    `SELECT b.title,b.author,r.rating,r.status FROM reading r JOIN books b ON b.id=r.book_id WHERE r.user_id=? ORDER BY r.updated_at DESC`,
     userId,
   );
   const feedback = await db.all<
@@ -180,19 +173,11 @@ export async function buildTasteProfile(
       ...isbnIdentities(safeJSON(book.details || "", null)),
     ]),
     ...orderedFavorites.flatMap(identityKeys),
+    ...favorites.flatMap((b) =>
+      isbnIdentities(safeJSON(b.details || "", null)),
+    ),
   ]);
-  const completedSeries = new Map<string, number>();
-  for (const book of [
-    ...reading.filter((entry) => entry.status === "Finished"),
-    ...orderedFavorites,
-  ]) {
-    const position = seriesPosition(book);
-    if (
-      position?.position &&
-      position.position > (completedSeries.get(position.series) || 0)
-    )
-      completedSeries.set(position.series, position.position);
-  }
+  const completedSeries = seriesProgress(reading);
   const taste: Taste = {
     genres,
     favorites: orderedFavorites.map(label),
@@ -228,6 +213,7 @@ export async function buildTasteProfile(
         language,
         taste,
         excluded: [...excluded].sort(),
+        completedSeries: [...completedSeries].sort(),
       }),
     )
     .digest("hex");
@@ -359,6 +345,7 @@ async function resolveProposal(
       verifiedProvider = true;
       for (const { book, metadata } of hardcover.items) {
         if (
+          metadata.language === target &&
           sameTitle(book.title, proposal.title) &&
           metadata.authors.some((author) =>
             sameAuthor(author, proposal.author),
@@ -372,15 +359,6 @@ async function resolveProposal(
   if (!verifiedProvider)
     throw new Error("Book catalogue verification is unavailable.");
   return null;
-}
-
-function seriesReady(book: Book, completed: Map<string, number>) {
-  const series = seriesPosition(book);
-  return (
-    !series ||
-    (series.position > 0 &&
-      series.position <= (completed.get(series.series) || 0) + 1)
-  );
 }
 
 async function verifyRound(
@@ -438,6 +416,7 @@ async function generate(
   userId: string,
   language: string,
   profile: Profile,
+  previous: Recommendation[],
 ) {
   if (
     !profile.taste.favorites.length &&
@@ -446,15 +425,32 @@ async function generate(
   )
     throw new Error("Choose favorite books before asking for new picks.");
   const tried = new Set<string>();
-  const first = await propose(profile.taste, language, 8, []);
-  const initial = await verifyRound(db, first, profile, language, tried);
+  // Reuse the last verified shelf as a one-refresh exclusion list. If no
+  // replacement can be verified, the caller can still serve the stale cache.
+  const previousMetadata = await Promise.all(
+    previous.map((book) => bookMetadata(db, book.id)),
+  );
+  const freshProfile = {
+    ...profile,
+    excluded: new Set([
+      ...profile.excluded,
+      ...previous.flatMap(identityKeys),
+      ...previousMetadata.flatMap(isbnIdentities),
+    ]),
+  };
+  const avoided = previous.map((b) => b.title + " by " + b.author);
+  const first = await propose(profile.taste, language, 8, avoided);
+  const initial = await verifyRound(db, first, freshProfile, language, tried);
   if (initial.providerFailed && !initial.accepted.length)
     throw new Error("Book catalogue verification is unavailable.");
   const picks = initial.accepted.slice(0, 6);
   if (picks.length < 6 && !initial.providerFailed) {
     const rejected = [...tried].map((key) => key.replace("\0", " by "));
     try {
-      const replacements = await propose(profile.taste, language, 4, rejected);
+      const replacements = await propose(profile.taste, language, 4, [
+        ...avoided,
+        ...rejected,
+      ]);
       const pickMetadata = await Promise.all(
         picks.map((book) => bookMetadata(db, book.id)),
       );
@@ -464,7 +460,7 @@ async function generate(
         {
           ...profile,
           excluded: new Set([
-            ...profile.excluded,
+            ...freshProfile.excluded,
             ...picks.flatMap(identityKeys),
             ...pickMetadata.flatMap(isbnIdentities),
           ]),
@@ -531,13 +527,13 @@ async function hydrateCache(
     const metadata = details
       ? safeJSON<BookMetadata | null>(details, null)
       : null;
+    const editionLanguage =
+      metadata?.language || (book.id.startsWith("seed-") ? "en" : "");
     const keys = [...identityKeys(book), ...isbnIdentities(metadata)];
     if (
       keys.some((key) => seen.has(key)) ||
       !seriesReady(book, profile.completedSeries) ||
-      (language !== "en" &&
-        metadata?.language !== language &&
-        metadata?.language !== "en") ||
+      (editionLanguage !== language && editionLanguage !== "en") ||
       !acceptableBook(book, metadata)
     )
       continue;
@@ -596,7 +592,7 @@ export async function aiRecommendations(
     (cooldownMap(db).get(key) || 0) > Date.now()
   )
     return { items: cached, status: cached.length ? "stale" : "unavailable" };
-  const work = generate(db, userId, language, profile)
+  const work = generate(db, userId, language, profile, cached)
     .catch(() => {
       cooldownMap(db).set(key, Date.now() + RETRY_MS);
       return [] as Recommendation[];

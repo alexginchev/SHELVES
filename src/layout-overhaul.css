@@ -2196,3 +2196,164 @@ body {
 .shelf-book-link > strong {
   overflow-wrap: anywhere;
 }
+
+/* Keep the unread badge out of the header's layout at narrow widths. */
+.top-actions .notification-bell {
+  position: relative;
+  width: 46px;
+  padding: 0;
+}
+.notification-bell[aria-expanded="true"] {
+  border-color: var(--coral);
+  background: var(--coral-pale);
+}
+.notification-bell .notification-count {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  min-width: 20px;
+  line-height: 18px;
+  background: var(--brand-accent);
+  color: var(--action-ink);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.notification-preview {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(380px, 100% - 24px);
+
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow:
+    0 18px 56px #0003,
+    var(--shadow);
+  color: var(--ink);
+  background: var(--white);
+  text-align: left;
+  white-space: normal;
+}
+.notification-preview:popover-open {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.preview-heading,
+.preview-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 8px 20px;
+}
+.preview-heading h2 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.preview-heading button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  border: none;
+  background: transparent;
+}
+.preview-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 8px;
+}
+.preview-body p,
+.preview-body > button {
+  margin: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.preview-body .notification-list {
+  gap: 4px;
+}
+.preview-body .notification-item {
+  position: relative;
+  padding: 14px 12px;
+  flex-wrap: nowrap;
+  border: 0;
+  gap: 12px;
+}
+.notification-content .reader-link {
+  white-space: normal;
+  line-height: 1.4;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.preview-body .reader-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.notification-content small {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.preview-all {
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--brand-accent);
+  text-decoration: none;
+}
+.preview-all span {
+  font-size: 21px;
+}
+.preview-heading button:hover,
+.preview-all:hover,
+.preview-body .notification-item:is(:hover, :focus-within) {
+  background: var(--coral-pale);
+}
+.notification-preview :focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 540px) {
+  .view-panel .notification-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    padding: 14px;
+  }
+  .notification-item .plain-link {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .notification-tools {
+    gap: 8px 14px;
+    margin-block: 18px;
+  }
+}
+
+.top-actions .top-avatar {
+  padding: 0;
+  overflow: hidden;
+  width: 44px;
+  height: 44px;
+}
+.top-actions .top-avatar > .avatar {
+  border: 0;
+}
+.top-actions :is(.theme-switch, .notification-bell, .top-avatar):focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+.preview-body .notification-content .reader-link {
+  font-weight: 400;
+  text-decoration: none;
+}
+.preview-body .reader-link strong {
+  font-weight: 800;
+}
+.preview-body .notification-item.unread {
+  box-shadow: inset 3px 0 var(--sage);
+}
