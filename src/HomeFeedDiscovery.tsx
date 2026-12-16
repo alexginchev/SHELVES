@@ -1,3 +1,4 @@
+import { PublicScore } from "./StarRating";
 import type { Book, Reader, Recommendation } from "../shared/types";
 import { Avatar, Cover, Icon, RecommendationActions } from "./components";
 import { ExploreShelf } from "./LibraryShelves";
@@ -75,6 +76,7 @@ export function HomeFeedDiscovery({
                   <span className="home-discovery-book-info">
                     <strong>{book.title}</strong>
                     <small>{book.author}</small>
+                    <PublicScore score={book.publicScore} />
                     <em>{book.reason}</em>
                   </span>
                 </a>

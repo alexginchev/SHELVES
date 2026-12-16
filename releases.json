@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.1",
+    "name": "Stars from Readers",
+    "date": "2026-12-16",
+    "changes": [
+      "See the stars readers have given a book, its average rating and public review count. Move smoothly between genre previews in the Reading Edit."
+    ]
+  },
+  {
     "version": "0.8.0",
     "name": "Next on Your Shelf",
     "date": "2026-12-16",

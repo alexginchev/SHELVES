@@ -1,3 +1,4 @@
+import type { BookSummary } from "../shared/types";
 import { useId, useState, type CSSProperties } from "react";
 import "./star-rating.css";
 
@@ -70,7 +71,9 @@ export function RatingStars({
   rating: number;
   className?: string;
 }) {
-  const value = normalise(rating);
+  const value = Number.isFinite(rating)
+    ? Math.max(0, Math.min(5, Number(rating.toFixed(1))))
+    : 0;
   return (
     <span
       className={`rating-stars ${className}`}
@@ -78,14 +81,32 @@ export function RatingStars({
       aria-label={`${value} out of 5 stars`}
     >
       {Array.from({ length: 5 }, (_, index) => (
-        <span className={index < value ? "is-filled" : ""} key={index}>
+        <span className={index + 1 <= value ? "is-filled" : ""} key={index}>
           <StarArtwork />
+          {index < value && index + 1 > value ? (
+            <span
+              className="partial-star is-filled"
+              style={{ width: (value - index) * 100 + "%" }}
+            >
+              <StarArtwork />
+            </span>
+          ) : null}
         </span>
       ))}
     </span>
   );
 }
 
+export function PublicScore({ score }: { score?: BookSummary }) {
+  if (!score?.reviewCount || score.averageRating === null) return null;
+  return (
+    <span className="public-score">
+      <RatingStars rating={score.averageRating} />
+      <b>{score.averageRating.toFixed(1)}</b>
+      <span>({score.reviewCount})</span>
+    </span>
+  );
+}
 export function StarRatingInput({
   initial = 0,
   label = "Your rating",

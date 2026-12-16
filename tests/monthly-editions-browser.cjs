@@ -180,12 +180,16 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
       ),
     );
     assert.equal(await page.locator(".feed-column > .monthly-edit").count(), 0);
-    const preview = section.locator(".monthly-rail-feature");
+    const preview = section.locator(
+      ".monthly-preview-track[aria-hidden=false] .monthly-rail-feature",
+    );
     const genreLink = (genre) =>
       section.locator(`a.monthly-rail-genre[data-genre="${genre}"]`);
     async function expectPreview(genre) {
       await page.waitForFunction((genre) => {
-        const previews = document.querySelectorAll(".monthly-rail-feature");
+        const previews = document.querySelectorAll(
+          ".monthly-preview-track[aria-hidden=false] .monthly-rail-feature",
+        );
         return previews.length === 1 && previews[0].dataset.genre === genre;
       }, genre);
       assert.equal(
@@ -193,11 +197,23 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
         3,
       );
       assert.equal(
-        await genreLink(genre).locator(".monthly-rail-feature").count(),
+        await genreLink(genre)
+          .locator(
+            ".monthly-preview-track[aria-hidden=false] .monthly-rail-feature",
+          )
+          .count(),
         1,
       );
     }
     await expectPreview("fantasy");
+    assert.match(
+      await preview.evaluate(
+        (el) =>
+          getComputedStyle(el.closest(".monthly-preview-track"))
+            .transitionProperty,
+      ),
+      /grid-template-rows/,
+    );
     for (const genre of [
       "romance",
       "mystery",
@@ -437,6 +453,13 @@ async function monthlyContrast(page, selector = ".monthly-rail") {
     await section.getByRole("button", { name: "Try again" }).click();
     await section.getByText("Opening this month’s editions…").waitFor();
     await section.locator(".monthly-rail-genre").first().waitFor();
+    const reducedTrack = section.locator(".monthly-preview-track").first();
+    assert.equal(
+      await reducedTrack.evaluate(
+        (el) => getComputedStyle(el).transitionDuration,
+      ),
+      "0s",
+    );
     assert.deepEqual(errors, []);
     console.log(
       "Monthly browser checks passed: previews, 20/30-book articles, links, reload, keyboard, themes, narrow layout, empty/error/loading/retry and reduced motion.",

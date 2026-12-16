@@ -34,7 +34,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   enableKeyboard(toggle, "Light theme", () => toggle.click());
   toggle.addEventListener("click", publishTheme);
-  publishTheme();
+  // The host owns the initial theme. Only publish explicit reader changes.
+  toggle.setAttribute(
+    "aria-pressed",
+    String(!document.body.classList.contains("dark-mode")),
+  );
   window.addEventListener("message", (event) => {
     if (
       event.source !== window.parent ||
@@ -42,8 +46,8 @@ document.addEventListener("DOMContentLoaded", () => {
       event.data?.type !== "shelves-app-theme"
     )
       return;
-    const dark = document.body.classList.contains("dark-mode");
-    if (dark !== (event.data.theme === "dark")) toggle.click();
+    document.body.classList.toggle("dark-mode", event.data.theme === "dark");
+    toggle.setAttribute("aria-pressed", String(event.data.theme === "light"));
   });
 
   for (const book of books) {

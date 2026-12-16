@@ -6,10 +6,10 @@ export const languageSchema = z
   .toLowerCase()
   .regex(/^(?:[a-z]{2,3})?$/)
   .default("");
-export function languageExpression(db: Store) {
+export function languageExpression(db: Store, table: "books" | "b" = "books") {
   const value =
     db.kind === "postgres"
       ? "details::jsonb->>'language'"
-      : "json_extract(details,'$.language')";
-  return `(SELECT lower(${value}) FROM book_metadata WHERE book_id=books.id)`;
+      : "CASE WHEN json_valid(details) THEN json_extract(details,'$.language') END";
+  return `(SELECT lower(${value}) FROM book_metadata WHERE book_id=${table}.id)`;
 }

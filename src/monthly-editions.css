@@ -162,6 +162,27 @@
   line-height: 1.6;
   color: var(--ink-soft);
 }
+/* Keep both rows in flow as the preview changes so their heights trade
+   places together. The inner clip lets an inactive grid row shrink to zero. */
+.monthly-preview-track {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.22, 0.75, 0.28, 1),
+    opacity 150ms ease;
+}
+.monthly-preview-track[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0ms, 70ms;
+}
+.monthly-preview-clip {
+  min-height: 0;
+  overflow: hidden;
+}
 .monthly-rail-feature {
   display: block;
   margin-block-end: 16px;
@@ -187,7 +208,7 @@
   left: calc(50% - 32px);
   object-fit: cover;
   transform-origin: 50% 95%;
-  transition: transform 180ms ease;
+  transition: transform 300ms cubic-bezier(0.22, 0.75, 0.28, 1);
 }
 .monthly-rail-feature-art > :first-child {
   transform: translateX(-45px) rotate(-13deg);
@@ -440,7 +461,8 @@ a.monthly-rail-genre:hover svg {
 }
 @media (prefers-reduced-motion: reduce) {
   .monthly-rail-feature-art :is(.real-cover, .paper-cover),
-  .monthly-rail-genre svg {
+  .monthly-rail-genre svg,
+  .monthly-preview-track[aria-hidden] {
     transition: none;
   }
 }

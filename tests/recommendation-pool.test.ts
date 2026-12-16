@@ -41,6 +41,10 @@ test("book language selects matching editions and falls back to English", async 
         publisher: "Story Press",
       }),
     );
+    // An English-heavy catalogue must not exhaust the candidate limit
+    // before Cyrillic titles or lower-ranked translated editions are seen.
+    await db.run(`WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM seq WHERE i<505)
+      INSERT INTO books SELECT 'seed-crowd-'||i,'A novel '||i,'Author '||i,'Fiction',250,'A complete novel',NULL,'sage',2024 FROM seq`);
     const bulgarian = await recommendationsWithRefresh(db, "", "bg");
     assert.deepEqual(
       bulgarian.map((book) => book.id),

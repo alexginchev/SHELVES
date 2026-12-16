@@ -264,3 +264,40 @@ html[data-theme="light"] :is(.animated-rating, .rating-stars) {
     transition: none;
   }
 }
+
+.rating-stars > span {
+  position: relative;
+}
+.rating-stars .partial-star {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+}
+.rating-stars .partial-star svg {
+  max-width: none;
+}
+.public-score,
+.book-page-overview .community-score {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.public-score {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-block: 4px;
+  gap: 3px 5px;
+}
+.public-score b {
+  color: var(--ink);
+}
+.public-score .rating-stars {
+  gap: 1px;
+}
+.public-score .rating-stars .shelves-rating__star {
+  width: 14px;
+  height: 14px;
+}

@@ -368,10 +368,12 @@ export function BookPage({
             <p className="community-score">
               {summary.averageRating !== null ? (
                 <>
-                  <RatingStars rating={Math.round(summary.averageRating)} />
+                  <RatingStars rating={summary.averageRating} />
                   <strong>{summary.averageRating.toFixed(1)}</strong>
                   <span>
-                    · {summary.reviewCount} public{" "}
+                    {summary.starTotal}{" "}
+                    {summary.starTotal === 1 ? "star" : "stars"} from{" "}
+                    {summary.reviewCount} public{" "}
                     {summary.reviewCount === 1 ? "review" : "reviews"}
                   </span>
                 </>

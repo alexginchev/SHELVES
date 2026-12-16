@@ -73,6 +73,7 @@ import {
   stats,
   makePost,
   bookSummary,
+  withReviewScores,
   publicReviews,
   savePublicReview,
   userShelves,
@@ -236,7 +237,7 @@ export function createApp(db: Store) {
       user: me || null,
       bookLanguagePreference,
       books,
-      recommendations: recResult.items,
+      recommendations: await withReviewScores(db, recResult.items),
       recommendationSource: recResult.source,
       recommendationStatus: recResult.status,
       posts,
@@ -379,14 +380,22 @@ export function createApp(db: Store) {
       .max(10000)
       .default(0)
       .parse(req.query.startIndex);
-    res.json(
-      await searchCatalog(db, q, languageSchema.parse(req.query.language), {
+    const result = await searchCatalog(
+      db,
+      q,
+      languageSchema.parse(req.query.language),
+      {
         startIndex,
         responsive: req.query.quick === "1",
         fields: z.enum(["1"]).optional().parse(req.query.details)
           ? GOOGLE_REFERENCE_FIELDS
           : undefined,
-      }),
+      },
+    );
+    res.json(
+      req.query.quick === "1"
+        ? result
+        : { ...result, items: await withReviewScores(db, result.items) },
     );
   });
   app.get("/api/books/discover", async (req, res) => {
@@ -403,7 +412,8 @@ export function createApp(db: Store) {
       .max(10000)
       .default(0)
       .parse(req.query.startIndex);
-    res.json(await discoverNovels(db, genre, startIndex));
+    const result = await discoverNovels(db, genre, startIndex);
+    res.json({ ...result, items: await withReviewScores(db, result.items) });
   });
   app.get("/api/books/isbn/:isbn", async (req, res) => {
     const book = await lookupCatalogISBN(db, String(req.params.isbn));
@@ -472,7 +482,7 @@ export function createApp(db: Store) {
         `SELECT count(*) AS n FROM books${where}`,
         ...values,
       ),
-      db.all(
+      db.all<{ id: string }>(
         `SELECT * FROM books${where} ORDER BY ${order} LIMIT 12 OFFSET ?`,
         ...values,
         (filter.page - 1) * 12,
@@ -487,12 +497,18 @@ export function createApp(db: Store) {
     const items =
       page === filter.page
         ? requestedItems
-        : await db.all(
+        : await db.all<{ id: string }>(
             `SELECT * FROM books${where} ORDER BY ${order} LIMIT 12 OFFSET ?`,
             ...values,
             (page - 1) * 12,
           );
-    res.json({ items, total, page, pages, genres: genres.map((g) => g.genre) });
+    res.json({
+      items: await withReviewScores(db, items),
+      total,
+      page,
+      pages,
+      genres: genres.map((g) => g.genre),
+    });
   });
   editionRoutes(app, db);
   authorRoutes(app);
@@ -622,6 +638,7 @@ export function createApp(db: Store) {
     );
     res.json({
       ...result,
+      items: await withReviewScores(db, result.items),
       algorithmVersion:
         result.source === "groq" ? "groq-google-v1" : "expanded-catalogue-v4",
     });
@@ -649,7 +666,7 @@ export function createApp(db: Store) {
         400,
         "Turn on tailored suggestions in Reading Orbit first.",
       );
-    res.json(result);
+    res.json({ ...result, items: await withReviewScores(db, result.items) });
   });
   app.put("/api/settings/book-language", async (req, res) => {
     const me = user(res);

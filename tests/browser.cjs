@@ -754,6 +754,10 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
       .locator(".community-score")
       .getByText("4.0", { exact: true })
       .waitFor();
+    await page2
+      .locator(".community-score")
+      .getByText("8 stars from 2 public reviews")
+      .waitFor();
     await page2.screenshot({
       path: "test-results/book-desktop.png",
       fullPage: true,

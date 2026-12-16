@@ -121,6 +121,7 @@ export type User = {
   goal: number;
 };
 export type Book = {
+  publicScore?: BookSummary;
   id: string;
   workId?: string | null;
   title: string;
@@ -168,7 +169,11 @@ export type Post = {
   commentCount?: number;
   commentsCursor?: string | null;
 };
-export type BookSummary = { averageRating: number | null; reviewCount: number };
+export type BookSummary = {
+  starTotal: number;
+  averageRating: number | null;
+  reviewCount: number;
+};
 export type Comment = {
   userId?: string;
   id: string;

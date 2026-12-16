@@ -1,3 +1,4 @@
+import { PublicScore } from "./StarRating";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Book, Recommendation } from "../shared/types";
 import { Icon } from "./components";
@@ -135,7 +136,12 @@ export function FeaturedShelf({
         </p>
       )}
       <div className="featured-shelf-footer">
-        {selected ? <p>{selected.reason}</p> : null}
+        {selected ? (
+          <div>
+            <PublicScore score={selected.publicScore} />
+            <p>{selected.reason}</p>
+          </div>
+        ) : null}
         <div className="featured-shelf-actions">
           {selected ? (
             <a

@@ -1,3 +1,4 @@
+import { languageExpression } from "./book-language.ts";
 import {
   leisureNovel,
   normalizedText,
@@ -95,6 +96,10 @@ export async function recommendations(
   const preferenceScore = preferred.size
     ? `CASE WHEN b.genre IN (${[...preferred].map(() => "?").join(",")}) THEN 3 ELSE 0 END`
     : "0";
+  // Reserve the bounded pool for the requested language before title sorting.
+  const languageFilter = language
+    ? `AND COALESCE(${languageExpression(db, "b")},CASE WHEN b.id LIKE 'seed-%' THEN 'en' END)=?`
+    : "";
   // Rank before bounding the candidate pool, so new imports can compete with the starter catalogue.
   // Only this reader's private records and other readers' public reviews influence the ranking.
   const candidates = await db.all<Candidate>(
@@ -151,6 +156,7 @@ export async function recommendations(
     WHERE NOT EXISTS(SELECT 1 FROM reading r WHERE r.user_id=? AND r.book_id=b.id)
       AND NOT EXISTS(SELECT 1 FROM recommendation_feedback h WHERE h.user_id=? AND h.book_id=b.id)
       AND NOT EXISTS(SELECT 1 FROM posts own WHERE own.user_id=? AND own.kind='review' AND own.book_id=b.id)
+    ${languageFilter}
     ORDER BY score DESC,CASE WHEN b.id LIKE 'seed-%' THEN 0 ELSE 1 END,lower(b.title),b.id LIMIT 500`,
     userId,
     ...favoriteIds,
@@ -165,6 +171,7 @@ export async function recommendations(
     userId,
     userId,
     userId,
+    ...(language ? [language] : []),
   );
   const excluded = userId
     ? await db.all<Book>(
@@ -260,18 +267,8 @@ export async function recommendations(
     leisureNovel(book, metadata.get(book.id) || null) ||
     (wantsOtherReading(book) &&
       recommendationQuality(book, metadata.get(book.id) || null));
-  const matchesLanguage = (book: Book) =>
-    !language ||
-    (metadata.get(book.id)?.language ||
-      (book.id.startsWith("seed-") ? "en" : "")) === language;
   const relevantCandidates = candidates.filter((b) => {
-    if (
-      !eligible(b) ||
-      b.authorAffinity < 0 ||
-      !pleasantFit(b) ||
-      !matchesLanguage(b)
-    )
-      return false;
+    if (!eligible(b) || b.authorAffinity < 0 || !pleasantFit(b)) return false;
     const relevant =
       preferred.has(b.genre) ||
       b.genreAffinity > 0 ||
@@ -291,8 +288,7 @@ export async function recommendations(
           (book.id.startsWith("seed-") ||
             (/^(?:gb|hc)_/.test(book.id) && !!book.cover)) &&
           eligible(book) &&
-          pleasantFit(book) &&
-          matchesLanguage(book),
+          pleasantFit(book),
       );
   const result: Recommendation[] = [];
   const day = Math.floor(Date.now() / 86400000);

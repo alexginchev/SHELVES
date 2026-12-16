@@ -34,6 +34,7 @@ import {
   saveReading,
   searchBooks,
   bookSummary,
+  withReviewScores,
   publicReviews,
 } from "../server/services.ts";
 import type {
@@ -770,6 +771,7 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
       { ...(await bookSummary(db, "seed-garden")) },
       {
         averageRating: null,
+        starTotal: 0,
         reviewCount: 0,
       },
     );
@@ -819,6 +821,7 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
       { ...(await bookSummary(db, "seed-garden")) },
       {
         averageRating: 3,
+        starTotal: 3,
         reviewCount: 1,
       },
     );
@@ -832,8 +835,19 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
       { ...(await bookSummary(db, "seed-garden")) },
       {
         averageRating: 4,
+        starTotal: 8,
         reviewCount: 2,
       },
+    );
+    assert.deepEqual(
+      await withReviewScores(db, [{ id: "seed-garden" }, { id: "unrated" }]),
+      [
+        {
+          id: "seed-garden",
+          publicScore: { averageRating: 4, reviewCount: 2, starTotal: 8 },
+        },
+        { id: "unrated" },
+      ],
     );
     const guest = (await (await req("/books/seed-garden/reviews")).json()) as {
       items: Post[];
@@ -880,6 +894,7 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
       { ...(await bookSummary(db, "seed-garden")) },
       {
         averageRating: 5,
+        starTotal: 5,
         reviewCount: 1,
       },
     );

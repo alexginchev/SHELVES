@@ -1,3 +1,4 @@
+import { PublicScore } from "./StarRating";
 import "./icons.css";
 import { api } from "./api";
 import { RatingStars } from "./StarRating";
@@ -371,6 +372,7 @@ export function BookCard({
         <h3>{book.title}</h3>
       </a>
       <p>{book.author}</p>
+      <PublicScore score={book.publicScore} />
       <span className="tag tag-sage">{book.genre}</span>
       {reason ? (
         <p className="recommendation-reason">

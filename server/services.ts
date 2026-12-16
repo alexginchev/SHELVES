@@ -400,15 +400,47 @@ export async function feed(
     })),
   );
 }
+
+async function reviewScores(db: Store, ids: string[]) {
+  const scores = new Map<string, BookSummary>();
+  if (!ids.length) return scores;
+  const rows = await db.all<{ book_id: string; total: number; n: number }>(
+    `SELECT book_id,sum(rating) AS total,count(*) AS n FROM posts
+    WHERE kind='review' AND rating BETWEEN 1 AND 5 AND book_id IN (${ids.map(() => "?").join(",")})
+    GROUP BY book_id`,
+    ...ids,
+  );
+  for (const row of rows)
+    scores.set(row.book_id, {
+      starTotal: row.total,
+      reviewCount: row.n,
+      averageRating: row.total / row.n,
+    });
+  return scores;
+}
+export async function withReviewScores<T extends { id: string }>(
+  db: Store,
+  items: T[],
+) {
+  const scores = await reviewScores(
+    db,
+    items.map((item) => item.id),
+  );
+  return items.map((item) =>
+    scores.has(item.id) ? { ...item, publicScore: scores.get(item.id) } : item,
+  );
+}
 export async function bookSummary(
   db: Store,
   bookId: string,
 ): Promise<BookSummary> {
-  return (await one<BookSummary>(
-    db,
-    'SELECT avg(nullif(rating,0)) AS "averageRating",count(*) AS "reviewCount" FROM posts WHERE book_id=? AND kind=\'review\'',
-    bookId,
-  ))!;
+  return (
+    (await reviewScores(db, [bookId])).get(bookId) ?? {
+      averageRating: null,
+      reviewCount: 0,
+      starTotal: 0,
+    }
+  );
 }
 export async function publicReviews(
   db: Store,

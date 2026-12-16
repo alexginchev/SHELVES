@@ -22,6 +22,18 @@ export function MonthlyEditions({
   const [busy, setBusy] = useState(true);
   const [revision, setRevision] = useState(0);
   const [hoveredGenre, setHoveredGenre] = useState<string | null>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  function queuePreview(genre: string | null) {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(
+      () => {
+        setHoveredGenre(genre);
+        setPreviewInput("pointer");
+      },
+      genre ? 75 : 120,
+    );
+  }
   const [focusedGenre, setFocusedGenre] = useState<string | null>(null);
   const [previewInput, setPreviewInput] = useState<"pointer" | "focus">(
     "pointer",
@@ -143,7 +155,7 @@ export function MonthlyEditions({
         {data && (
           <div
             className="monthly-rail-genres"
-            onPointerLeave={() => setHoveredGenre(null)}
+            onPointerLeave={() => queuePreview(null)}
             onBlur={(event) => {
               if (
                 !event.currentTarget.contains(
@@ -189,40 +201,49 @@ export function MonthlyEditions({
                       event.pointerType === "mouse" ||
                       event.pointerType === "pen"
                     ) {
-                      setHoveredGenre(genre.id);
-                      setPreviewInput("pointer");
+                      queuePreview(genre.id);
                     }
                   }}
                   onFocus={() => {
+                    window.clearTimeout(hoverTimer.current);
                     setFocusedGenre(genre.id);
                     setPreviewInput("focus");
                   }}
                 >
                   {content}
-                  {previewGenre === genre.id && (
-                    <div className="monthly-rail-feature" data-genre={genre.id}>
+                  <div
+                    className="monthly-preview-track"
+                    aria-hidden={previewGenre !== genre.id}
+                  >
+                    <div className="monthly-preview-clip">
                       <div
-                        className="monthly-rail-feature-art"
-                        aria-hidden="true"
+                        className="monthly-rail-feature"
+                        data-genre={genre.id}
                       >
-                        {item.books.slice(0, 3).map(({ book }) => (
-                          <Cover key={book.id} book={book} />
-                        ))}
-                      </div>
-                      <div className="monthly-rail-feature-copy">
-                        <h3>{item.title}</h3>
-                        <span className="monthly-rail-feature-foot">
-                          {item.bookCount ?? item.books.length} books to explore
-                        </span>
+                        <div
+                          className="monthly-rail-feature-art"
+                          aria-hidden="true"
+                        >
+                          {item.books.slice(0, 3).map(({ book }) => (
+                            <Cover key={book.id} book={book} />
+                          ))}
+                        </div>
+                        <div className="monthly-rail-feature-copy">
+                          <h3>{item.title}</h3>
+                          <span className="monthly-rail-feature-foot">
+                            {item.bookCount ?? item.books.length} books to
+                            explore
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  )}
+                  </div>
                 </a>
               ) : (
                 <div
                   key={genre.id}
                   className="monthly-rail-genre is-pending"
-                  onPointerEnter={() => setHoveredGenre(null)}
+                  onPointerEnter={() => queuePreview(null)}
                 >
                   {content}
                 </div>
