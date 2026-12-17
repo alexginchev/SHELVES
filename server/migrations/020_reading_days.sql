@@ -1,0 +1,9 @@
+CREATE TABLE reading_days (
+ user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+ day TEXT NOT NULL,
+ start_page INTEGER NOT NULL,
+ peak INTEGER NOT NULL,
+ completed INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY(user_id,day,book_id)
+);

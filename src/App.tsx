@@ -1,3 +1,5 @@
+import { ReadingWeek } from "./ReadingWeek";
+import "./next-chapter.css";
 import { AuthRecovery, readAuthLink } from "./AuthRecovery";
 import { HeaderSearch } from "./HeaderSearch";
 import {
@@ -443,6 +445,49 @@ export function App() {
       setBusy(false);
     }
   }
+  const recentPicks = useRef<string[]>([]);
+  useEffect(() => {
+    recentPicks.current = [];
+  }, [data.user?.id, data.bookLanguagePreference]);
+  async function refreshPicks() {
+    if (!data.user || busy) return;
+    const owner = data.user.id;
+    const ids = data.recommendations.slice(0, 4).map((b) => b.id);
+    const skip = [...new Set([...recentPicks.current, ...ids])].slice(-32);
+    setBusy(true);
+    try {
+      const language =
+        data.bookLanguagePreference ||
+        localStorage.getItem("bookLanguage") ||
+        (readCookieChoice() === "region" ? automaticBookLanguage() : "en");
+      const { items } = await api<{ items: Recommendation[] }>(
+        "/recommendations/refresh",
+        json("POST", { language, skip }),
+      );
+      if (items.length) {
+        recentPicks.current = skip;
+        setData((prev) =>
+          prev.user?.id === owner
+            ? {
+                ...prev,
+                recommendations: items,
+                recommendationSource: "shelves",
+              }
+            : prev,
+        );
+        setNotice("Fresh picks from your reading preferences.");
+      } else {
+        recentPicks.current = [];
+        setNotice(
+          "You’ve seen the available matches. Your current picks are still here.",
+        );
+      }
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Could not refresh picks.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const ratePick = (book: Book, signal: "more" | "less") =>
     void mutate(
       () =>
@@ -733,6 +778,8 @@ export function App() {
                 </div>
               ) : null}
               <FeaturedShelf
+                onRefresh={data.user ? refreshPicks : undefined}
+                busy={busy}
                 recommendations={data.recommendations}
                 theme={theme}
                 onTheme={setTheme}
@@ -852,6 +899,8 @@ export function App() {
               ) : null}
               {!loading && view === "preferences" ? (
                 <ReadingPreferences
+                  key={data.user?.id}
+                  picks={data.recommendations}
                   user={data.user}
                   onAuth={() => setAuth(true)}
                   onSaved={refresh}
@@ -944,7 +993,9 @@ export function App() {
               {!loading && view === "home" ? (
                 <>
                   <MonthlyEditions onBook={openBookPage} />
-                  {data.user && data.favoriteBookCount < 3 ? (
+                  {data.user &&
+                  data.favoriteBookCount < 3 &&
+                  !data.preferencesCompleted ? (
                     <a className="taste-invite" href="#preferences">
                       <span className="taste-invite-covers" aria-hidden="true">
                         {data.books
@@ -1659,6 +1710,13 @@ export function App() {
                       <Icon name="shelves" />
                     </a>
                   </div>
+                  {data.user ? (
+                    <ReadingWeek
+                      key={data.user.id}
+                      revision={revision}
+                      library={data.library}
+                    />
+                  ) : null}
                   {data.library
                     .filter((r) => r.review)
                     .map((r) => (

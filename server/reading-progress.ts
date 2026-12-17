@@ -1,3 +1,4 @@
+import { logProgress } from "./reading-days.ts";
 import type { Express } from "express";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -16,8 +17,12 @@ export function progressRoutes(app: Express, db: Store) {
       })
       .parse(req.body);
     await db.transaction(async (tx) => {
-      const book = await tx.get<{ title: string; pages: number | null }>(
-        "SELECT b.title,b.pages FROM books b JOIN reading r ON r.book_id=b.id WHERE b.id=? AND r.user_id=? AND r.status='Currently reading'",
+      const book = await tx.get<{
+        title: string;
+        page: number;
+        pages: number | null;
+      }>(
+        "SELECT b.title,b.pages,r.page FROM books b JOIN reading r ON r.book_id=b.id WHERE b.id=? AND r.user_id=? AND r.status='Currently reading'",
         String(req.params.id),
         res.locals.user.id,
       );
@@ -39,6 +44,14 @@ export function progressRoutes(app: Express, db: Store) {
           409,
           "Your reading status changed. Refresh and try again.",
         );
+      await logProgress(
+        tx,
+        res.locals.user.id,
+        String(req.params.id),
+        book.page,
+        draft.page,
+        false,
+      );
       if (draft.share)
         await tx.run(
           "INSERT INTO posts (id,user_id,body,kind,book_id) VALUES (?,?,?,'progress',?)",

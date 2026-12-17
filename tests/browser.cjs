@@ -149,6 +149,7 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
       name: "Your completed reading orbit",
     });
     await orbitScene.waitFor();
+    await page.locator(".companion-grid a").first().waitFor();
     assert.equal(await orbitScene.locator(".taste-orbit-body").count(), 3);
     assert.equal(
       await orbitScene
@@ -194,6 +195,11 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     await page.goto(`${base}/#home`);
     await page.getByRole("region", { name: "Your reading orbit" }).waitFor();
     await page.locator(".home-reading-strip > summary").waitFor();
+    const picks = page.waitForResponse((r) =>
+      r.url().endsWith("/api/recommendations/refresh"),
+    );
+    await page.getByRole("button", { name: "Refresh my picks" }).click();
+    assert.equal((await picks).status(), 200);
     assert.equal(await page.locator(".welcome-card").count(), 0);
     assert.equal(
       await page
@@ -289,6 +295,8 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
       .locator(".main-nav")
       .getByRole("button", { name: "Reading journal", exact: true })
       .click();
+    await page.locator(".week-plot").waitFor();
+    assert.equal(await page.locator(".week-plot > *").count(), 7);
     await page
       .getByText("My private note about trees.", { exact: true })
       .waitFor();
@@ -551,6 +559,12 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     await preview.locator(".notification-item").first().waitFor();
     assert(!page.url().includes("#notifications"));
     await auditLayout(page, "bell preview desktop");
+    await preview.getByText("Friends’ posts").click();
+    await preview.locator(".friend-posts").waitFor();
+    await preview
+      .getByRole("button", { name: "Notifications", exact: true })
+      .click();
+    await preview.locator(".notification-item").first().waitFor();
     await page.screenshot({ path: "test-results/bell-desktop.png" });
     await page.keyboard.press("Escape");
     await preview.waitFor({ state: "hidden" });
@@ -697,6 +711,7 @@ const { assertSurfaceContrast } = require("./surface-contrast.cjs");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
     await page.reload();
     await page.getByRole("button", { name: "Edit my public review" }).waitFor();
+    assert.equal(await page.locator(".rating-bar meter").count(), 5);
     await assertSurfaceContrast(page, ".book-reviews .post-book-chip");
     await page
       .locator(".community-score")

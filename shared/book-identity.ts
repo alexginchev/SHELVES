@@ -24,6 +24,109 @@ export const acotarOrder = [
   "A Court of Frost and Starlight",
   "A Court of Silver Flames",
 ];
+export const seriesGuides = [
+  {
+    key: "acotar",
+    name: "A Court of Thorns and Roses",
+    author: maas,
+    titles: acotarOrder,
+    bg: [
+      "Двор от рози и бодли",
+      "Двор от мъгла и ярост",
+      "Двор от крила и разруха",
+      "Двор от скреж и звездна светлина",
+      "Двор от сребърни пламъци",
+    ],
+  },
+  {
+    key: "potter",
+    name: "Harry Potter",
+    author: /rowling|роулинг/i,
+    titles: [
+      "Philosopher's Stone",
+      "Chamber of Secrets",
+      "Prisoner of Azkaban",
+      "Goblet of Fire",
+      "Order of the Phoenix",
+      "Half-Blood Prince",
+      "Deathly Hallows",
+    ].map((t) => "Harry Potter and the " + t),
+    bg: [
+      "Философският камък",
+      "Стаята на тайните",
+      "Затворникът от Азкабан",
+      "Огненият бокал",
+      "Орденът на феникса",
+      "Нечистокръвният принц",
+      "Даровете на Смъртта",
+    ].map((t) => "Хари Потър и " + t),
+  },
+  {
+    key: "dune",
+    name: "Dune",
+    author: /frank herbert|франк хърбърт/i,
+    titles: [
+      "Dune",
+      "Dune Messiah",
+      "Children of Dune",
+      "God Emperor of Dune",
+      "Heretics of Dune",
+      "Chapterhouse: Dune",
+    ],
+    bg: [
+      "Дюн",
+      "Месията на Дюн",
+      "Децата на Дюн",
+      "Бог-император на Дюн",
+      "Еретиците на Дюн",
+      "Домът на ордена",
+    ],
+  },
+  {
+    key: "throne",
+    name: "Throne of Glass",
+    author: maas,
+    titles: [
+      "Throne of Glass",
+      "Crown of Midnight",
+      "Heir of Fire",
+      "Queen of Shadows",
+      "Empire of Storms",
+      "Tower of Dawn",
+      "Kingdom of Ash",
+    ],
+    bg: [
+      "Стъкленият трон",
+      "Среднощна корона",
+      "Огнената наследница",
+      "Кралица на сенките",
+      "Империя на бури",
+      "Кулата на зората",
+      "Кралство на пепелта",
+    ],
+  },
+];
+export function seriesTitles(key: string, position: number) {
+  const guide = seriesGuides.find((g) => g.key === key);
+  if (!guide || !guide.titles[position - 1]) return [];
+  return [
+    guide.titles[position - 1],
+    guide.bg[position - 1],
+    ...(key === "potter" && position === 1
+      ? ["Harry Potter and the Sorcerer's Stone"]
+      : []),
+  ];
+}
+const knownTitles = seriesGuides.flatMap((g) =>
+  g.titles.flatMap((_, i) =>
+    seriesTitles(g.key, i + 1).map((title) => ({
+      title: clean(title),
+      author: g.author,
+      series: g.key,
+      position: i + 1,
+    })),
+  ),
+);
 /** A graphic adaptation is a different reading experience even when a
  * provider attaches the original novel's work ID to it. */
 export function isGraphicEdition(
@@ -35,6 +138,16 @@ export function isGraphicEdition(
   );
 }
 export function seriesPosition(book: Pick<Book, "title" | "author">) {
+  const name = clean(
+    book.title.replace(
+      /\s*[(\[][^)\]]*(?:book|volume|книга|#)\s*\d+[^)\]]*[)\]]$/iu,
+      "",
+    ),
+  );
+  const known = knownTitles.find(
+    (t) => t.title === name && t.author.test(book.author),
+  );
+  if (known) return { series: known.series, position: known.position };
   if (maas.test(book.author)) {
     const match = acotar.find(([, pattern]) => pattern.test(book.title));
     if (match) return { series: "acotar", position: match[0] };
@@ -77,8 +190,12 @@ export function workIdentity(
   )
     return "openlibrary:OL8193416W";
   const series = seriesPosition(book);
-  if (series?.series === "acotar" && series.position > 0)
-    return `acotar:${series.position}`;
+  if (
+    series &&
+    series.position > 0 &&
+    seriesGuides.some((g) => g.key === series.series)
+  )
+    return series.series + ":" + series.position;
   if (/^OL\d+W$/.test(String(book.workId))) return `openlibrary:${book.workId}`;
   // Verified against Open Library's Piranesi work and Susanna Clarke author records.
   if (

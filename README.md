@@ -145,6 +145,8 @@ Sign-in currently uses the existing app's scrypt passwords and HttpOnly opaque s
 
 ## Hosted-database checks
 
+For the full PostgreSQL regression suite, configure a separate test project in the ignored `.env.supabase` using `TEST_SUPABASE_URL`, `TEST_SUPABASE_DATABASE_URL` (session pooler) and, if needed, `TEST_SUPABASE_CA_CERT`. The suite rejects the application project and runs files serially. Separate schemas still share a database connection limit.
+
 ```powershell
 npm run test:postgres
 npm run test:browser:postgres
@@ -155,7 +157,7 @@ These commands create disposable `shelves_test_*` schemas, run the account/priva
 PostgreSQL uses a TLS-verified pool, a transaction-bound client, UTC timestamps, quoted aliases, parameterized values, and a private schema. SQLite operations are serialized on its single connection so asynchronous transactions cannot interleave. Schema migrations use an advisory lock. All credentials/certificates, live records, backups, and test results remain ignored by Git.
 
 
-Reading Orbit supports three private favorite books, optional genres and an explicit skip option. Readers can edit these choices in Settings. Saving the Orbit reveals its animated book scene and, when there are verified public-review overlaps, reader suggestions. A fully guided first-run sequence remains future work.
+Reading Orbit supports three private favorite books, optional genres and an explicit skip option. Readers can edit these choices in Settings. Saving the Orbit reveals its animated book scene and, when there are verified public-review overlaps, reader suggestions. Registration links to the Orbit, where readers can see their first recommendations after saving.
 
 
 ## Google Books and reader discovery

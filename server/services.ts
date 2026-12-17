@@ -1,3 +1,4 @@
+import { logProgress } from "./reading-days.ts";
 import { commentPage } from "./post-comments.ts";
 import { hiddenReaders } from "./social-safety.ts";
 import { isAdmin } from "./admin.ts";
@@ -138,9 +139,11 @@ export async function saveReading(
     const matchingIds = await matchingReadingIds(tx, userId, book);
     const old = await one<{
       finishedAt: string | null;
+      page: number;
+      book_id: string;
     }>(
       tx,
-      `SELECT finished_at AS "finishedAt" FROM reading WHERE user_id=? AND book_id IN (${matchingIds.length ? matchingIds.map(() => "?").join(",") : "?"}) ORDER BY finished_at DESC LIMIT 1`,
+      `SELECT page,book_id,finished_at AS "finishedAt" FROM reading WHERE user_id=? AND book_id IN (${matchingIds.length ? matchingIds.map(() => "?").join(",") : "?"}) ORDER BY finished_at DESC LIMIT 1`,
       userId,
       ...(matchingIds.length ? matchingIds : [bookId]),
     );
@@ -149,6 +152,21 @@ export async function saveReading(
         ? old?.finishedAt || new Date().toISOString()
         : null;
     for (const otherId of matchingIds.filter((id) => id !== bookId)) {
+      // Keep logged days with the active edition, including when it is later removed.
+      await tx.run(
+        `INSERT INTO reading_days(user_id,book_id,day,start_page,peak,completed)
+         SELECT user_id,?,day,start_page,peak,completed FROM reading_days WHERE user_id=? AND book_id=?
+         ON CONFLICT(user_id,day,book_id) DO UPDATE SET
+         completed=CASE WHEN excluded.completed=1 THEN 1 ELSE reading_days.completed END`,
+        bookId,
+        userId,
+        otherId,
+      );
+      await tx.run(
+        "DELETE FROM reading_days WHERE user_id=? AND book_id=?",
+        userId,
+        otherId,
+      );
       await tx.run(
         "DELETE FROM shelf_books WHERE book_id=? AND shelf_id IN (SELECT id FROM shelves WHERE user_id=?)",
         otherId,
@@ -176,6 +194,18 @@ export async function saveReading(
       bookId,
       userId,
     );
+    const currentPage =
+      input.status === "Finished" && book.pages ? book.pages : input.page;
+    if (input.status === "Currently reading" || input.status === "Finished") {
+      await logProgress(
+        tx,
+        userId,
+        bookId,
+        old && old.book_id !== bookId ? currentPage : (old?.page ?? 0),
+        currentPage,
+        !!finished && !old?.finishedAt,
+      );
+    }
     for (const id of new Set(input.shelfIds))
       await tx.run("INSERT INTO shelf_books VALUES (?,?)", id, bookId);
   });
@@ -184,6 +214,11 @@ export async function removeReading(db: Store, userId: string, bookId: string) {
   const book = await bookById(db, bookId);
   await transaction(db, async (tx) => {
     for (const id of await matchingReadingIds(tx, userId, book)) {
+      await tx.run(
+        "DELETE FROM reading_days WHERE user_id=? AND book_id=?",
+        userId,
+        id,
+      );
       await tx.run(
         "DELETE FROM shelf_books WHERE book_id=? AND shelf_id IN (SELECT id FROM shelves WHERE user_id=?)",
         id,
@@ -404,14 +439,14 @@ export async function feed(
   );
 }
 
-async function reviewScores(db: Store, ids: string[]) {
+async function reviewScores(db: Store, ids: string[], distribution?: number[]) {
   const scores = new Map<string, BookSummary>();
   if (!ids.length) return scores;
   // A published review takes precedence over that reader's shared library stars.
   const slots = ids.map(() => "?").join(",");
   const rows = await db.all<{
     book_id: string;
-    total: number;
+    rating: number;
     n: number;
     reviews: number;
   }>(
@@ -423,17 +458,24 @@ async function reviewScores(db: Store, ids: string[]) {
     SELECT r.book_id,r.rating,0 FROM reading r WHERE r.share_rating=1 AND r.rating BETWEEN 1 AND 5 AND r.book_id IN (${slots})
     AND NOT EXISTS (SELECT 1 FROM written w WHERE w.user_id=r.user_id AND w.book_id=r.book_id)
   )
-  SELECT book_id,sum(rating) AS total,count(*) AS n,sum(written_count) AS reviews FROM votes GROUP BY book_id`,
+  SELECT book_id,rating,count(*) AS n,sum(written_count) AS reviews FROM votes GROUP BY book_id,rating`,
     ...ids,
     ...ids,
   );
-  for (const row of rows)
-    scores.set(row.book_id, {
-      starTotal: row.total,
-      reviewCount: row.reviews,
-      ratingCount: row.n,
-      averageRating: row.total / row.n,
-    });
+  for (const row of rows) {
+    if (distribution) distribution[row.rating - 1] = row.n;
+    const score = scores.get(row.book_id) ?? {
+      starTotal: 0,
+      reviewCount: 0,
+      ratingCount: 0,
+      averageRating: 0,
+    };
+    score.ratingCount += row.n;
+    score.reviewCount += row.reviews;
+    score.starTotal += row.n * row.rating;
+    score.averageRating = score.starTotal / score.ratingCount;
+    scores.set(row.book_id, score);
+  }
   return scores;
 }
 export async function withReviewScores<T extends { id: string }>(
@@ -451,9 +493,10 @@ export async function withReviewScores<T extends { id: string }>(
 export async function bookSummary(
   db: Store,
   bookId: string,
+  distribution?: number[],
 ): Promise<BookSummary> {
   return (
-    (await reviewScores(db, [bookId])).get(bookId) ?? {
+    (await reviewScores(db, [bookId], distribution)).get(bookId) ?? {
       averageRating: null,
       reviewCount: 0,
       starTotal: 0,

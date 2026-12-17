@@ -172,6 +172,16 @@ test("Hardcover fills catalogue and Groq gaps without duplicating matching Googl
     ["gb_fixture-google-edition"],
   );
   assert.deepEqual(repeated, combined);
+  assert.equal(combined.items[0].cover, edition.image.url);
+  assert.equal(
+    (
+      await db.get<{ cover: string }>(
+        "SELECT cover FROM books WHERE id=?",
+        combined.items[0].id,
+      )
+    )?.cover,
+    edition.image.url,
+  );
   assert.equal(
     hardcoverCalls,
     3,

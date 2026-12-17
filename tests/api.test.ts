@@ -862,6 +862,10 @@ test("public reviews are separate, editable, owner-scoped and aggregated", async
       },
     );
     assert.deepEqual(
+      (await (await req("/books/seed-garden?cached=1")).json()).distribution,
+      [0, 0, 1, 0, 1],
+    );
+    assert.deepEqual(
       await withReviewScores(db, [{ id: "seed-garden" }, { id: "unrated" }]),
       [
         {
@@ -4736,7 +4740,7 @@ test("optimized Google requests and ISBN cache-aside", async () => {
       "One compact search and one ISBN verification shared by concurrent misses",
     );
     delete process.env.GOOGLE_BOOKS_API_KEY;
-    assert.equal((await getBookByISBN({ ...db }, "9780441172719"))?.pages, 240);
+    assert.deepEqual(await getBookByISBN({ ...db }, "9780441172719"), books[0]);
     assert.equal(
       calls,
       beforeISBN + 2,

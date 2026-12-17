@@ -8,6 +8,7 @@ export const dataTables = [
   "sessions",
   "books",
   "reading",
+  "reading_days",
   "shelves",
   "shelf_books",
   "recommendation_feedback",
@@ -71,6 +72,7 @@ function hash(dump: Record<string, Row[]>) {
             .filter(
               (table) =>
                 ![
+                  "reading_days",
                   "notifications",
                   "lists",
                   "list_books",
@@ -114,6 +116,7 @@ export async function migrateSQLite(sourcePath: string, target: Store) {
     for (const table of dataTables)
       dump[table] =
         [
+          "reading_days",
           "notifications",
           "lists",
           "list_books",

@@ -1,6 +1,6 @@
 {
   "name": "shelves",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,7 @@
     "dev": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/dev.ts",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/start.ts",
-    "test": "tsx --test tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts tests/recommendation-evaluation.test.ts tests/work-review.test.ts tests/catalog-enrichment.test.ts tests/groq-recommendations.test.ts tests/hardcover.test.ts tests/hosting.test.ts tests/monthly-editions.test.ts tests/auth-security.test.ts tests/credential-validation.test.ts tests/account-email.test.ts tests/decision-email.test.ts tests/support.test.ts tests/admin-dashboard.test.ts tests/admin-usage.test.ts",
+    "test": "tsx --test tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts tests/next-chapter.test.ts tests/recommendation-evaluation.test.ts tests/work-review.test.ts tests/catalog-enrichment.test.ts tests/groq-recommendations.test.ts tests/hardcover.test.ts tests/hosting.test.ts tests/monthly-editions.test.ts tests/auth-security.test.ts tests/credential-validation.test.ts tests/account-email.test.ts tests/decision-email.test.ts tests/support.test.ts tests/admin-dashboard.test.ts tests/admin-usage.test.ts",
     "evaluate:recommendations": "tsx --test tests/recommendation-evaluation.test.ts",
     "editorial:refresh": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/refresh-monthly-editions.ts",
     "test:monthly:browser": "npm run build && node tests/monthly-editions-browser.cjs",
@@ -24,7 +24,7 @@
     "test:auth:browser": "npm run build && node tests/auth-welcome-browser.cjs",
     "format": "prettier --write src server shared tests vite.config.ts",
     "supabase:check": "node --env-file=.env.supabase --import tsx server/check-supabase.ts",
-    "test:postgres": "node --env-file=.env.supabase --import tsx --import ./tests/postgres-env.ts --test tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts tests/groq-recommendations.test.ts tests/hardcover.test.ts tests/monthly-editions.test.ts tests/rls.test.ts",
+    "test:postgres": "node --env-file=.env.supabase --import tsx --import ./tests/isolated-postgres-env.ts --test --test-concurrency=1 tests/api.test.ts tests/migration.test.ts tests/home-feed.test.ts tests/recommendation-pool.test.ts tests/next-chapter.test.ts tests/groq-recommendations.test.ts tests/hardcover.test.ts tests/monthly-editions.test.ts tests/rls.test.ts",
     "db:migrate": "node --env-file=.env.supabase --env-file-if-exists=.env --import tsx server/migrate.ts",
     "db:backup": "node --env-file=.env.supabase --import tsx server/backup-supabase.ts",
     "catalog:link-works": "node --env-file-if-exists=.env.supabase --env-file-if-exists=.env --import tsx server/backfill-works.ts",

@@ -599,6 +599,8 @@ export async function bookMetadata(
   return row ? JSON.parse(row.details) : null;
 }
 
+const isbnRequests = new WeakMap<Store, Map<string, Promise<Book | null>>>();
+
 /** Cache-aside ISBN lookup using the existing PostgreSQL catalogue (SQLite in tests).
  * Persisted metadata wins even with no API key or an unavailable provider.
  * Search cache + in-flight coalescing also prevent repeated concurrent misses.
@@ -619,6 +621,17 @@ export async function getBookByISBN(
   );
   if (checksum % (isbn.length === 10 ? 11 : 10))
     throw new ApiError(400, "This ISBN has an invalid check digit.");
+  const pending =
+    isbnRequests.get(db) ?? new Map<string, Promise<Book | null>>();
+  isbnRequests.set(db, pending);
+  const existing = pending.get(isbn);
+  if (existing) return existing;
+  const request = lookupISBN(db, isbn).finally(() => pending.delete(isbn));
+  pending.set(isbn, request);
+  return request;
+}
+
+async function lookupISBN(db: Store, isbn: string): Promise<Book | null> {
   const saved = await db.all<Book & { details: string }>(
     `SELECT b.*,m.details FROM books b JOIN book_metadata m ON m.book_id=b.id WHERE replace(replace(upper(m.details),'-',''),' ','') LIKE ? ORDER BY b.id`,
     `%${isbn}%`,
@@ -628,14 +641,15 @@ export async function getBookByISBN(
       if (
         matchesFields({ book, metadata: JSON.parse(details) }, `isbn:${isbn}`)
       )
-        return book;
+        return { ...book, workId: JSON.parse(details).workId || null };
     } catch {
       /* A malformed metadata entry is a cache miss, not a failed lookup. */
     }
   }
   // runSearch persists verified book data and metadata atomically before returning.
   const result = await searchGoogleBooks(db, `isbn:${isbn}`);
-  return result.items[0] || null;
+  const match = result.items[0];
+  return match ? { ...match, workId: match.workId || null } : null;
 }
 
 function queryFields(query: string) {

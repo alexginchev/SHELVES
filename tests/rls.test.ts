@@ -21,7 +21,7 @@ test(
         `SELECT c.relname AS name,c.relrowsecurity AS rls,c.relforcerowsecurity AS forced,p.polname AS policy FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_policy p ON p.polrelid=c.oid AND p.polname='shelves_backend_only' WHERE n.nspname=? AND c.relkind='r'`,
         schema,
       );
-      assert.equal(tables.length, 35);
+      assert.equal(tables.length, 36);
       for (const table of tables) {
         assert(table.rls, table.name);
         assert(table.forced, table.name);

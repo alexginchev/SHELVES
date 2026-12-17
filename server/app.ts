@@ -1,3 +1,6 @@
+import { relatedBooks } from "./related-books.ts";
+import { recommendations as rankedBooks } from "./recommendations.ts";
+import { readingWeek } from "./reading-days.ts";
 import { adminDashboardRoutes } from "./admin-dashboard.ts";
 import { appVersion } from "../shared/version.ts";
 import { supportRoutes } from "./support.ts";
@@ -515,16 +518,22 @@ export function createApp(db: Store) {
   app.get("/api/books/:id", async (req, res) => {
     const cached = z.enum(["1"]).optional().parse(req.query.cached);
     if (!cached) await refreshGoogleBook(db, id(req));
+    const distribution = [0, 0, 0, 0, 0];
     const [book, summary, metadata] = await Promise.all([
       bookById(db, id(req)),
-      bookSummary(db, id(req)),
+      bookSummary(db, id(req), distribution),
       bookMetadata(db, id(req)),
     ]);
     res.json({
       book,
       summary,
+      distribution,
       metadata,
     });
+  });
+  app.get("/api/books/:id/related", async (req, res) => {
+    const book = await bookById(db, id(req));
+    res.json(await relatedBooks(db, book, res.locals.user?.id));
   });
   app.get("/api/books/:id/reviews", async (req, res) =>
     res.json(
@@ -687,6 +696,33 @@ export function createApp(db: Store) {
       );
     res.json({ ...result, items: await withReviewScores(db, result.items) });
   });
+  app.post("/api/recommendations/refresh", async (req, res) => {
+    const me = user(res);
+    const { skip, language } = z
+      .object({
+        skip: z.array(z.string().regex(/^[\w-]{1,80}$/)).max(32),
+        language: languageSchema,
+      })
+      .parse(req.body);
+    const saved = await db.get<{ preferred_book_language: string }>(
+      "SELECT preferred_book_language FROM users WHERE id=?",
+      me.id,
+    );
+    const recent = skip.length
+      ? await db.all<import("../shared/types.ts").Book>(
+          `SELECT * FROM books WHERE id IN (${skip.map(() => "?").join(",")})`,
+          ...skip,
+        )
+      : [];
+    const items = await rankedBooks(
+      db,
+      me.id,
+      saved?.preferred_book_language || language || "en",
+      [],
+      recent,
+    );
+    res.json({ items: await withReviewScores(db, items) });
+  });
   app.put("/api/settings/book-language", async (req, res) => {
     const me = user(res);
     const language = languageSchema.parse(req.body?.language);
@@ -730,6 +766,9 @@ export function createApp(db: Store) {
     });
     res.status(204).end();
   });
+  app.get("/api/reading-week", async (_req, res) =>
+    res.json(await readingWeek(db, user(res).id)),
+  );
   app.get("/api/stats", async (_req, res) =>
     res.json(await stats(db, user(res).id)),
   );
@@ -737,7 +776,7 @@ export function createApp(db: Store) {
     const query = z
       .object({
         filter: z
-          .enum(["all", "following", "reviews", "for-you"])
+          .enum(["all", "following", "reviews", "for-you", "friends"])
           .default("all"),
         following: z.enum(["true", "false"]).optional(),
         author: z.string().min(1).max(80).optional(),
@@ -752,6 +791,7 @@ export function createApp(db: Store) {
       res.json(await homeFeed(res.locals.user?.id, query.before));
       return;
     }
+    if (query.filter === "friends") user(res);
     const before = decodeActivityCursor(query.before);
     const items = await feed(
       db,
@@ -760,7 +800,12 @@ export function createApp(db: Store) {
       undefined,
       query.author,
       undefined,
-      { before, reviews: query.filter === "reviews", limit: 21 },
+      {
+        before,
+        followedOnly: query.filter === "friends",
+        reviews: query.filter === "reviews",
+        limit: 21,
+      },
     );
     const more = items.length > 20;
     const page = items.slice(0, 20),

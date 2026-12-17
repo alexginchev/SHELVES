@@ -154,8 +154,17 @@ export function AuthDialog({
               {register ? "Welcome to Shelves," : "Welcome back,"}
               <strong>{welcomeUser.displayName}.</strong>
             </h2>
-            <p>Your next chapter is waiting.</p>
+            <p>
+              {register
+                ? "Three favorite books are all you need to get started."
+                : "Your next chapter is waiting."}
+            </p>
           </div>
+          {register ? (
+            <a className="outline-btn" href="#preferences" onClick={onClose}>
+              Choose my favorites
+            </a>
+          ) : null}
           <button
             type="button"
             className="primary-btn"

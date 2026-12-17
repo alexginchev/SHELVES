@@ -6,7 +6,12 @@ import { bookById } from "./services.ts";
 import { bookMetadata } from "./google-books.ts";
 import { languageExpression, languageSchema } from "./book-language.ts";
 import { linkBookWorks } from "./work-linking.ts";
-import { isGraphicEdition, workIdentity } from "../shared/book-identity.ts";
+import {
+  seriesPosition,
+  seriesTitles,
+  isGraphicEdition,
+  workIdentity,
+} from "../shared/book-identity.ts";
 export function editionRoutes(app: Express, db: Store) {
   app.get("/api/books/:id/editions", async (req, res) => {
     const id = z
@@ -41,10 +46,26 @@ export function editionRoutes(app: Express, db: Store) {
     // Keep the formats apart before counting and paging editions.
     const graphicMatch =
       "(lower(title) LIKE '%graphic novel%' OR lower(title) LIKE '%manga%' OR lower(genre) LIKE '%graphic novel%' OR lower(genre) LIKE '%comic%' OR lower(genre) LIKE '%manga%')";
-    const where = `WHERE (${matching}${workMatch}) AND ${isGraphicEdition(book) ? graphicMatch : `NOT ${graphicMatch}`} ${filter.language ? "AND " + languageExpression(db) + "=?" : ""}`;
+    const part = seriesPosition(book);
+    const titles = part ? seriesTitles(part.series, part.position) : [];
+    const linked = titles.length
+      ? (
+          await db.all<Book>(
+            `SELECT id,title,author,genre FROM books WHERE title IN (${titles.map(() => "?").join(",")})`,
+            ...titles,
+          )
+        )
+          .filter((b) => workIdentity(b) === identity)
+          .map((b) => b.id)
+      : [];
+    const aliases = linked.length
+      ? " OR id IN (" + linked.map(() => "?").join(",") + ")"
+      : "";
+    const where = `WHERE (${matching}${workMatch}${aliases}) AND ${isGraphicEdition(book) ? graphicMatch : `NOT ${graphicMatch}`} ${filter.language ? "AND " + languageExpression(db) + "=?" : ""}`;
     const args = [
       ...(knownAuthor ? [book.title, book.author, author] : [book.id]),
       ...(workMatch ? [`%"workId":"${verifiedWorkId}"%`] : []),
+      ...linked,
       ...(filter.language ? [filter.language] : []),
     ];
     const total = Number(

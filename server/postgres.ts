@@ -32,6 +32,7 @@ export async function openPostgres(schema = schemaName()): Promise<Store> {
         "auth_mail_throttles",
         "books",
         "reading",
+        "reading_days",
         "shelves",
         "shelf_books",
         "recommendation_feedback",

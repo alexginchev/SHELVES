@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.0",
+    "name": "A Week in Books",
+    "date": "2026-12-17",
+    "changes": [
+      "Refresh your picks, explore series and star ratings, meet readers through your favorites, and track your reading week and milestones."
+    ]
+  },
+  {
     "version": "0.8.2",
     "name": "Share Your Stars",
     "date": "2026-12-16",

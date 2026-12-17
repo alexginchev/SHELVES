@@ -65,10 +65,14 @@ export function FeaturedShelf({
   theme,
   onTheme,
   onOpen,
+  onRefresh,
+  busy,
 }: {
   recommendations: Recommendation[];
   theme: Theme;
   onTheme: (theme: Theme) => void;
+  onRefresh?: () => void;
+  busy: boolean;
   onOpen: (book: Book) => void;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -143,6 +147,16 @@ export function FeaturedShelf({
           </div>
         ) : null}
         <div className="featured-shelf-actions">
+          {onRefresh ? (
+            <button
+              type="button"
+              className="outline-btn"
+              disabled={busy}
+              onClick={onRefresh}
+            >
+              <Icon name="refresh" /> Refresh my picks
+            </button>
+          ) : null}
           {selected ? (
             <a
               className="primary-btn"

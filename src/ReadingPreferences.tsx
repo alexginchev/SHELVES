@@ -1,3 +1,4 @@
+import { BookStrip } from "./BookStrip";
 import { readingGenres } from "../shared/genres";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -74,11 +75,13 @@ export function ReadingPreferences({
   onAuth,
   onSaved,
   starters,
+  picks,
 }: {
   user: User | null;
   onAuth: () => void;
   onSaved: () => Promise<void>;
   starters: Book[];
+  picks: Book[];
 }) {
   const [genres, setGenres] = useState<string[]>([]);
   const [aiEnabled, setAiEnabled] = useState(false);
@@ -189,37 +192,24 @@ export function ReadingPreferences({
           aiEnabled,
         }),
       );
-      let aiReady = false;
-      if (aiEnabled) {
-        setNotice(
-          "Your orbit is saved. Finding real books for your next chapter…",
-        );
-        try {
-          const result = await api<{ items: Book[] }>(
-            "/recommendations/ai/refresh",
-            { method: "POST", signal: AbortSignal.timeout(60000) },
-          );
-          aiReady = result.items.length > 0;
-        } catch {
-          // The Orbit is saved even if either book provider is unavailable.
-        }
-      }
       await onSaved();
       setCompleted(true);
       api<{ items: Reader[] }>("/readers")
         .then((data) =>
           setReaderMatches(
             data.items
-              .filter((reader) => reader.reason?.startsWith("Enjoyed"))
+              .filter(
+                (reader) =>
+                  reader.reason &&
+                  reader.reason !== "Explore their reading corner",
+              )
               .slice(0, 3),
           ),
         )
         .catch(() => setReaderMatches([]));
       setNotice(
         aiEnabled
-          ? aiReady
-            ? "Your reading orbit is ready. Verified book picks are waiting on Home."
-            : "Your orbit is saved. New book picks are still being checked; you can try again here."
+          ? "Your orbit is saved. Shelves will check new picks in the background."
           : "Your reading orbit is ready. Picks, readers, and posts now follow your taste.",
       );
     } catch (cause) {
@@ -264,6 +254,11 @@ export function ReadingPreferences({
       <div className="taste-intro">
         <div>
           <h2>Find your people through books.</h2>
+          {user && !completed ? (
+            <a href="#home" className="plain-link">
+              Skip for now
+            </a>
+          ) : null}
           <p>
             Pick three books you love. We’ll shape your next reads, readers to
             know, and the conversations you see.
@@ -286,6 +281,12 @@ export function ReadingPreferences({
           <OrbitScene books={chosen} notice={notice} />
         ) : null}
       </div>
+      {notice && completed && picks.length > 0 ? (
+        <section className="companion-books">
+          <h3>Your first picks</h3>
+          <BookStrip books={picks} />
+        </section>
+      ) : null}
       {notice && readerMatches.length ? (
         <section
           className="taste-reader-next"
@@ -294,7 +295,7 @@ export function ReadingPreferences({
           <div className="taste-reader-next-heading">
             <div>
               <span className="section-kicker">NEXT IN YOUR ORBIT</span>
-              <h3>Meet readers who loved your books</h3>
+              <h3>Readers who share your taste</h3>
             </div>
             <a href="#readers">
               Explore the reading circle <Icon name="arrowUpRight" />

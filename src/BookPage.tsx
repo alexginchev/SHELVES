@@ -1,3 +1,4 @@
+import { BookStrip } from "./BookStrip";
 import { BookEditions, EditionFacts } from "./BookEditions";
 import type { BookMetadata } from "../shared/book-metadata";
 import { useCallback, useEffect, useState, useRef } from "react";
@@ -17,7 +18,7 @@ import type { FormEvent } from "react";
 import { useCursorPages } from "./useCursorPages";
 import { ActivityMore } from "./PagedFeed";
 import {
-  acotarOrder,
+  seriesGuides,
   seriesPosition,
   workIdentity,
 } from "../shared/book-identity";
@@ -151,6 +152,7 @@ export function BookPage({
   const [data, setData] = useState<{
       book: Book;
       summary: BookSummary;
+      distribution: number[];
       metadata: BookMetadata | null;
     } | null>(null),
     [error, setError] = useState(""),
@@ -162,6 +164,20 @@ export function BookPage({
     [busy, setBusy] = useState(false),
     [dialogError, setDialogError] = useState(""),
     [copied, setCopied] = useState(false);
+  const [related, setRelated] = useState<{
+    similar: Book[];
+    byAuthor: Book[];
+    volumes: Record<number, string>;
+  }>();
+  useEffect(() => {
+    const c = new AbortController();
+    api<NonNullable<typeof related>>("/books/" + id + "/related", {
+      signal: c.signal,
+    })
+      .then(setRelated)
+      .catch(() => {});
+    return () => c.abort();
+  }, [id, user?.id, revision]);
   const [params, setParams] = useState(location.hash.split("?")[1] || "");
   const [reviewRevision, setReviewRevision] = useState(0);
   useEffect(() => {
@@ -201,6 +217,7 @@ export function BookPage({
       const detail = await api<{
         book: Book;
         summary: BookSummary;
+        distribution: number[];
         metadata: BookMetadata | null;
       }>(`/books/${id}?cached=1`, options);
       if (version === generation.current) {
@@ -352,6 +369,17 @@ export function BookPage({
     );
   const { book, summary } = data;
   const series = seriesPosition(book);
+  const guide = seriesGuides.find((g) => g.key === series?.series);
+  const stepTitles =
+    data.metadata?.language === "bg" ? guide?.bg : guide?.titles;
+  const progress = new Map(
+    library.flatMap((row) => {
+      const pos = seriesPosition(row.book);
+      return pos && pos.series === series?.series
+        ? [[pos.position, row] as const]
+        : [];
+    }),
+  );
   return (
     <>
       <section className="view-panel book-page">
@@ -470,24 +498,31 @@ export function BookPage({
             </div>
           </div>
         </div>
-        {series?.series === "acotar" && series.position > 0 ? (
+        {guide && stepTitles && series && series.position > 0 ? (
           <section
             className="series-trail"
-            aria-label="A Court of Thorns and Roses reading order"
+            aria-label={guide.name + " reading order"}
           >
             <div>
               <span className="section-kicker">READING ORDER</span>
-              <h3>Find your place in the series</h3>
+              <h3>{guide.name}</h3>
+              <p>
+                {
+                  [...progress.values()].filter((r) => r.status === "Finished")
+                    .length
+                }{" "}
+                of {stepTitles.length} finished
+              </p>
             </div>
             <ol>
-              {acotarOrder.map((title, index) => {
+              {stepTitles.map((title, index) => {
                 const number = index + 1;
-                const finished = library.some(
-                  (entry) =>
-                    seriesPosition(entry.book)?.series === "acotar" &&
-                    seriesPosition(entry.book)?.position === number &&
-                    entry.status === "Finished",
-                );
+                const row = progress.get(number);
+                const finished = row?.status === "Finished";
+                const target = row?.bookId || related?.volumes[number];
+                const href = target
+                  ? "#book/" + target
+                  : "#catalog?q=" + encodeURIComponent(title);
                 return (
                   <li
                     key={title}
@@ -503,7 +538,16 @@ export function BookPage({
                         number.toString().padStart(2, "0")
                       )}
                     </span>
-                    <small>{title}</small>
+                    <small>
+                      {number === series.position ? (
+                        <strong aria-current="step">{title}</strong>
+                      ) : (
+                        <a href={href}>{title}</a>
+                      )}
+                    </small>
+                    {row?.status === "Currently reading" ? (
+                      <small>Reading · p. {row.page}</small>
+                    ) : null}
                   </li>
                 );
               })}
@@ -587,6 +631,23 @@ export function BookPage({
         </div>
         <ErrorMessage message={error} />
       </section>
+      {related ? (
+        <>
+          {(
+            [
+              ["More from " + book.author, related.byAuthor],
+              ["Similar books", related.similar],
+            ] as const
+          ).map(([title, items]) =>
+            items.length ? (
+              <section className="view-panel companion-books" key={title}>
+                <h3>{title}</h3>
+                <BookStrip books={items} />
+              </section>
+            ) : null,
+          )}
+        </>
+      ) : null}
       <BookEditions key={book.id} book={book} metadata={data.metadata} />
       <section
         className="view-panel book-reviews"
@@ -602,6 +663,35 @@ export function BookPage({
             {reviews.mine ? "Edit my public review" : "Write a public review"}
           </button>
         </div>
+        {summary.ratingCount > 0 && data.distribution ? (
+          <div
+            className="rating-spread"
+            aria-label="Public rating distribution"
+          >
+            <div>
+              <strong>{summary.averageRating?.toFixed(1)}</strong>
+              <RatingStars rating={summary.averageRating ?? 0} />
+              <small>
+                {summary.ratingCount}{" "}
+                {summary.ratingCount === 1 ? "rating" : "ratings"}
+              </small>
+            </div>
+            <div>
+              {[5, 4, 3, 2, 1].map((n) => (
+                <div key={n} className="rating-bar">
+                  <span>{n} ★</span>
+                  <meter
+                    aria-label={n + " stars"}
+                    min={0}
+                    max={summary.ratingCount}
+                    value={data.distribution[n - 1]}
+                  />
+                  <b>{data.distribution[n - 1]}</b>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <details className="review-controls">
           <summary>
             <svg

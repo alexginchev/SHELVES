@@ -97,18 +97,27 @@ export async function searchCatalog(
   if (!hardcover.value.items.length && google.status === "rejected")
     throw google.reason;
   const seen = new Set<string>();
-  const googleBooks = googlePage?.items || [];
+  const editions = new Map<
+    string,
+    (typeof hardcover.value.items)[number]["book"]
+  >();
+  const googleBooks = (googlePage?.items || []).map((book) => ({ ...book }));
   const hasGoogleResults =
     !!googleBooks.length &&
     (googlePage?.source === "Google Books" ||
       googlePage?.source === "Saved Google Books results");
   for (const book of googleBooks) {
     const metadata = await bookMetadata(db, book.id);
-    if (metadata) editionKeys({ metadata }).forEach((key) => seen.add(key));
+    if (metadata)
+      editionKeys({ metadata }).forEach((key) => {
+        seen.add(key);
+        editions.set(key, book);
+      });
   }
   const fields = [
     ...query.matchAll(/\b(intitle|inauthor):(?:"([^"]+)"|(\S+))/gi),
   ];
+  const recovered = new Map<string, string>();
   const extra = hardcover.value.items
     .filter(({ book, metadata }) => {
       if (
@@ -123,11 +132,25 @@ export async function searchCatalog(
       )
         return false;
       const keys = editionKeys({ metadata });
+      // Borrow artwork only for a verified matching ISBN. Preserve the selected edition.
+      for (const key of keys) {
+        const prior = editions.get(key);
+        if (prior && !prior.cover && book.cover) {
+          prior.cover = book.cover;
+          recovered.set(prior.id, book.cover);
+        }
+      }
       if (keys.some((key) => seen.has(key))) return false;
       keys.forEach((key) => seen.add(key));
       return true;
     })
     .map((item) => item.book);
+  for (const [id, cover] of recovered)
+    await db.run(
+      "UPDATE books SET cover=? WHERE id=? AND (cover IS NULL OR cover='')",
+      cover,
+      id,
+    );
   return {
     items: rankSearch([...googleBooks, ...extra], query),
     source: extra.length

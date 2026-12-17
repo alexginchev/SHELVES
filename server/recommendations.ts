@@ -52,7 +52,7 @@ const commonWords = new Set(
     " ",
   ),
 );
-function themes(book: Book) {
+export function themes(book: Book) {
   return new Set(
     normalizedText(book.description)
       .split(" ")
@@ -65,6 +65,7 @@ export async function recommendations(
   userId = "",
   language = "",
   existing: Recommendation[] = [],
+  skip: Book[] = [],
 ): Promise<Recommendation[]> {
   const hidden = await hiddenReaders(db, userId);
   const preference = userId
@@ -205,7 +206,9 @@ export async function recommendations(
     ...identityKeys({ ...b, workId: metadata.get(b.id)?.workId || b.workId }),
     ...isbnIdentities(metadata.get(b.id) ?? null),
   ];
-  const seen = new Set([...excluded, ...favorites, ...existing].flatMap(keys)),
+  const seen = new Set(
+      [...excluded, ...favorites, ...existing, ...skip].flatMap(keys),
+    ),
     authorCounts = new Map<string, number>(),
     genreCounts = new Map<string, number>();
 
@@ -214,8 +217,8 @@ export async function recommendations(
     authorCounts.set(author, (authorCounts.get(author) || 0) + 1);
   }
   const readerHistory = userId
-    ? await db.all<Book & { status: string }>(
-        "SELECT b.*,r.status FROM reading r JOIN books b ON b.id=r.book_id WHERE r.user_id=?",
+    ? await db.all<Book & { status: string; rating: number }>(
+        "SELECT b.*,r.status,r.rating FROM reading r JOIN books b ON b.id=r.book_id WHERE r.user_id=?",
         userId,
       )
     : [];
@@ -239,7 +242,14 @@ export async function recommendations(
   ].slice(0, 20);
   const anchorThemes = anchors.map((book) => ({ book, words: themes(book) }));
   const themeMatch = new Map<string, { book: Book; strength: number }>();
-  const lessThemes = lessBooks.map((book) => themes(book));
+  const lessThemes = [
+    ...lessBooks,
+    ...readerHistory
+      .filter(
+        (b) => b.status === "Did not finish" || (b.rating > 0 && b.rating <= 2),
+      )
+      .slice(0, 20),
+  ].map(themes);
   const negativeTheme = new Map<string, number>();
   for (const candidate of candidates) {
     const words = themes(candidate);
@@ -293,7 +303,7 @@ export async function recommendations(
           (book) =>
             (book.id.startsWith("seed-") ||
               (/^(?:gb|hc)_/.test(book.id) && !!book.cover)) &&
-            (!existing.length ||
+            (!(existing.length || skip.length) ||
               (book.authorAffinity >= 0 &&
                 book.genreAffinity >= 0 &&
                 !negativeTheme.has(book.id))) &&

@@ -24,6 +24,7 @@ export function Notifications({
   closePreview?: () => void;
   onChanged: () => Promise<void>;
 }) {
+  const [friends, setFriends] = useState(false);
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [retry, setRetry] = useState(0),
@@ -117,9 +118,27 @@ export function Notifications({
       ))}
     </div>
   );
+  const switcher = (
+    <div className="activity-toggle">
+      <button aria-pressed={!friends} onClick={() => setFriends(false)}>
+        Notifications
+      </button>
+      <button aria-pressed={friends} onClick={() => setFriends(true)}>
+        Friends’ posts
+      </button>
+    </div>
+  );
+  if (friends)
+    return (
+      <div className={closePreview ? "preview-body" : "view-panel"}>
+        {switcher}
+        <FriendPosts revision={revision} close={closePreview} />
+      </div>
+    );
   if (closePreview)
     return (
       <div className="preview-body">
+        {switcher}
         <ErrorMessage message={error || inbox.error} />
         {inbox.error ? (
           <button className="plain-link" onClick={() => setRetry((r) => r + 1)}>
@@ -145,6 +164,7 @@ export function Notifications({
         New follows, appreciations, and notes on your public posts. Only you can
         see this inbox.
       </p>
+      {switcher}
       <div className="notification-tools">
         <div className="feed-filters">
           {[false, true].map((value) => (
@@ -289,5 +309,68 @@ export function PostPage({
         />
       ) : null}
     </>
+  );
+}
+
+const emptyFriends: { items: Post[]; nextCursor: string | null } = {
+  items: [],
+  nextCursor: null,
+};
+function FriendPosts({
+  revision,
+  close,
+}: {
+  revision: number;
+  close?: () => void;
+}) {
+  const activity = useCursorPages(
+    "/feed?filter=friends",
+    revision,
+    emptyFriends,
+  );
+  return (
+    <div className="friend-posts">
+      {activity.items.slice(0, close ? 5 : undefined).map((p) => (
+        <a key={p.id} href={"#post/" + p.id} onClick={close}>
+          <Avatar name={p.displayName} />
+          <span>
+            <strong>{p.displayName}</strong>{" "}
+            {p.kind === "review"
+              ? "reviewed"
+              : p.kind === "progress"
+                ? "shared progress on"
+                : p.kind === "quote"
+                  ? "shared a quote"
+                  : "posted a thought"}{" "}
+            {p.bookTitle || ""}
+            <small>
+              {new Date(
+                p.createdAt.includes("T")
+                  ? p.createdAt
+                  : p.createdAt.replace(" ", "T") + "Z",
+              ).toLocaleDateString()}
+            </small>
+          </span>
+        </a>
+      ))}
+      {!activity.busy && !activity.error && !activity.items.length ? (
+        <p>
+          Public posts from readers you follow will appear here.{" "}
+          <a href="#readers" onClick={close}>
+            Find readers
+          </a>
+        </p>
+      ) : null}
+      {close && !activity.error ? (
+        <>{activity.busy ? <p role="status">Loading posts…</p> : null}</>
+      ) : (
+        <ActivityMore
+          activity={activity}
+          moreLabel="Older posts"
+          loadingLabel="Loading posts…"
+          endLabel="You’re up to date."
+        />
+      )}
+    </div>
   );
 }
