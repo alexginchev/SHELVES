@@ -1,3 +1,10 @@
+import {
+  reasonText,
+  t,
+  uiLanguage,
+  InterfaceLanguage,
+  useLanguage,
+} from "./i18n";
 import { ReadingWeek } from "./ReadingWeek";
 import "./next-chapter.css";
 import { AuthRecovery, readAuthLink } from "./AuthRecovery";
@@ -67,7 +74,7 @@ function route<Props extends object>(
   const View = lazy(async () => ({ default: await load() }));
   return function Route(props: Props) {
     return (
-      <Suspense fallback={<p role="status">Opening this page…</p>}>
+      <Suspense fallback={<p role="status">{t("Opening this page…")}</p>}>
         <View {...props} />
       </Suspense>
     );
@@ -207,6 +214,7 @@ const empty: Snapshot = {
   favoriteBookCount: 0,
 };
 export function App() {
+  const language = useLanguage();
   const [authLink, setAuthLink] = useState(readAuthLink);
   useEffect(() => {
     const updateAuthLink = () => {
@@ -408,8 +416,8 @@ export function App() {
     };
   }, [query, view, searchLanguage, searchRetry, searchComposing]);
   useEffect(() => {
-    document.title = `${views[view]} · Shelves`;
-  }, [view]);
+    document.title = `${t(views[view])} · Shelves`;
+  }, [view, language]);
   function navigate(next: View, selectedShelf = "") {
     setView(next);
     setShelf(next === "shelves" ? selectedShelf : "");
@@ -546,7 +554,7 @@ export function App() {
   );
   const visiblePosts = feedPage.items;
   const shelfTitle =
-    data.shelves.find((s) => s.id === shelf)?.name || shelf || "All books";
+    data.shelves.find((s) => s.id === shelf)?.name || t(shelf || "All books");
   const startPost = () => {
     if (requireUser()) setComposer({ kind: "post" });
   };
@@ -554,11 +562,11 @@ export function App() {
     <>
       <div className="app-shell">
         <aside className="sidebar">
-          <a className="brand" href="#home" aria-label="Shelves home">
+          <a className="brand" href="#home" aria-label={t("Shelves home")}>
             <BrandMark />
           </a>
           <div className="sidebar-body">
-            <nav className="main-nav" aria-label="Main navigation">
+            <nav className="main-nav" aria-label={t("Main navigation")}>
               {nav.map(([key, label, icon]) => (
                 <button
                   key={key}
@@ -572,7 +580,7 @@ export function App() {
                   <span className="nav-icon">
                     <Icon name={icon} />
                   </span>
-                  {label}
+                  {t(label)}
                 </button>
               ))}
             </nav>
@@ -584,8 +592,8 @@ export function App() {
                 }
               }}
             >
-              <summary>Quick shelves</summary>
-              <nav className="shelf-nav" aria-label="Book shelves">
+              <summary>{t("Quick shelves")}</summary>
+              <nav className="shelf-nav" aria-label={t("Book shelves")}>
                 {statuses.map((status, i) => (
                   <button
                     className="shelf-link"
@@ -600,7 +608,7 @@ export function App() {
                     <i
                       className={`shelf-dot ${i === 0 ? "sage" : i === 1 ? "coral" : "blue"}`}
                     />
-                    <span className="shelf-name">{status}</span>
+                    <span className="shelf-name">{t(status)}</span>
                     <span className="shelf-count">
                       {data.library.filter((r) => r.status === status).length}
                     </span>
@@ -626,8 +634,8 @@ export function App() {
             </details>
             <button
               className="plus-btn shelf-create"
-              aria-label="Create shelf"
-              title="Create shelf"
+              aria-label={t("Create shelf")}
+              title={t("Create shelf")}
               onClick={() => {
                 if (requireUser()) setComposer({ kind: "shelf" });
               }}
@@ -637,7 +645,7 @@ export function App() {
           </div>
           <button
             className="profile-mini"
-            aria-label={data.user ? "Open your profile" : "Join Shelves"}
+            aria-label={data.user ? t("Open your profile") : t("Join Shelves")}
             onClick={() => (data.user ? navigate("profile") : setAuth(true))}
           >
             <Avatar
@@ -649,11 +657,13 @@ export function App() {
               }
             />
             <span className="profile-mini-text">
-              <strong>{data.user ? username : "Make yourself at home"}</strong>
+              <strong>
+                {data.user ? username : t("Make yourself at home")}
+              </strong>
               <small>
                 {data.user
                   ? `@${data.user.username}`
-                  : "Sign in or join Shelves"}
+                  : t("Sign in or join Shelves")}
               </small>
             </span>
           </button>
@@ -662,26 +672,31 @@ export function App() {
           className={`main-content ${view === "home" ? "home-canvas" : ""}`}
         >
           <header className="topbar">
-            <a className="mobile-brand" href="#home" aria-label="Shelves home">
+            <a
+              className="mobile-brand"
+              href="#home"
+              aria-label={t("Shelves home")}
+            >
               <BrandMark />
             </a>
             <div className="breadcrumbs">
-              <h1>{views[view]}</h1>
+              <h1>{t(views[view])}</h1>
             </div>
             <div className="top-actions">
               <HeaderSearch />
+              <InterfaceLanguage compact />
               <button
                 className="theme-switch"
                 type="button"
                 aria-label={
                   theme === "dark"
-                    ? "Switch to light mode"
-                    : "Switch to dark mode"
+                    ? t("Switch to light mode")
+                    : t("Switch to dark mode")
                 }
                 title={
                   theme === "dark"
-                    ? "Switch to light mode"
-                    : "Switch to dark mode"
+                    ? t("Switch to light mode")
+                    : t("Switch to dark mode")
                 }
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               >
@@ -699,7 +714,7 @@ export function App() {
                 <button
                   className="avatar avatar-you top-avatar"
                   onClick={() => navigate("profile")}
-                  aria-label="Open profile"
+                  aria-label={t("Open profile")}
                 >
                   <Avatar
                     name={username}
@@ -715,7 +730,7 @@ export function App() {
                   className="outline-btn sign-in-button"
                   onClick={() => setAuth(true)}
                 >
-                  Sign in
+                  {t("Sign in")}
                 </button>
               )}
             </div>
@@ -723,34 +738,34 @@ export function App() {
           <details className="mobile-secondary">
             <summary>
               <Icon name="shelves" />
-              <span>More to explore</span>
+              <span>{t("More to explore")}</span>
               <Icon name="chevron" />
             </summary>
             <nav
-              aria-label="More navigation"
+              aria-label={t("More navigation")}
               onClick={(event) =>
                 event.currentTarget.closest("details")?.removeAttribute("open")
               }
             >
               <a href="#community">
                 <Icon name="community" />
-                Reading circle
+                {t("Reading circle")}
               </a>
               <a href="#journal">
                 <Icon name="journal" />
-                Reading journal
+                {t("Reading journal")}
               </a>
               <a href="#lists">
                 <Icon name="shelves" />
-                Book lists
+                {t("Book lists")}
               </a>
             </nav>
           </details>
           {error ? (
             <div className="load-error" role="alert">
-              <span>{error}</span>
+              <span>{t(error)}</span>
               <button className="outline-btn" onClick={() => void refresh()}>
-                Retry
+                {t("Retry")}
               </button>
             </div>
           ) : null}
@@ -764,16 +779,22 @@ export function App() {
                   <span>
                     {data.recommendationStatus === "refreshing"
                       ? data.recommendationSource === "groq"
-                        ? "Updating your verified book picks…"
-                        : "Finding new books. Showing Shelves picks while we check them."
+                        ? t("Updating your verified book picks…")
+                        : t(
+                            "Finding new books. Showing Shelves picks while we check them.",
+                          )
                       : data.recommendationStatus === "stale"
-                        ? "Showing your last verified picks while new ones are unavailable."
+                        ? t(
+                            "Showing your last verified picks while new ones are unavailable.",
+                          )
                         : data.recommendationStatus === "unavailable"
-                          ? "New book picks are unavailable. Showing Shelves picks for now."
-                          : "Book picks shaped by your reading orbit."}
+                          ? t(
+                              "New book picks are unavailable. Showing Shelves picks for now.",
+                            )
+                          : t("Book picks shaped by your reading orbit.")}
                   </span>
                   {data.recommendationStatus === "unavailable" ? (
-                    <a href="#preferences">Try again in Reading Orbit</a>
+                    <a href="#preferences">{t("Try again in Reading Orbit")}</a>
                   ) : null}
                 </div>
               ) : null}
@@ -814,9 +835,9 @@ export function App() {
               {loading ? (
                 <section className="view-panel loading-panel" role="status">
                   <span className="section-kicker">
-                    OPENING YOUR READING NOOK
+                    {t("OPENING YOUR READING NOOK")}
                   </span>
-                  <BrandLoading label="Opening Shelves…" />
+                  <BrandLoading label={t("Opening Shelves…")} />
                 </section>
               ) : null}
               {!loading && view === "book" && bookId ? (
@@ -851,7 +872,7 @@ export function App() {
                       <section className="view-panel settings-profile">
                         <div className="settings-section-heading">
                           <Icon name="profile" />
-                          <h2>Profile & reading goal</h2>
+                          <h2>{t("Profile & reading goal")}</h2>
                         </div>
                         <ProfileForm
                           user={data.user}
@@ -879,11 +900,14 @@ export function App() {
                         disabled={busy}
                         onClick={() => void signOut()}
                       >
-                        Sign out
+                        {t("Sign out")}
                       </button>
                     ) : null}
                   </div>
                   <aside className="settings-aside">
+                    <section className="view-panel">
+                      <InterfaceLanguage />
+                    </section>
                     <BookLanguageSettings
                       value={
                         data.user
@@ -918,13 +942,13 @@ export function App() {
                   />
                 ) : (
                   <section className="view-panel empty-state">
-                    <h2>Your circle is waiting.</h2>
-                    <p>Sign in to see your private notifications.</p>
+                    <h2>{t("Your circle is waiting.")}</h2>
+                    <p>{t("Sign in to see your private notifications.")}</p>
                     <button
                       className="primary-btn"
                       onClick={() => setAuth(true)}
                     >
-                      Sign in to see notifications
+                      {t("Sign in to see notifications")}
                     </button>
                   </section>
                 )
@@ -1006,8 +1030,10 @@ export function App() {
                           ))}
                       </span>
                       <span className="taste-invite-copy">
-                        <strong>Start with three books you love.</strong>
-                        <span>Find your next read and readers who get it.</span>
+                        <strong>{t("Start with three books you love.")}</strong>
+                        <span>
+                          {t("Find your next read and readers who get it.")}
+                        </span>
                       </span>
                       <span className="taste-invite-arrow">
                         <Icon name="arrow" />
@@ -1018,7 +1044,7 @@ export function App() {
                     <details className="home-reading-strip">
                       <summary>
                         <Icon name="shelves" />
-                        <span>On your nightstand</span>
+                        <span>{t("On your nightstand")}</span>
                         <b>
                           {
                             data.library.filter(
@@ -1044,19 +1070,19 @@ export function App() {
                     )) ? (
                     <section
                       className="home-orbit"
-                      aria-label="Your reading orbit"
+                      aria-label={t("Your reading orbit")}
                     >
                       <div className="home-orbit-heading">
                         <div>
                           <span className="section-kicker">
-                            SHAPED BY YOUR THREE BOOKS
+                            {t("SHAPED BY YOUR THREE BOOKS")}
                           </span>
-                          <h2>In your orbit</h2>
+                          <h2>{t("In your orbit")}</h2>
                         </div>
                         <a
                           href="#preferences"
-                          aria-label="Edit your reading orbit"
-                          title="Edit your reading orbit"
+                          aria-label={t("Edit your reading orbit")}
+                          title={t("Edit your reading orbit")}
                         >
                           <Icon name="journal" />
                         </a>
@@ -1069,9 +1095,11 @@ export function App() {
                           >
                             <Cover book={data.recommendations[0]} />
                             <span>
-                              <small>YOUR NEXT READ</small>
+                              <small>{t("YOUR NEXT READ")}</small>
                               <strong>{data.recommendations[0].title}</strong>
-                              <em>{data.recommendations[0].reason}</em>
+                              <em>
+                                {reasonText(data.recommendations[0].reason)}
+                              </em>
                             </span>
                             <Icon name="arrowUpRight" />
                           </a>
@@ -1104,7 +1132,7 @@ export function App() {
                                     verified={reader.isAdmin}
                                   />
                                 </strong>
-                                <small>{reader.reason}</small>
+                                <small>{reasonText(reader.reason)}</small>
                               </span>
                               <Icon name="arrowUpRight" />
                             </a>
@@ -1126,21 +1154,24 @@ export function App() {
                         className="compose-placeholder"
                         onClick={startPost}
                       >
-                        What is on your mind
+                        {t("What is on your mind")}
                         {data.user ? `, ${username.split(" ")[0]}` : ""}?
                       </button>
                     </div>
                     <button
                       className="home-icon-button compose-send"
                       onClick={startPost}
-                      aria-label="Create post"
-                      title="Create post"
+                      aria-label={t("Create post")}
+                      title={t("Create post")}
                     >
                       <Icon name="journal" />
                     </button>
                   </section>
                   <div className="home-feed-toolbar">
-                    <div className="feed-filters" aria-label="Feed selection">
+                    <div
+                      className="feed-filters"
+                      aria-label={t("Feed selection")}
+                    >
                       {[
                         ["all", "For you", "sparkles"],
                         ["following", "Following", "community"],
@@ -1154,14 +1185,14 @@ export function App() {
                           aria-pressed={filter === key}
                         >
                           <Icon name={icon} />
-                          <span>{label}</span>
+                          <span>{t(label)}</span>
                         </button>
                       ))}
                     </div>
                     <button
                       className="home-icon-button"
-                      aria-label="Refresh feed"
-                      title="Refresh feed"
+                      aria-label={t("Refresh feed")}
+                      title={t("Refresh feed")}
                       disabled={feedPage.busy}
                       onClick={() => setRevision((v) => v + 1)}
                     >
@@ -1171,13 +1202,12 @@ export function App() {
                   <details className="feed-explanation">
                     <summary>
                       <Icon name="info" />
-                      <span>How your feed works</span>
+                      <span>{t("How your feed works")}</span>
                     </summary>
                     <p>
-                      For you balances recent conversations, people you follow,
-                      and books or genres you picked here or reviewed publicly.
-                      Your chosen books stay private. Notes and reading progress
-                      are never used. Latest shows posts in date order.
+                      {t(
+                        "For you balances recent conversations, people you follow, and books or genres you picked here or reviewed publicly. Your chosen books stay private. Notes and reading progress are never used. Latest shows posts in date order.",
+                      )}
                     </p>
                   </details>
                   <div className="feed-list">
@@ -1228,16 +1258,22 @@ export function App() {
                         <h2>
                           {filter === "following"
                             ? data.stats?.following
-                              ? "Your reading circle is quiet."
-                              : "Build your reading circle."
-                            : "The next story could be yours."}
+                              ? t("Your reading circle is quiet.")
+                              : t("Build your reading circle.")
+                            : t("The next story could be yours.")}
                         </h2>
                         <p>
                           {filter === "following"
                             ? data.stats?.following
-                              ? "New public reviews, posts and shared reading progress from your circle will appear here."
-                              : "Follow other readers to see their public reviews, posts and shared reading progress here."
-                            : "Share a thought about what you are reading, or find your next book."}
+                              ? t(
+                                  "New public reviews, posts and shared reading progress from your circle will appear here.",
+                                )
+                              : t(
+                                  "Follow other readers to see their public reviews, posts and shared reading progress here.",
+                                )
+                            : t(
+                                "Share a thought about what you are reading, or find your next book.",
+                              )}
                         </p>
                         <button
                           className="primary-btn"
@@ -1249,11 +1285,12 @@ export function App() {
                         >
                           {filter === "following" ? (
                             <>
-                              Find readers <Icon name="arrowUpRight" />
+                              {t("Find readers")} <Icon name="arrowUpRight" />
                             </>
                           ) : (
                             <>
-                              Share a thought <Icon name="arrowUpRight" />
+                              {t("Share a thought")}{" "}
+                              <Icon name="arrowUpRight" />
                             </>
                           )}
                         </button>
@@ -1281,17 +1318,17 @@ export function App() {
                     <div>
                       <h2>
                         {query.trim().length >= 2
-                          ? "Search results"
-                          : "Recommended for you"}
+                          ? t("Search results")
+                          : t("Recommended for you")}
                       </h2>
                     </div>
                     <a className="plain-link" href="#catalog">
-                      Browse catalogue <Icon name="arrowUpRight" />
+                      {t("Browse catalogue")} <Icon name="arrowUpRight" />
                     </a>
                   </div>
                   <div className="discovery-toolbar">
                     <label className="discover-search">
-                      Book title or author
+                      {t("Book title or author")}
                       <input
                         type="search"
                         value={query}
@@ -1299,7 +1336,7 @@ export function App() {
                         onChange={(e) => setQuery(e.target.value)}
                         onCompositionStart={() => setSearchComposing(true)}
                         onCompositionEnd={() => setSearchComposing(false)}
-                        placeholder="Try Ursula K. Le Guin"
+                        placeholder={t("Try Ursula K. Le Guin")}
                       />
                       {query ? (
                         <button
@@ -1312,7 +1349,7 @@ export function App() {
                               ?.focus();
                           }}
                         >
-                          Clear search
+                          {t("Clear search")}
                         </button>
                       ) : null}
                     </label>
@@ -1320,12 +1357,12 @@ export function App() {
                       <LanguageSelect
                         value={searchLanguage}
                         onChange={setSearchLanguage}
-                        label="Search language"
+                        label={t("Search language")}
                       />
                     </div>
                   </div>
                   {searching ? (
-                    <BrandLoading label="Looking through the catalogue…" />
+                    <BrandLoading label={t("Looking through the catalogue…")} />
                   ) : null}
                   <ErrorMessage message={searchError} />
                   {searchError ? (
@@ -1333,17 +1370,17 @@ export function App() {
                       className="outline-btn"
                       onClick={() => setSearchRetry((n) => n + 1)}
                     >
-                      Retry search
+                      {t("Retry search")}
                     </button>
                   ) : null}
                   {search?.warning ? (
                     <p className="catalog-warning" role="status">
-                      {search.warning}
+                      {t(search.warning)}
                     </p>
                   ) : null}
                   {search ? (
                     <p className="search-source">
-                      {search.items.length} results · {search.source}
+                      {search.items.length} {t("results ·")} {search.source}
                     </p>
                   ) : null}
                   <div className="book-grid collection-books">
@@ -1379,7 +1416,7 @@ export function App() {
                   query.trim().length >= 2 &&
                   !search?.items.length ? (
                     <div className="empty-state">
-                      <p>No matches. Try another title or author.</p>
+                      <p>{t("No matches. Try another title or author.")}</p>
                     </div>
                   ) : null}
                 </section>
@@ -1394,7 +1431,7 @@ export function App() {
                         onClick={() => setComposer({ kind: "shelf" })}
                       >
                         <Icon name="plus" />
-                        New shelf
+                        {t("New shelf")}
                       </button>
                     ) : null}
                   </div>
@@ -1404,14 +1441,14 @@ export function App() {
                         <div
                           className="library-status-filters"
                           role="group"
-                          aria-label="Reading status"
+                          aria-label={t("Reading status")}
                         >
                           <button
                             className="library-status-filter"
                             aria-pressed={!shelf}
                             onClick={() => navigate("shelves")}
                           >
-                            All books
+                            {t("All books")}
                           </button>
                           {statuses.map((status) => (
                             <button
@@ -1420,7 +1457,7 @@ export function App() {
                               aria-pressed={shelf === status}
                               onClick={() => navigate("shelves", status)}
                             >
-                              {status}
+                              {t(status)}
                             </button>
                           ))}
                         </div>
@@ -1428,7 +1465,7 @@ export function App() {
                           <div
                             className="library-custom-filters"
                             role="group"
-                            aria-label="Custom shelves"
+                            aria-label={t("Custom shelves")}
                           >
                             {data.shelves.map((customShelf) => (
                               <button
@@ -1457,7 +1494,7 @@ export function App() {
                               })
                             }
                           >
-                            Rename shelf
+                            {t("Rename shelf")}
                           </button>
                           <button
                             className="plain-link danger-button"
@@ -1468,20 +1505,20 @@ export function App() {
                               })
                             }
                           >
-                            Delete shelf
+                            {t("Delete shelf")}
                           </button>
                         </div>
                       ) : null}
                       <div className="library-toolbar">
                         <div className="library-search-field">
                           <label>
-                            Search my library
+                            {t("Search my library")}
                             <input
                               type="search"
                               value={libraryQuery}
                               maxLength={120}
                               onChange={(e) => setLibraryQuery(e.target.value)}
-                              placeholder="Title or author"
+                              placeholder={t("Title or author")}
                             />
                           </label>
                           {libraryQuery ? (
@@ -1494,26 +1531,28 @@ export function App() {
                                   ?.focus();
                               }}
                             >
-                              Clear library search
+                              {t("Clear library search")}
                             </button>
                           ) : null}
                         </div>
                         <label>
-                          Sort books
+                          {t("Sort books")}
                           <select
                             value={librarySort}
                             onChange={(e) => setLibrarySort(e.target.value)}
                           >
-                            <option value="recent">Recently updated</option>
-                            <option value="title">Title A–Z</option>
-                            <option value="author">Author A–Z</option>
-                            <option value="rating">Highest rated</option>
+                            <option value="recent">
+                              {t("Recently updated")}
+                            </option>
+                            <option value="title">{t("Title A–Z")}</option>
+                            <option value="author">{t("Author A–Z")}</option>
+                            <option value="rating">{t("Highest rated")}</option>
                           </select>
                         </label>
                       </div>
                       <p className="search-source">
                         {filteredLibrary.length}{" "}
-                        {filteredLibrary.length === 1 ? "book" : "books"}
+                        {filteredLibrary.length === 1 ? t("book") : t("books")}
                       </p>
                       <LibraryShelves
                         records={filteredLibrary}
@@ -1526,14 +1565,18 @@ export function App() {
                         <div className="empty-state">
                           <p>
                             {libraryQuery
-                              ? "No books match this search. Try another title or author."
-                              : "No books here yet. Find one that calls to you."}
+                              ? t(
+                                  "No books match this search. Try another title or author.",
+                                )
+                              : t(
+                                  "No books here yet. Find one that calls to you.",
+                                )}
                           </p>
                           <button
                             className="primary-btn"
                             onClick={() => navigate("discover")}
                           >
-                            Discover books <Icon name="arrowUpRight" />
+                            {t("Discover books")} <Icon name="arrowUpRight" />
                           </button>
                         </div>
                       ) : null}
@@ -1548,12 +1591,12 @@ export function App() {
                     </>
                   ) : (
                     <div className="empty-state library-guest">
-                      <p>A shelf of your own begins with an account.</p>
+                      <p>{t("A shelf of your own begins with an account.")}</p>
                       <button
                         className="primary-btn"
                         onClick={() => setAuth(true)}
                       >
-                        Join Shelves <Icon name="arrowUpRight" />
+                        {t("Join Shelves")} <Icon name="arrowUpRight" />
                       </button>
                     </div>
                   )}
@@ -1567,22 +1610,24 @@ export function App() {
                         <Icon name="community" />
                       </span>
                       <div>
-                        <h2>Your reading circle</h2>
+                        <h2>{t("Your reading circle")}</h2>
                       </div>
                     </div>
                     <div className="community-intro-actions">
                       <details className="feed-explanation">
-                        <summary>How matches work</summary>
+                        <summary>{t("How matches work")}</summary>
                         <p>
-                          Reader matches use public four- and five-star reviews.
+                          {t(
+                            "Reader matches use public four- and five-star reviews.",
+                          )}
                         </p>
                       </details>
                       <div className="account-actions">
                         {data.user ? (
                           <a
                             className="visual-icon-action"
-                            aria-label="Readers you follow"
-                            title="Readers you follow"
+                            aria-label={t("Readers you follow")}
+                            title={t("Readers you follow")}
                             href={`#readers?scope=following&reader=${data.user.id}`}
                           >
                             <Icon name="community" />
@@ -1591,22 +1636,24 @@ export function App() {
                         <a
                           className="outline-btn"
                           href="#readers"
-                          aria-label="Search readers and explore connections"
-                          title="Search readers"
+                          aria-label={t(
+                            "Search readers and explore connections",
+                          )}
+                          title={t("Search readers")}
                         >
                           <Icon name="search" />
-                          Search readers
+                          {t("Search readers")}
                         </a>
                       </div>
                     </div>
                   </div>
                   <div className="community-directory-heading">
-                    <h3>Readers to know</h3>
+                    <h3>{t("Readers to know")}</h3>
                     <a
                       href="#lists"
                       className="visual-icon-action"
-                      aria-label="Explore community book lists"
-                      title="Explore community book lists"
+                      aria-label={t("Explore community book lists")}
+                      title={t("Explore community book lists")}
                     >
                       <Icon name="shelves" />
                     </a>
@@ -1645,14 +1692,24 @@ export function App() {
                             {r.bio ? <p>{r.bio}</p> : null}
                             {r.reason &&
                             r.reason !== "Explore their reading corner" ? (
-                              <small className="reader-match">{r.reason}</small>
+                              <small className="reader-match">
+                                {reasonText(r.reason)}
+                              </small>
                             ) : null}
                           </div>
                           <div className="community-profile-actions">
                             <a
                               href={`#reader/${r.id}`}
-                              aria-label={`View ${r.displayName}'s profile`}
-                              title={`View ${r.displayName}'s profile`}
+                              aria-label={
+                                uiLanguage() === "bg"
+                                  ? "Профил на " + r.displayName
+                                  : `View ${r.displayName}'s profile`
+                              }
+                              title={
+                                uiLanguage() === "bg"
+                                  ? "Профил на " + r.displayName
+                                  : `View ${r.displayName}'s profile`
+                              }
                             >
                               <Icon name="arrowUpRight" />
                             </a>
@@ -1671,7 +1728,7 @@ export function App() {
                                 )
                               }
                             >
-                              {r.following ? "Following" : "Follow"}
+                              {r.following ? t("Following") : t("Follow")}
                             </button>
                           </div>
                         </div>
@@ -1681,8 +1738,9 @@ export function App() {
                   {!data.readers.length ? (
                     <div className="empty-state">
                       <p>
-                        Your community is just beginning. Invite another reader
-                        to create an account on this Shelves instance.
+                        {t(
+                          "Your community is just beginning. Invite another reader to create an account on this Shelves instance.",
+                        )}
                       </p>
                     </div>
                   ) : null}
@@ -1695,17 +1753,17 @@ export function App() {
                       <Icon name="journal" />
                     </span>
                     <div>
-                      <h2>Reading journal</h2>
+                      <h2>{t("Reading journal")}</h2>
                       <p className="view-intro icon-label">
                         <Icon name="lock" />
-                        Private notes, just for you.
+                        {t("Private notes, just for you.")}
                       </p>
                     </div>
                     <a
                       href="#shelves"
                       className="visual-icon-action"
-                      aria-label="Visit my shelves"
-                      title="Visit my shelves"
+                      aria-label={t("Visit my shelves")}
+                      title={t("Visit my shelves")}
                     >
                       <Icon name="shelves" />
                     </a>
@@ -1726,7 +1784,7 @@ export function App() {
                           {r.rating ? (
                             <RatingStars rating={r.rating} />
                           ) : (
-                            "A NOTE"
+                            t("A NOTE")
                           )}
                         </div>
                         <div>
@@ -1749,14 +1807,15 @@ export function App() {
                         height="140"
                       />
                       <p>
-                        Open a book and leave a private review to begin your
-                        journal.
+                        {t(
+                          "Open a book and leave a private review to begin your journal.",
+                        )}
                       </p>
                       <button
                         className="primary-btn"
                         onClick={() => navigate("shelves")}
                       >
-                        <Icon name="shelves" /> Visit my shelves{" "}
+                        <Icon name="shelves" /> {t("Visit my shelves")}{" "}
                         <Icon name="arrowUpRight" />
                       </button>
                     </div>
@@ -1775,8 +1834,8 @@ export function App() {
                         <a
                           className="profile-settings-link"
                           href="#settings"
-                          aria-label="Open profile settings"
-                          title="Profile settings"
+                          aria-label={t("Open profile settings")}
+                          title={t("Profile settings")}
                         >
                           <Icon name="settings" />
                         </a>
@@ -1785,29 +1844,30 @@ export function App() {
                     <div className="profile-workspace">
                       <section
                         className="profile-public-shelves"
-                        aria-label="My shelves"
+                        aria-label={t("My shelves")}
                       >
                         <div className="library-shelf-heading">
-                          <h2>My shelves</h2>
+                          <h2>{t("My shelves")}</h2>
                           <a href="#shelves" className="plain-link">
-                            See library <Icon name="arrowUpRight" />
+                            {t("See library")} <Icon name="arrowUpRight" />
                           </a>
                         </div>
                         {data.library.length ? (
                           <LibraryShelf
-                            title="Books on my shelves"
+                            title={t("Books on my shelves")}
                             records={data.library.slice(0, 8)}
                             onBook={openBookPage}
                           />
                         ) : (
                           <a className="profile-empty-shelf" href="#discover">
-                            Find a book for your shelf <Icon name="arrow" />
+                            {t("Find a book for your shelf")}{" "}
+                            <Icon name="arrow" />
                           </a>
                         )}
                       </section>
                       <div className="profile-post-heading">
                         <button className="primary-btn" onClick={startPost}>
-                          <Icon name="plus" /> Write a post
+                          <Icon name="plus" /> {t("Write a post")}
                         </button>
                       </div>
                       <ReaderPage
@@ -1838,15 +1898,17 @@ export function App() {
                   </div>
                 ) : (
                   <section className="view-panel empty-state">
-                    <h2>Your reading life belongs here.</h2>
+                    <h2>{t("Your reading life belongs here.")}</h2>
                     <p>
-                      Create an account to keep your library and goal together.
+                      {t(
+                        "Create an account to keep your library and goal together.",
+                      )}
                     </p>
                     <button
                       className="primary-btn"
                       onClick={() => setAuth(true)}
                     >
-                      Join Shelves <Icon name="arrowUpRight" />
+                      {t("Join Shelves")} <Icon name="arrowUpRight" />
                     </button>
                   </section>
                 )
@@ -1855,8 +1917,10 @@ export function App() {
             <aside className="right-rail">
               {spotlight && view !== "home" ? (
                 <section className="rail-card book-pick-card">
-                  <span className="section-kicker">A LITTLE INSPIRATION</span>
-                  <h3>Today's book nook</h3>
+                  <span className="section-kicker">
+                    {t("A LITTLE INSPIRATION")}
+                  </span>
+                  <h3>{t("Today's book nook")}</h3>
                   <div className="pick-book">
                     <Cover book={spotlight} small />
                     <div className="pick-info">
@@ -1865,7 +1929,7 @@ export function App() {
                         <a
                           className="book-open"
                           href={`#book/${spotlight.id}`}
-                          aria-label={`Read about ${spotlight.title}`}
+                          aria-label={`${t("Read about")} ${spotlight.title}`}
                         >
                           {spotlight.title}
                         </a>
@@ -1880,13 +1944,15 @@ export function App() {
                   <div className="rail-heading">
                     <div>
                       <span className="section-kicker">
-                        YOUR {new Date().getFullYear()} JOURNEY
+                        {uiLanguage() === "bg"
+                          ? "ТВОЯТА " + new Date().getFullYear() + " ГОДИНА"
+                          : "YOUR " + new Date().getFullYear() + " JOURNEY"}
                       </span>
-                      <h3>Pages in progress</h3>
+                      <h3>{t("Pages in progress")}</h3>
                     </div>
                     <button
                       className="plain-arrow"
-                      aria-label="Edit reading goal"
+                      aria-label={t("Edit reading goal")}
                       onClick={() =>
                         data.user ? navigate("profile") : setAuth(true)
                       }
@@ -1896,31 +1962,35 @@ export function App() {
                   </div>
                   <div className="goal-number">
                     <strong>{finished}</strong>
-                    <span>of {goal} books</span>
+                    <span>
+                      {t("of")} {goal} {t("books")}
+                    </span>
                     <b className="goal-percent">{pct}%</b>
                   </div>
                   <div className="goal-track">
                     <span style={{ width: `${pct}%` }} />
                   </div>
                   <div className="goal-caption">
-                    <span>{Math.max(0, goal - finished)} books to go</span>
-                    <span>One page at a time.</span>
+                    <span>
+                      {Math.max(0, goal - finished)} {t("books to go")}
+                    </span>
+                    <span>{t("One page at a time.")}</span>
                   </div>
                   {!data.user ? (
                     <button
                       className="plain-link"
                       onClick={() => setAuth(true)}
                     >
-                      Set your own goal <Icon name="arrowUpRight" />
+                      {t("Set your own goal")} <Icon name="arrowUpRight" />
                     </button>
                   ) : null}
                 </section>
               ) : null}
               <section className="rail-card people-card">
                 {view !== "home" ? (
-                  <span className="section-kicker">GOOD COMPANY</span>
+                  <span className="section-kicker">{t("GOOD COMPANY")}</span>
                 ) : null}
-                <h3>Readers to know</h3>
+                <h3>{t("Readers to know")}</h3>
                 {data.readers.slice(0, 3).map((r) => (
                   <div className="person-row" key={r.id}>
                     <Avatar
@@ -1943,7 +2013,9 @@ export function App() {
                       <small>@{r.username}</small>
                       {r.reason &&
                       r.reason !== "Explore their reading corner" ? (
-                        <small className="reader-match">{r.reason}</small>
+                        <small className="reader-match">
+                          {reasonText(r.reason)}
+                        </small>
                       ) : null}
                     </div>
                     <button
@@ -1961,14 +2033,15 @@ export function App() {
                         )
                       }
                     >
-                      {r.following ? "Following" : "Follow"}
+                      {r.following ? t("Following") : t("Follow")}
                     </button>
                   </div>
                 ))}
                 {!data.readers.length ? (
                   <p className="rail-empty">
-                    Good stories find good company. Your community is just
-                    beginning.
+                    {t(
+                      "Good stories find good company. Your community is just beginning.",
+                    )}
                   </p>
                 ) : null}
                 <button
@@ -1977,11 +2050,12 @@ export function App() {
                 >
                   {view === "home" ? (
                     <>
-                      <Icon name="community" /> Find readers
+                      <Icon name="community" /> {t("Find readers")}
                     </>
                   ) : (
                     <>
-                      Explore your reading circle <Icon name="arrowUpRight" />
+                      {t("Explore your reading circle")}{" "}
+                      <Icon name="arrowUpRight" />
                     </>
                   )}
                 </button>
@@ -1997,9 +2071,9 @@ export function App() {
       <button
         className={`back-to-top ${showBackToTop ? "is-visible" : ""}`}
         type="button"
-        aria-label="Back to top"
+        aria-label={t("Back to top")}
         aria-hidden={!showBackToTop}
-        title="Back to top"
+        title={t("Back to top")}
         tabIndex={showBackToTop ? 0 : -1}
         onClick={() =>
           window.scrollTo({
@@ -2013,7 +2087,7 @@ export function App() {
       >
         <Icon name="arrowUp" />
       </button>
-      <nav className="mobile-nav" aria-label="Mobile navigation">
+      <nav className="mobile-nav" aria-label={t("Mobile navigation")}>
         {(
           [
             ["home", "Home", "home"],
@@ -2035,7 +2109,11 @@ export function App() {
             }}
           >
             <Icon name={icon} />
-            <small>{label}</small>
+            <small>
+              {label === "Shelves" && uiLanguage() === "bg"
+                ? "Рафтове"
+                : t(label)}
+            </small>
           </button>
         ))}
       </nav>
@@ -2097,7 +2175,7 @@ export function App() {
         role="status"
         aria-live="polite"
       >
-        {notice}
+        {t(notice)}
       </div>
       {view !== "cookies" ? <CookieConsent /> : null}
     </>
@@ -2148,7 +2226,7 @@ function NotificationBell({
         popoverTarget="notification-preview"
         aria-expanded={open}
         aria-controls="notification-preview"
-        aria-label={`Notifications, ${unread} unread`}
+        aria-label={`${uiLanguage() === "bg" ? "Известия, " + unread + " непрочетени" : "Notifications, " + unread + " unread"}`}
       >
         <Icon name="bell" />
         {unread > 0 ? (
@@ -2163,16 +2241,16 @@ function NotificationBell({
         ref={panel}
         popover="auto"
         role="region"
-        aria-label="Recent notifications"
+        aria-label={t("Recent notifications")}
         onBeforeToggle={(e) => {
           if (e.newState === "open") position();
         }}
         onToggle={(e) => setOpen(e.newState === "open")}
       >
         <div className="preview-heading">
-          <h2>Notifications</h2>
+          <h2>{t("Notifications")}</h2>
           <button
-            aria-label="Close notifications"
+            aria-label={t("Close notifications")}
             popoverTarget="notification-preview"
             popoverTargetAction="hide"
           >
@@ -2187,7 +2265,7 @@ function NotificationBell({
           />
         ) : null}
         <a className="preview-all" href="#notifications" onClick={close}>
-          All notifications <span aria-hidden="true">→</span>
+          {t("All notifications")} <span aria-hidden="true">→</span>
         </a>
       </div>
     </>

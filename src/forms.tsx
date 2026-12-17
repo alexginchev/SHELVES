@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { credentialCharacterError } from "../shared/credentials";
 import { AuthRecovery, Captcha, useAuthConfig } from "./AuthRecovery";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -136,7 +137,7 @@ export function AuthDialog({
   if (welcomeUser)
     return (
       <Dialog
-        title={register ? "Welcome to Shelves" : "Welcome back"}
+        title={register ? t("Welcome to Shelves") : t("Welcome back")}
         onClose={onClose}
         className="auth-welcome-dialog"
       >
@@ -148,21 +149,21 @@ export function AuthDialog({
           </div>
           <div className="auth-welcome-copy" role="status">
             <span className="section-kicker">
-              {register ? "A NEW CHAPTER" : "BACK BETWEEN THE PAGES"}
+              {register ? t("A NEW CHAPTER") : t("BACK BETWEEN THE PAGES")}
             </span>
             <h2>
-              {register ? "Welcome to Shelves," : "Welcome back,"}
+              {register ? t("Welcome to Shelves,") : t("Welcome back,")}
               <strong>{welcomeUser.displayName}.</strong>
             </h2>
             <p>
               {register
-                ? "Three favorite books are all you need to get started."
-                : "Your next chapter is waiting."}
+                ? t("Three favorite books are all you need to get started.")
+                : t("Your next chapter is waiting.")}
             </p>
           </div>
           {register ? (
             <a className="outline-btn" href="#preferences" onClick={onClose}>
-              Choose my favorites
+              {t("Choose my favorites")}
             </a>
           ) : null}
           <button
@@ -171,14 +172,14 @@ export function AuthDialog({
             autoFocus
             onClick={onClose}
           >
-            Continue reading <Icon name="arrowUpRight" />
+            {t("Continue reading")} <Icon name="arrowUpRight" />
           </button>
         </div>
       </Dialog>
     );
   return (
     <Dialog
-      title={register ? "Join Shelves" : "Welcome back"}
+      title={register ? t("Join Shelves") : t("Welcome back")}
       onClose={onClose}
       className="auth-dialog"
     >
@@ -188,20 +189,22 @@ export function AuthDialog({
           <p className="auth-breathe">
             <span className="auth-breathe-line">
               <span className="auth-breathe-measure" aria-hidden="true">
-                Hello,
+                {t("Hello,")}
               </span>
-              <span className="auth-breathe-ink">Hello,</span>
+              <span className="auth-breathe-ink">{t("Hello,")}</span>
             </span>{" "}
             <strong className="auth-breathe-line">
               <span className="auth-breathe-measure" aria-hidden="true">
-                {greeting || "reader"}
+                {greeting || t("reader")}
               </span>
-              <span className="auth-breathe-ink">{greeting || "reader"}</span>
+              <span className="auth-breathe-ink">
+                {greeting || t("reader")}
+              </span>
             </strong>
           </p>
         </div>
         <div className="auth-entry">
-          <h2>{register ? "Create your account" : "Sign in"}</h2>
+          <h2>{register ? t("Create your account") : t("Sign in")}</h2>
           <Form
             key={register ? "register" : "login"}
             className="auth-form"
@@ -211,7 +214,7 @@ export function AuthDialog({
             {register ? (
               <>
                 <label>
-                  Your name
+                  {t("Your name")}
                   <input
                     name="displayName"
                     required
@@ -225,15 +228,17 @@ export function AuthDialog({
                   />
                 </label>
                 <label>
-                  Username
+                  {t("Username")}
                   <input
                     name="username"
-                    aria-label="Username"
+                    aria-label={t("Username")}
                     required
                     minLength={3}
                     maxLength={24}
                     pattern="[a-zA-Z0-9_]+"
-                    title="Use English letters (A-Z), numbers, and underscores."
+                    title={t(
+                      "Use English letters (A-Z), numbers, and underscores.",
+                    )}
                     onInput={(event) =>
                       event.currentTarget.setCustomValidity(
                         credentialCharacterError(event.currentTarget.value),
@@ -247,11 +252,11 @@ export function AuthDialog({
                     }}
                   />
                   <small>
-                    English letters (A-Z), numbers, and underscores.
+                    {t("English letters (A-Z), numbers, and underscores.")}
                   </small>
                 </label>
                 <label>
-                  Email
+                  {t("Email")}
                   <input
                     name="email"
                     type="email"
@@ -270,7 +275,7 @@ export function AuthDialog({
               </>
             ) : (
               <label>
-                Email or username
+                {t("Email or username")}
                 <input
                   name="identifier"
                   onInput={(event) =>
@@ -290,10 +295,10 @@ export function AuthDialog({
             )}
             <div className="auth-password">
               <label>
-                Password
+                {t("Password")}
                 <input
                   name="password"
-                  aria-label="Password"
+                  aria-label={t("Password")}
                   type={showPassword ? "text" : "password"}
                   required
                   minLength={10}
@@ -306,12 +311,12 @@ export function AuthDialog({
                 className="auth-password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
               >
-                {showPassword ? "Hide" : "Show"}
-                <span className="auth-sr-only"> password</span>
+                {showPassword ? t("Hide") : t("Show")}
+                <span className="auth-sr-only"> {t("password")}</span>
               </button>
             </div>
             {register ? (
-              <p className="auth-field-hint">At least 10 characters.</p>
+              <p className="auth-field-hint">{t("At least 10 characters.")}</p>
             ) : null}
             <Captcha
               key={`${register}-${attempt}`}
@@ -331,10 +336,10 @@ export function AuthDialog({
             >
               <span>
                 {busy
-                  ? "Please wait…"
+                  ? t("Please wait…")
                   : register
-                    ? "Create my account"
-                    : "Sign in"}
+                    ? t("Create my account")
+                    : t("Sign in")}
               </span>
               {busy ? null : <Icon name="arrowUpRight" />}
             </button>
@@ -345,7 +350,7 @@ export function AuthDialog({
                 disabled={busy}
                 onClick={() => setRecovery("forgot")}
               >
-                Forgot your password?
+                {t("Forgot your password?")}
               </button>
             ) : null}
             <button
@@ -360,8 +365,8 @@ export function AuthDialog({
               }}
             >
               {register
-                ? "Already a reader? Sign in"
-                : "New here? Create an account"}
+                ? t("Already a reader? Sign in")
+                : t("New here? Create an account")}
             </button>
           </Form>
         </div>
@@ -435,13 +440,13 @@ export function BookDialog({
     <Dialog title={book.title} onClose={onClose}>
       <h2>{book.title}</h2>
       <p>
-        {book.author} · {book.genre}
+        {book.author} · {t(book.genre)}
         {book.year ? ` · ${book.year}` : ""}
-        {book.pages ? ` · ${book.pages} pages` : ""}
+        {book.pages ? ` · ${book.pages} ${t("pages")}` : ""}
       </p>
       <Form noValidate onSubmit={submit}>
         <label>
-          Reading status
+          {t("Reading status")}
           <select name="status" defaultValue={record?.status || "Want to read"}>
             {[
               "Want to read",
@@ -449,7 +454,9 @@ export function BookDialog({
               "Finished",
               "Did not finish",
             ].map((s) => (
-              <option key={s}>{s}</option>
+              <option value={s} key={s}>
+                {t(s)}
+              </option>
             ))}
           </select>
         </label>
@@ -460,14 +467,15 @@ export function BookDialog({
             name="shareRating"
             defaultChecked={record?.shareRating && record.bookId === book.id}
           />
-          Include my stars in the public score
+          {t("Include my stars in the public score")}
         </label>
         <p className="local-note">
-          Your notes stay private. A published review takes priority so your
-          vote counts once.
+          {t(
+            "Your notes stay private. A published review takes priority so your vote counts once.",
+          )}
         </p>
         <label>
-          Page reached
+          {t("Page reached")}
           <input
             name="page"
             type="number"
@@ -478,13 +486,13 @@ export function BookDialog({
           />
         </label>
         <label>
-          Your private review
+          {t("Your private review")}
           <textarea
             className="resize-none"
             name="review"
             maxLength={4000}
             defaultValue={record?.review || ""}
-            placeholder="What stayed with you?"
+            placeholder={t("What stayed with you?")}
           />
         </label>
         {shelves.map((s) => (
@@ -499,19 +507,19 @@ export function BookDialog({
           </label>
         ))}
         <p className="local-note">
-          Your notes, progress and shelves stay private.
+          {t("Your notes, progress and shelves stay private.")}
         </p>
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
           {busy ? (
-            "Saving…"
+            t("Saving…")
           ) : user ? (
             <>
-              Save reading update <Icon name="arrowUpRight" />
+              {t("Save reading update")} <Icon name="arrowUpRight" />
             </>
           ) : (
             <>
-              Sign in to save <Icon name="arrowUpRight" />
+              {t("Sign in to save")} <Icon name="arrowUpRight" />
             </>
           )}
         </button>
@@ -520,7 +528,9 @@ export function BookDialog({
             {remove ? (
               <div className="remove-confirm">
                 <p>
-                  Remove this book and its private review from your library?
+                  {t(
+                    "Remove this book and its private review from your library?",
+                  )}
                 </p>
                 <button
                   type="button"
@@ -528,14 +538,14 @@ export function BookDialog({
                   disabled={busy}
                   onClick={deleteRecord}
                 >
-                  Remove book and notes
+                  {t("Remove book and notes")}
                 </button>
                 <button
                   type="button"
                   className="plain-link"
                   onClick={() => setRemove(false)}
                 >
-                  Keep it
+                  {t("Keep it")}
                 </button>
               </div>
             ) : (
@@ -544,7 +554,7 @@ export function BookDialog({
                 className="plain-link"
                 onClick={() => setRemove(true)}
               >
-                Remove from my library
+                {t("Remove from my library")}
               </button>
             )}
           </>
@@ -603,59 +613,63 @@ export function SimpleForm({
     }
   }
   return (
-    <Dialog title={title} onClose={onClose}>
-      <span className="section-kicker">A LITTLE SHELVES MOMENT</span>
-      <h2>{title}</h2>
+    <Dialog title={t(title)} onClose={onClose}>
+      <span className="section-kicker">{t("A LITTLE SHELVES MOMENT")}</span>
+      <h2>{t(title)}</h2>
       <Form noValidate onSubmit={submit}>
         {kind === "shelf" ? (
           <label>
-            Shelf name
+            {t("Shelf name")}
             <input
               name="name"
               required
               maxLength={60}
-              placeholder="Books for rainy days"
+              placeholder={t("Books for rainy days")}
             />
           </label>
         ) : kind === "delete" ? (
           <p>
-            This removes the post, its likes, and its conversation for everyone.
+            {t(
+              "This removes the post, its likes, and its conversation for everyone.",
+            )}
           </p>
         ) : (
           <>
             <label>
-              Your note
+              {t("Your note")}
               <textarea
                 className="resize-none"
                 name="body"
                 required
                 maxLength={kind === "comment" ? 500 : 1200}
-                placeholder="A sentence, a feeling, a book you cannot stop thinking about…"
+                placeholder={t(
+                  "A sentence, a feeling, a book you cannot stop thinking about…",
+                )}
               />
             </label>
             <p className="local-note">
-              This {kind === "comment" ? "comment" : "post"} is public to
-              everyone browsing Shelves.
+              {t("This")} {kind === "comment" ? t("comment") : t("post")}{" "}
+              {t("is public to everyone browsing Shelves.")}
             </p>
           </>
         )}
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
           {busy ? (
-            "Saving…"
+            t("Saving…")
           ) : kind === "shelf" ? (
             <>
-              Create shelf <Icon name="arrowUpRight" />
+              {t("Create shelf")} <Icon name="arrowUpRight" />
             </>
           ) : kind === "delete" ? (
-            "Delete post"
+            t("Delete post")
           ) : kind === "comment" ? (
             <>
-              Add note <Icon name="arrowUpRight" />
+              {t("Add note")} <Icon name="arrowUpRight" />
             </>
           ) : (
             <>
-              Share with the community <Icon name="arrowUpRight" />
+              {t("Share with the community")} <Icon name="arrowUpRight" />
             </>
           )}
         </button>
@@ -731,15 +745,15 @@ export function ProfileForm({
             <span>@{user.username}</span>
           </div>
           <a className="outline-btn" href="#profile">
-            View profile <Icon name="arrowUpRight" />
+            {t("View profile")} <Icon name="arrowUpRight" />
           </a>
         </div>
-        <p>{bio || "Tell readers a little about yourself."}</p>
+        <p>{bio || t("Tell readers a little about yourself.")}</p>
       </div>
       <div className="profile-editor-grid">
         <div className="profile-editor-fields">
           <label>
-            Your name
+            {t("Your name")}
             <input
               name="displayName"
               value={name}
@@ -749,7 +763,7 @@ export function ProfileForm({
             />
           </label>
           <label>
-            A little about you
+            {t("A little about you")}
             <textarea
               className="resize-none"
               name="bio"
@@ -765,7 +779,7 @@ export function ProfileForm({
         >
           <div className="settings-section-heading">
             <Icon name="target" />
-            <h3 id="profile-goal-title">Your next chapter</h3>
+            <h3 id="profile-goal-title">{t("Your next chapter")}</h3>
           </div>
           <div className="profile-goal-jackets" aria-hidden="true">
             {books.length ? (
@@ -777,16 +791,22 @@ export function ProfileForm({
             )}
           </div>
           <p className="profile-goal-count">
-            <strong>{finished.toLocaleString()}</strong>
-            <span>of {goalValue} books finished this year</span>
+            <strong>
+              {finished.toLocaleString(
+                uiLanguage() === "bg" ? "bg-BG" : undefined,
+              )}
+            </strong>
+            <span>
+              {t("of")} {goalValue} {t("books finished this year")}
+            </span>
           </p>
           <progress
-            aria-label="Annual reading goal preview"
+            aria-label={t("Annual reading goal preview")}
             value={Math.min(finished, goalValue)}
             max={goalValue}
           />
           <label>
-            Reading goal for {new Date().getFullYear()}
+            {t("Reading goal for")} {new Date().getFullYear()}
             <input
               name="goal"
               type="number"
@@ -799,7 +819,7 @@ export function ProfileForm({
           </label>
           <div
             className="profile-goal-presets"
-            aria-label="Suggested annual goals"
+            aria-label={t("Suggested annual goals")}
           >
             {[12, 24, 52].map((value) => (
               <button
@@ -809,23 +829,27 @@ export function ProfileForm({
                 aria-pressed={Number(goal) === value}
                 onClick={() => setGoal(String(value))}
               >
-                {value} books
+                {value} {t("books")}
               </button>
             ))}
           </div>
           <p className="profile-goal-note">
-            A goal that fits your pace. Changes are saved with your profile.
+            {t(
+              "A goal that fits your pace. Changes are saved with your profile.",
+            )}
           </p>
         </section>
       </div>
       <ErrorMessage message={error} />
-      {saved ? <p role="status">Your profile and goal are saved.</p> : null}
+      {saved ? (
+        <p role="status">{t("Your profile and goal are saved.")}</p>
+      ) : null}
       <button className="primary-btn profile-save" disabled={busy}>
         {busy ? (
-          "Saving…"
+          t("Saving…")
         ) : (
           <>
-            Save profile <Icon name="arrowUpRight" />
+            {t("Save profile")} <Icon name="arrowUpRight" />
           </>
         )}
       </button>
@@ -867,22 +891,27 @@ export function ShelfDialog({
   }
   return (
     <Dialog
-      title={deleting ? "Delete shelf" : "Rename shelf"}
+      title={deleting ? t("Delete shelf") : t("Rename shelf")}
       onClose={onClose}
     >
-      <span className="section-kicker">YOUR PERSONAL LIBRARY</span>
-      <h2>{deleting ? "Delete this shelf?" : "Give your shelf a new name."}</h2>
+      <span className="section-kicker">{t("YOUR PERSONAL LIBRARY")}</span>
+      <h2>
+        {deleting ? t("Delete this shelf?") : t("Give your shelf a new name.")}
+      </h2>
       <Form noValidate onSubmit={submit}>
         {deleting ? (
           <p>
-            Delete “{shelf.name}”? Its {shelf.count}{" "}
-            {shelf.count === 1 ? "book stays" : "books stay"} in your library,
-            with all your reading progress and private notes. Only this shelf
-            and its memberships will be removed.
+            {t("Delete “")}
+            {shelf.name}
+            {t("”? Its")} {shelf.count}{" "}
+            {shelf.count === 1 ? t("book stays") : t("books stay")}{" "}
+            {t(
+              "in your library, with all your reading progress and private notes. Only this shelf and its memberships will be removed.",
+            )}
           </p>
         ) : (
           <label>
-            Shelf name
+            {t("Shelf name")}
             <input
               name="name"
               required
@@ -900,13 +929,17 @@ export function ShelfDialog({
             onClick={onClose}
             disabled={busy}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             className={deleting ? "outline-btn danger-button" : "primary-btn"}
             disabled={busy}
           >
-            {busy ? "Saving…" : deleting ? "Delete shelf" : "Save shelf name"}
+            {busy
+              ? t("Saving…")
+              : deleting
+                ? t("Delete shelf")
+                : t("Save shelf name")}
           </button>
         </div>
       </Form>

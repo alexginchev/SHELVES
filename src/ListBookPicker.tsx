@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useRef, useState, useEffect } from "react";
 import type { Book } from "../shared/types";
 import { ErrorMessage } from "./components";
@@ -33,7 +34,7 @@ export function ListBookPicker({
   return (
     <>
       <label>
-        Find a book in the catalogue
+        {t("Find a book in the catalogue")}
         <input
           ref={input}
           type="search"
@@ -64,17 +65,17 @@ export function ListBookPicker({
             input.current?.focus();
           }}
         >
-          Clear book search
+          {t("Clear book search")}
         </button>
       )}
       <ErrorMessage message={result.error} />
       {result.error && (
         <button type="button" className="outline-btn" onClick={result.retry}>
-          Try again
+          {t("Try again")}
         </button>
       )}
       {waiting ? (
-        <p role="status">Finding books…</p>
+        <p role="status">{t("Finding books…")}</p>
       ) : (
         <div className="list-picker">
           {result.data?.items.map((book) => {
@@ -89,18 +90,19 @@ export function ListBookPicker({
                   type="button"
                   className="outline-btn"
                   disabled={selected || books.length >= 50}
-                  aria-label={`${selected ? "Added" : "Add"} ${book.title}`}
+                  aria-label={`${t(selected ? "Added" : "Add")} ${book.title}`}
                   onClick={() => onAdd(book)}
                 >
-                  {selected ? "Added" : "Add"}
+                  {selected ? t("Added") : t("Add")}
                 </button>
               </div>
             );
           })}
           {result.data?.total === 0 && (
             <p>
-              No matching books. Search by another title or author, or find new
-              books in Discover.
+              {t(
+                "No matching books. Search by another title or author, or find new books in Discover.",
+              )}
             </p>
           )}
         </div>

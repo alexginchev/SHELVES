@@ -1,4 +1,5 @@
-import { bookLanguages, languageName } from "../shared/languages";
+import { languageName, t } from "./i18n";
+import { bookLanguages } from "../shared/languages";
 import { readCookieChoice } from "./cookie-choice";
 
 // Time zone is an approximate location hint and needs no location permission.
@@ -36,6 +37,6 @@ export function automaticBookLanguage() {
 }
 export function automaticLanguageLabel() {
   if (readCookieChoice() !== "region")
-    return "Automatic (English until region is enabled)";
-  return `Automatic (${languageName(automaticBookLanguage())})`;
+    return t("Automatic (English until region is enabled)");
+  return `${t("Automatic")} (${languageName(automaticBookLanguage())})`;
 }

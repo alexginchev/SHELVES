@@ -1,7 +1,7 @@
+import { t, languageName } from "./i18n";
 import { useEffect, useState, useRef } from "react";
 import type { Book } from "../shared/types";
 import type { BookMetadata } from "../shared/book-metadata";
-import { languageName } from "../shared/languages";
 import { api } from "./api";
 import { ErrorMessage, Cover } from "./components";
 import { LanguageSelect } from "./LanguageSelect";
@@ -15,31 +15,33 @@ export function EditionFacts({
   return (
     <dl className="edition-facts">
       <div>
-        <dt>Publisher</dt>
-        <dd>{metadata?.publisher || "Not supplied"}</dd>
+        <dt>{t("Publisher")}</dt>
+        <dd>{metadata?.publisher || t("Not supplied")}</dd>
       </div>
       <div>
-        <dt>Published</dt>
-        <dd>{metadata?.publishedDate || book.year || "Not supplied"}</dd>
+        <dt>{t("Published")}</dt>
+        <dd>{metadata?.publishedDate || book.year || t("Not supplied")}</dd>
       </div>
       <div>
-        <dt>Language</dt>
+        <dt>{t("Language")}</dt>
         <dd>{languageName(metadata?.language)}</dd>
       </div>
       <div>
-        <dt>Format</dt>
+        <dt>{t("Format")}</dt>
         <dd>
-          {metadata?.format === "ebook" ? "E-book" : "Format not supplied"}
+          {metadata?.format === "ebook"
+            ? t("E-book")
+            : t("Format not supplied")}
         </dd>
       </div>
       <div>
-        <dt>Length</dt>
-        <dd>{book.pages ? book.pages + " pages" : "Not supplied"}</dd>
+        <dt>{t("Length")}</dt>
+        <dd>{book.pages ? book.pages + " pages" : t("Not supplied")}</dd>
       </div>
       {!metadata?.identifiers.some((i) => /^ISBN_/.test(i.type)) ? (
         <div>
-          <dt>ISBN</dt>
-          <dd>Not supplied</dd>
+          <dt>{t("ISBN")}</dt>
+          <dd>{t("Not supplied")}</dd>
         </div>
       ) : null}
       {metadata?.identifiers
@@ -145,13 +147,13 @@ export function BookEditions({
           </svg>
         </span>
         <span className="book-editions-label">
-          <strong>Editions</strong>
+          <strong>{t("Editions")}</strong>
           <small>
             {loading
-              ? "Checking available editions"
+              ? t("Checking available editions")
               : result
-                ? `${result.total} available`
-                : "Compare copies"}
+                ? `${result.total} ${t("available")}`
+                : t("Compare copies")}
           </small>
         </span>
         <span className="book-editions-chevron" aria-hidden="true" />
@@ -159,7 +161,7 @@ export function BookEditions({
       <div className="book-editions-content">
         <div className="library-tools">
           <LanguageSelect
-            label="Edition language"
+            label={t("Edition language")}
             value={language}
             onChange={(value) => navigate(value, 1)}
           />
@@ -211,40 +213,42 @@ export function BookEditions({
           }}
         >
           {importing
-            ? "Checking Google Books…"
+            ? t("Checking Google Books…")
             : hasMoreSources
               ? importIndex
-                ? "Check next Google results"
-                : "Find more editions"
-              : "All Google results checked"}
+                ? t("Check next Google results")
+                : t("Find more editions")
+              : t("All Google results checked")}
         </button>
-        {notice ? <p role="status">{notice}</p> : null}
+        {notice ? <p role="status">{t(notice)}</p> : null}
         <ErrorMessage message={importError} />
         {importError ? (
           <p className="view-intro">
-            Your saved editions are still below. Select Find more editions to
-            try Google Books again.
+            {t(
+              "Your saved editions are still below. Select Find more editions to try Google Books again.",
+            )}
           </p>
         ) : null}
         <ErrorMessage message={error} />
         {error ? (
           <button className="plain-link" onClick={() => setRetry((r) => r + 1)}>
-            Retry editions
+            {t("Retry editions")}
           </button>
         ) : null}
         {loading ? (
-          <p role="status">Loading editions…</p>
+          <p role="status">{t("Loading editions…")}</p>
         ) : result ? (
           <>
             <p className="search-source">
-              {result.total} matching{" "}
-              {result.total === 1 ? "edition" : "editions"} · Page {result.page}{" "}
-              of {result.pages}
+              {result.total} {t("matching")}{" "}
+              {result.total === 1 ? t("edition") : t("editions")} {t("· Page")}{" "}
+              {result.page} {t("of")} {result.pages}
             </p>
             {!result.items.length ? (
               <p className="empty-state">
-                No matching editions in this language yet. Try another language
-                or find more editions.
+                {t(
+                  "No matching editions in this language yet. Try another language or find more editions.",
+                )}
               </p>
             ) : (
               <div className="edition-grid">
@@ -263,13 +267,17 @@ export function BookEditions({
                           ? languageName(item.metadata.language)
                           : null,
                         item.book.year || null,
-                        item.book.pages ? `${item.book.pages} pages` : null,
+                        item.book.pages
+                          ? `${item.book.pages} ${t("pages")}`
+                          : null,
                       ]
                         .filter(Boolean)
-                        .join(" · ") || "Edition details"}
+                        .join(" · ") || t("Edition details")}
                     </p>
                     {item.book.id === book.id ? (
-                      <span className="tag tag-sage">Currently viewing</span>
+                      <span className="tag tag-sage">
+                        {t("Currently viewing")}
+                      </span>
                     ) : (
                       <a
                         className="outline-btn"
@@ -281,27 +289,27 @@ export function BookEditions({
                             : "")
                         }
                       >
-                        Choose this edition
+                        {t("Choose this edition")}
                       </a>
                     )}
                   </article>
                 ))}
               </div>
             )}
-            <nav className="account-actions" aria-label="Edition pages">
+            <nav className="account-actions" aria-label={t("Edition pages")}>
               <button
                 className="outline-btn"
                 disabled={result.page <= 1}
                 onClick={() => navigate(language, result.page - 1)}
               >
-                Previous editions
+                {t("Previous editions")}
               </button>
               <button
                 className="outline-btn"
                 disabled={result.page >= result.pages}
                 onClick={() => navigate(language, result.page + 1)}
               >
-                Next editions
+                {t("Next editions")}
               </button>
             </nav>
           </>

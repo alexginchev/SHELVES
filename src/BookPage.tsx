@@ -1,3 +1,4 @@
+import { formatRating, t, uiLanguage } from "./i18n";
 import { BookStrip } from "./BookStrip";
 import { BookEditions, EditionFacts } from "./BookEditions";
 import type { BookMetadata } from "../shared/book-metadata";
@@ -76,31 +77,31 @@ export function PublicReviewDialog({
   }
   return (
     <Dialog
-      title={mine ? "Edit public review" : "Write a public review"}
+      title={mine ? t("Edit public review") : t("Write a public review")}
       onClose={onClose}
     >
-      <h2>{mine ? "Edit review" : "Write a review"}</h2>
+      <h2>{mine ? t("Edit review") : t("Write a review")}</h2>
       <p>
         {book.title} · {book.author}
       </p>
       <Form noValidate onSubmit={submit}>
         <StarRatingInput
           initial={mine?.rating || 0}
-          label="Public star rating"
+          label={t("Public star rating")}
           allowNone={false}
           disabled={busy}
           error={ratingError}
           onChange={() => setRatingError("")}
         />
         <label>
-          Public review
+          {t("Public review")}
           <textarea
             className="resize-none"
             name="body"
             required
             maxLength={1200}
             defaultValue={mine?.body || ""}
-            placeholder="Tell other readers what made this book memorable."
+            placeholder={t("Tell other readers what made this book memorable.")}
           />
         </label>
         <label className="shelf-check">
@@ -109,20 +110,22 @@ export function PublicReviewDialog({
             name="spoilers"
             defaultChecked={mine?.containsSpoilers}
           />
-          This review contains spoilers
+          {t("This review contains spoilers")}
         </label>
-        <p className="local-note">Your review and rating will be public.</p>
+        <p className="local-note">
+          {t("Your review and rating will be public.")}
+        </p>
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
           {busy ? (
-            "Publishing…"
+            t("Publishing…")
           ) : mine ? (
             <>
-              Save public review changes <Icon name="arrowUpRight" />
+              {t("Save public review changes")} <Icon name="arrowUpRight" />
             </>
           ) : (
             <>
-              Publish review <Icon name="arrowUpRight" />
+              {t("Publish review")} <Icon name="arrowUpRight" />
             </>
           )}
         </button>
@@ -344,7 +347,7 @@ export function BookPage({
   if (loading)
     return (
       <section className="view-panel" role="status">
-        <BrandLoading label="Opening this story…" />
+        <BrandLoading label={t("Opening this story…")} />
       </section>
     );
   const record =
@@ -357,13 +360,13 @@ export function BookPage({
   if (!data)
     return (
       <section className="view-panel">
-        <h2>A page we could not find.</h2>
+        <h2>{t("A page we could not find.")}</h2>
         <ErrorMessage message={error} />
         <button className="outline-btn" onClick={() => void load()}>
-          Try again
+          {t("Try again")}
         </button>
         <a className="plain-link" href="#discover">
-          Back to discovery <Icon name="arrowUpRight" />
+          {t("Back to discovery")} <Icon name="arrowUpRight" />
         </a>
       </section>
     );
@@ -384,7 +387,7 @@ export function BookPage({
     <>
       <section className="view-panel book-page">
         <a className="plain-link book-page-back" href="#discover">
-          <Icon name="back" /> Discover books
+          <Icon name="back" /> {t("Discover books")}
         </a>
         <div className="book-page-hero">
           <div className="book-page-cover">
@@ -392,7 +395,7 @@ export function BookPage({
           </div>
           <div className="book-page-overview">
             <div className="book-page-meta-line">
-              <span>{book.genre}</span>
+              <span>{t(book.genre)}</span>
               {book.year ? <span>{book.year}</span> : null}
             </div>
             <h2>{book.title}</h2>
@@ -416,22 +419,25 @@ export function BookPage({
               {summary.averageRating !== null ? (
                 <>
                   <RatingStars rating={summary.averageRating} />
-                  <strong>{summary.averageRating.toFixed(1)}</strong>
+                  <strong>{formatRating(summary.averageRating)}</strong>
                   <span>
                     {summary.starTotal}{" "}
-                    {summary.starTotal === 1 ? "star" : "stars"} from{" "}
-                    {summary.ratingCount} public{" "}
+                    {summary.starTotal === 1 ? t("star") : t("stars")}{" "}
+                    {t("from")} {summary.ratingCount}{" "}
+                    {uiLanguage() === "bg" && summary.ratingCount === 1
+                      ? "публична"
+                      : t("public")}{" "}
                     {summary.ratingCount === summary.reviewCount
                       ? summary.ratingCount === 1
-                        ? "review"
-                        : "reviews"
+                        ? t("review")
+                        : t("reviews")
                       : summary.ratingCount === 1
-                        ? "rating"
-                        : "ratings"}
+                        ? t("rating")
+                        : t("ratings")}
                   </span>
                 </>
               ) : (
-                <span>Be the first to share a public rating.</span>
+                <span>{t("Be the first to share a public rating.")}</span>
               )}
             </p>
             {record?.rating &&
@@ -441,10 +447,11 @@ export function BookPage({
             !reviews.error ? (
               <div className="saved-stars">
                 <span>
-                  Your {record.rating}/5 rating is{" "}
+                  {t("Your")} {record.rating}
+                  {t("/5 rating is")}{" "}
                   {record.shareRating
-                    ? "included in the public score"
-                    : "private"}
+                    ? t("included in the public score")
+                    : t("private")}
                   .
                 </span>
                 <button
@@ -453,8 +460,8 @@ export function BookPage({
                   onClick={() => void shareStars(record)}
                 >
                   {record.shareRating
-                    ? "Make stars private"
-                    : "Share stars only"}
+                    ? t("Make stars private")
+                    : t("Share stars only")}
                 </button>
               </div>
             ) : null}
@@ -462,26 +469,26 @@ export function BookPage({
               <button className="primary-btn" onClick={() => onRead(book)}>
                 {record ? (
                   <>
-                    Update reading <Icon name="arrowUpRight" />
+                    {t("Update reading")} <Icon name="arrowUpRight" />
                   </>
                 ) : (
                   <>
-                    Add to my library <Icon name="arrowUpRight" />
+                    {t("Add to my library")} <Icon name="arrowUpRight" />
                   </>
                 )}
               </button>
               <button
                 className="book-page-icon-action"
                 onClick={() => (user ? setAddingToList(true) : onAuth())}
-                aria-label="Add to list"
-                title="Add to list"
+                aria-label={t("Add to list")}
+                title={t("Add to list")}
               >
                 <Icon name="plus" />
               </button>
               <button
                 className="book-page-icon-action"
-                aria-label={copied ? "Link copied" : "Copy book link"}
-                title={copied ? "Link copied" : "Copy book link"}
+                aria-label={copied ? t("Link copied") : t("Copy book link")}
+                title={copied ? t("Link copied") : t("Copy book link")}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(location.href);
@@ -504,14 +511,14 @@ export function BookPage({
             aria-label={guide.name + " reading order"}
           >
             <div>
-              <span className="section-kicker">READING ORDER</span>
+              <span className="section-kicker">{t("READING ORDER")}</span>
               <h3>{guide.name}</h3>
               <p>
                 {
                   [...progress.values()].filter((r) => r.status === "Finished")
                     .length
                 }{" "}
-                of {stepTitles.length} finished
+                {t("of")} {stepTitles.length} {t("finished")}
               </p>
             </div>
             <ol>
@@ -532,7 +539,7 @@ export function BookPage({
                       {finished ? (
                         <>
                           <Icon name="check" />
-                          <span className="sr-only">Finished</span>
+                          <span className="sr-only">{t("Finished")}</span>
                         </>
                       ) : (
                         number.toString().padStart(2, "0")
@@ -546,7 +553,9 @@ export function BookPage({
                       )}
                     </small>
                     {row?.status === "Currently reading" ? (
-                      <small>Reading · p. {row.page}</small>
+                      <small>
+                        {t("Reading · p.")} {row.page}
+                      </small>
                     ) : null}
                   </li>
                 );
@@ -556,31 +565,33 @@ export function BookPage({
         ) : null}
         <div className="book-page-body">
           <div className="book-page-description">
-            <h3>About this book</h3>
+            <h3>{t("About this book")}</h3>
             <p className="book-description">{book.description}</p>
           </div>
-          <aside className="book-page-facts" aria-label="Book details">
+          <aside className="book-page-facts" aria-label={t("Book details")}>
             {record ? (
               <p className="private-reading-status">
-                <strong>Your reading</strong>
+                <strong>{t("Your reading")}</strong>
                 <span>
-                  {record.status}
+                  {t(record.status)}
                   {record.rating ? (
                     <RatingStars rating={record.rating} />
                   ) : null}
-                  {record.page ? ` · page ${record.page}` : ""}
+                  {record.page ? ` · ${t("page")} ${record.page}` : ""}
                 </span>
               </p>
             ) : null}
             {book.pages ? (
               <p className="book-page-length">
-                <strong>Length</strong>
-                <span>{book.pages} pages</span>
+                <strong>{t("Length")}</strong>
+                <span>
+                  {book.pages} {t("pages")}
+                </span>
               </p>
             ) : null}
             {data.metadata ? (
               <details className="edition-details">
-                <summary>Publication details</summary>
+                <summary>{t("Publication details")}</summary>
                 <EditionFacts book={book} metadata={data.metadata} />
                 <div className="book-metadata">
                   {data.metadata.tags.map((tag) => (
@@ -601,10 +612,10 @@ export function BookPage({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Book data from{" "}
+                  {t("Book data from")}{" "}
                   {data.metadata.provider === "hardcover"
-                    ? "Hardcover"
-                    : "Google Books"}{" "}
+                    ? t("Hardcover")
+                    : t("Google Books")}{" "}
                   <Icon name="arrowUpRight" />
                 </a>
                 <p>
@@ -612,7 +623,7 @@ export function BookPage({
                     className="plain-link"
                     href={`#author?name=${encodeURIComponent(data.metadata.authors[0] || book.author)}&q=${encodeURIComponent(book.title)}`}
                   >
-                    Explore related editions <Icon name="arrowUpRight" />
+                    {t("Explore related editions")} <Icon name="arrowUpRight" />
                   </a>
                 </p>
               </details>
@@ -624,7 +635,7 @@ export function BookPage({
                 target="_blank"
                 rel="noreferrer"
               >
-                Book data from Open Library <Icon name="arrowUpRight" />
+                {t("Book data from Open Library")} <Icon name="arrowUpRight" />
               </a>
             ) : null}
           </aside>
@@ -635,8 +646,8 @@ export function BookPage({
         <>
           {(
             [
-              ["More from " + book.author, related.byAuthor],
-              ["Similar books", related.similar],
+              [t("More from") + " " + book.author, related.byAuthor],
+              [t("Similar books"), related.similar],
             ] as const
           ).map(([title, items]) =>
             items.length ? (
@@ -651,29 +662,31 @@ export function BookPage({
       <BookEditions key={book.id} book={book} metadata={data.metadata} />
       <section
         className="view-panel book-reviews"
-        aria-label="Public book reviews"
+        aria-label={t("Public book reviews")}
       >
         <div className="book-reviews-heading">
-          <h2>Reader reviews</h2>
+          <h2>{t("Reader reviews")}</h2>
           <button
             className="outline-btn"
             disabled={!!user && (reviews.busy || !!reviews.error)}
             onClick={() => (user ? setReview(true) : onAuth())}
           >
-            {reviews.mine ? "Edit my public review" : "Write a public review"}
+            {reviews.mine
+              ? t("Edit my public review")
+              : t("Write a public review")}
           </button>
         </div>
         {summary.ratingCount > 0 && data.distribution ? (
           <div
             className="rating-spread"
-            aria-label="Public rating distribution"
+            aria-label={t("Public rating distribution")}
           >
             <div>
-              <strong>{summary.averageRating?.toFixed(1)}</strong>
+              <strong>{formatRating(summary.averageRating)}</strong>
               <RatingStars rating={summary.averageRating ?? 0} />
               <small>
                 {summary.ratingCount}{" "}
-                {summary.ratingCount === 1 ? "rating" : "ratings"}
+                {summary.ratingCount === 1 ? t("rating") : t("ratings")}
               </small>
             </div>
             <div>
@@ -681,7 +694,7 @@ export function BookPage({
                 <div key={n} className="rating-bar">
                   <span>{n} ★</span>
                   <meter
-                    aria-label={n + " stars"}
+                    aria-label={n + " " + t("stars")}
                     min={0}
                     max={summary.ratingCount}
                     value={data.distribution[n - 1]}
@@ -704,31 +717,31 @@ export function BookPage({
             >
               <path d="M4 6h16M7 12h10M10 18h4" />
             </svg>
-            Sort and filter
+            {t("Sort and filter")}
           </summary>
           <div className="library-tools">
             <label>
-              Review order
+              {t("Review order")}
               <select
                 value={reviewSort}
                 onChange={(e) =>
                   changeReviewFilter("reviewSort", e.target.value)
                 }
               >
-                <option value="recent">Recent</option>
-                <option value="appreciated">Most appreciated</option>
+                <option value="recent">{t("Recent")}</option>
+                <option value="appreciated">{t("Most appreciated")}</option>
               </select>
             </label>
             <label>
-              Review readers
+              {t("Review readers")}
               <select
                 value={reviewFilter}
                 onChange={(e) =>
                   changeReviewFilter("reviewFilter", e.target.value)
                 }
               >
-                <option value="all">Everyone</option>
-                <option value="following">Following</option>
+                <option value="all">{t("Everyone")}</option>
+                <option value="following">{t("Following")}</option>
               </select>
             </label>
             <button
@@ -736,21 +749,22 @@ export function BookPage({
               disabled={reviews.busy || busy}
               onClick={() => setReviewRevision((n) => n + 1)}
             >
-              Refresh reviews
+              {t("Refresh reviews")}
             </button>
           </div>
         </details>
         {reviewSort === "appreciated" ? (
           <p className="local-note">
-            Appreciations can change the order. Refresh to see the latest
-            ranking.
+            {t(
+              "Appreciations can change the order. Refresh to see the latest ranking.",
+            )}
           </p>
         ) : null}
         {reviewFilter === "following" && !user ? (
           <div className="empty-state">
-            <p>Sign in to see reviews from readers you follow.</p>
+            <p>{t("Sign in to see reviews from readers you follow.")}</p>
             <button className="outline-btn" onClick={onAuth}>
-              Sign in
+              {t("Sign in")}
             </button>
           </div>
         ) : (
@@ -758,7 +772,7 @@ export function BookPage({
             {reviews.items.length ? (
               <p className="local-note" role="status">
                 {reviews.items.length}{" "}
-                {reviews.items.length === 1 ? "review" : "reviews"}
+                {reviews.items.length === 1 ? t("review") : t("reviews")}
               </p>
             ) : null}
             <div className="feed-list">
@@ -785,12 +799,16 @@ export function BookPage({
                 <div className="empty-state">
                   <p>
                     {reviewFilter === "following"
-                      ? "No reviews from readers you follow for this book yet."
-                      : "This conversation has room for your first impression."}
+                      ? t(
+                          "No reviews from readers you follow for this book yet.",
+                        )
+                      : t(
+                          "This conversation has room for your first impression.",
+                        )}
                   </p>
                   {reviewFilter === "following" ? (
                     <a className="plain-link" href="#readers">
-                      Find readers
+                      {t("Find readers")}
                     </a>
                   ) : null}
                 </div>
@@ -799,8 +817,8 @@ export function BookPage({
             <ActivityMore
               activity={reviews}
               moreLabel="Load more reviews"
-              loadingLabel="Loading reviews…"
-              endLabel="You’ve reached the end of these reviews."
+              loadingLabel={t("Loading reviews…")}
+              endLabel={t("You’ve reached the end of these reviews.")}
               disabled={busy}
             />
           </>
@@ -823,13 +841,14 @@ export function BookPage({
       ) : null}
       {deletePost ? (
         <Dialog
-          title="Delete public review"
+          title={t("Delete public review")}
           onClose={() => setDeletePost(null)}
         >
-          <h2>Delete your public review?</h2>
+          <h2>{t("Delete your public review?")}</h2>
           <p>
-            This removes its public rating, likes, and conversation. Your
-            private journal is kept.
+            {t(
+              "This removes its public rating, likes, and conversation. Your private journal is kept.",
+            )}
           </p>
           <ErrorMessage message={dialogError} />
           <button
@@ -837,16 +856,19 @@ export function BookPage({
             disabled={busy}
             onClick={() => void deleteReview()}
           >
-            {busy ? "Deleting…" : "Delete public review"}
+            {busy ? t("Deleting…") : t("Delete public review")}
           </button>
         </Dialog>
       ) : null}
       {comment ? (
-        <Dialog title="Leave a little note" onClose={() => setComment(null)}>
-          <h2>Leave a little note.</h2>
+        <Dialog
+          title={t("Leave a little note")}
+          onClose={() => setComment(null)}
+        >
+          <h2>{t("Leave a little note.")}</h2>
           <Form noValidate onSubmit={addComment}>
             <label>
-              Your note
+              {t("Your note")}
               <textarea
                 className="resize-none"
                 name="body"
@@ -855,16 +877,17 @@ export function BookPage({
               />
             </label>
             <p className="local-note">
-              This note is public. Notes on spoiler reviews stay behind the
-              spoiler reveal.
+              {t(
+                "This note is public. Notes on spoiler reviews stay behind the spoiler reveal.",
+              )}
             </p>
             <ErrorMessage message={dialogError} />
             <button className="primary-btn" disabled={busy}>
               {busy ? (
-                "Adding…"
+                t("Adding…")
               ) : (
                 <>
-                  Add note <Icon name="arrowUpRight" />
+                  {t("Add note")} <Icon name="arrowUpRight" />
                 </>
               )}
             </button>

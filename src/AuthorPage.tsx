@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Icon } from "./components";
 import { useEffect, useRef, useState } from "react";
 import type { Book } from "../shared/types";
@@ -127,11 +128,13 @@ export function AuthorPage({ onBook }: { onBook: (book: Book) => void }) {
           )}
         </div>
         <div className="author-profile-copy">
-          <span className="section-kicker">AUTHOR</span>
-          <h2>{name || "Choose an author from a book page."}</h2>
+          <span className="section-kicker">{t("AUTHOR")}</span>
+          <h2>{name || t("Choose an author from a book page.")}</h2>
           {profile?.bio ? <p className="author-bio">{profile.bio}</p> : null}
           {profile?.topWork ? (
-            <p className="author-top-work">Known for {profile.topWork}</p>
+            <p className="author-top-work">
+              {t("Known for")} {profile.topWork}
+            </p>
           ) : null}
           {profile ? (
             <a
@@ -140,10 +143,11 @@ export function AuthorPage({ onBook }: { onBook: (book: Book) => void }) {
               target="_blank"
               rel="noreferrer"
             >
-              Author information from Open Library <Icon name="arrowUpRight" />
+              {t("Author information from Open Library")}{" "}
+              <Icon name="arrowUpRight" />
             </a>
           ) : (
-            <p>Books & editions in Shelves</p>
+            <p>{t("Books & editions in Shelves")}</p>
           )}
         </div>
         <div className="author-profile-actions">
@@ -158,13 +162,13 @@ export function AuthorPage({ onBook }: { onBook: (book: Book) => void }) {
             }}
           >
             {busy
-              ? "Loading books…"
+              ? t("Loading books…")
               : hasMore
-                ? "Find more books"
-                : "All results checked"}
+                ? t("Find more books")
+                : t("All results checked")}
           </button>
           <ErrorMessage message={error} />
-          {notice ? <p role="status">{notice}</p> : null}
+          {notice ? <p role="status">{t(notice)}</p> : null}
         </div>
       </section>
       {name ? (

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import {
   useEffect,
   useId,
@@ -174,17 +175,18 @@ export function SortableBooks({
   return (
     <>
       <p className="list-order-hint" id={instructions}>
-        Drag to reorder.
+        {t("Drag to reorder.")}
         <span className="sortable-books-sr">
           {" "}
-          Keyboard: press Space to pick up, use arrow keys to move, Enter to
-          drop, or Escape to cancel.
+          {t(
+            "Keyboard: press Space to pick up, use arrow keys to move, Enter to drop, or Escape to cancel.",
+          )}
         </span>
       </p>
       <ol
         className={`list-editor-books sortable-books ${drag ? "is-dragging" : ""}`}
         ref={root}
-        aria-label="Books in order"
+        aria-label={t("Books in order")}
       >
         {books.map((book, index) => {
           const active = drag?.id === book.id;
@@ -211,11 +213,11 @@ export function SortableBooks({
               <button
                 type="button"
                 className="book-drag-handle"
-                aria-label={`Reorder ${book.title}`}
+                aria-label={`${t("Reorder")} ${book.title}`}
                 aria-describedby={instructions}
                 aria-pressed={active || picked === book.id}
                 disabled={disabled || books.length < 2}
-                title="Drag to reorder · Space and arrow keys for keyboard"
+                title={t("Drag to reorder · Space and arrow keys for keyboard")}
                 onPointerDown={(event) => start(event, book, index)}
                 onPointerMove={(event) => {
                   if (pointer.current?.pointer === event.pointerId) {
@@ -331,15 +333,15 @@ export function SortableBooks({
               </span>
               <span
                 className="sortable-book-position"
-                aria-label={`Position ${index + 1}`}
+                aria-label={`${t("Position")} ${index + 1}`}
               >
                 {String(index + 1).padStart(2, "0")}
               </span>
               <button
                 type="button"
                 className="sortable-book-remove"
-                aria-label={`Remove ${book.title}`}
-                title="Remove book"
+                aria-label={`${t("Remove")} ${book.title}`}
+                title={t("Remove book")}
                 disabled={disabled || Boolean(drag) || Boolean(picked)}
                 onClick={() =>
                   onChange(books.filter((entry) => entry.id !== book.id))
@@ -352,7 +354,7 @@ export function SortableBooks({
         })}
       </ol>
       <p className="sortable-books-sr" role="status" aria-live="polite">
-        {notice}
+        {t(notice)}
       </p>
     </>
   );

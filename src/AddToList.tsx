@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import type { Book, BookList } from "../shared/types";
 import { api, json } from "./api";
@@ -34,22 +35,24 @@ export function AddToList({
     );
   return (
     <Dialog
-      title="Add to a list"
+      title={t("Add to a list")}
       onClose={() => {
         if (!busy) onClose();
       }}
     >
-      <h2>Add to a list</h2>
+      <h2>{t("Add to a list")}</h2>
       <p>{book.title}</p>
       {saved ? (
         <>
-          <p role="status">Saved to {saved.title}.</p>
+          <p role="status">
+            {t("Saved to")} {saved.title}.
+          </p>
           <a
             className="plain-link"
             href={`#list/${saved.id}`}
             onClick={onClose}
           >
-            Open list
+            {t("Open list")}
           </a>
         </>
       ) : (
@@ -59,16 +62,16 @@ export function AddToList({
             disabled={!!busy}
             onClick={() => setCreating(true)}
           >
-            Create a new list
+            {t("Create a new list")}
           </button>
           <ErrorMessage message={error || result.error} />
           {result.error && (
             <button className="outline-btn" onClick={result.retry}>
-              Try again
+              {t("Try again")}
             </button>
           )}
           {result.busy ? (
-            <p role="status">Opening your lists…</p>
+            <p role="status">{t("Opening your lists…")}</p>
           ) : (
             <div className="list-picker">
               {result.data?.items.map((list) => {
@@ -78,7 +81,8 @@ export function AddToList({
                     <span>
                       {list.title}
                       <small>
-                        {list.visibility} · {list.books.length}/50 books
+                        {list.visibility} · {list.books.length}
+                        {t("/50 books")}
                       </small>
                     </span>
                     <button
@@ -106,18 +110,18 @@ export function AddToList({
                       }}
                     >
                       {busy === list.id
-                        ? "Adding…"
+                        ? t("Adding…")
                         : included
-                          ? "Already added"
+                          ? t("Already added")
                           : list.books.length >= 50
-                            ? "List full"
-                            : "Add to list"}
+                            ? t("List full")
+                            : t("Add to list")}
                     </button>
                   </div>
                 );
               })}
               {result.data?.total === 0 && (
-                <p>No lists yet. Create one to collect your books.</p>
+                <p>{t("No lists yet. Create one to collect your books.")}</p>
               )}
             </div>
           )}

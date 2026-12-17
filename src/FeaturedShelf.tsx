@@ -1,3 +1,4 @@
+import { reasonText, t, uiLanguage } from "./i18n";
 import { PublicScore } from "./StarRating";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Book, Recommendation } from "../shared/types";
@@ -9,6 +10,7 @@ export type Theme = "light" | "dark";
 function shelfDocument(picks: Recommendation[]) {
   const doc = new DOMParser().parseFromString(documentHtml, "text/html");
   // The original timeline opens slot 2 on entry and when the mouse leaves.
+  doc.documentElement.lang = uiLanguage();
   const slots = [
     ["2", 0],
     ["0", 1],
@@ -34,13 +36,14 @@ function shelfDocument(picks: Recommendation[]) {
     hitbox.dataset.bookId = book.id;
     details.dataset.bookId = book.id;
     details.querySelector("h3")!.textContent = book.title;
-    details.querySelector(".author")!.textContent = `by ${book.author}`;
+    details.querySelector(".author")!.textContent = `${t("by")} ${book.author}`;
     const description = book.description.trim();
     const summary =
       description.length > 300
         ? `${description.slice(0, 298).replace(/\s+\S*$/, "")}…`
         : description;
-    details.querySelector("p")!.textContent = summary || book.reason;
+    details.querySelector("p")!.textContent =
+      summary || reasonText(book.reason);
 
     const spineLabel = item.querySelector(".side-book__title");
     if (spineLabel) spineLabel.textContent = book.title;
@@ -48,7 +51,7 @@ function shelfDocument(picks: Recommendation[]) {
     if (image) {
       if (book.cover && /^(?:\/(?!\/)|https:\/\/)/i.test(book.cover))
         image.src = book.cover;
-      image.alt = `${book.title} cover`;
+      image.alt = `${book.title} ${t("cover")}`;
       const fallback = doc.createElement("span");
       fallback.className = "shelf-jacket-fallback";
       fallback.textContent = book.title;
@@ -80,7 +83,7 @@ export function FeaturedShelf({
   const picks = useMemo(() => recommendations.slice(0, 4), [recommendations]);
   const html = useMemo(
     () => (picks.length ? shelfDocument(picks) : ""),
-    [picks],
+    [picks, uiLanguage()],
   );
   const selected = picks.find((book) => book.id === selectedId) ?? picks[0];
 
@@ -126,24 +129,24 @@ export function FeaturedShelf({
   useEffect(syncFrameTheme, [theme]);
 
   return (
-    <section className="featured-shelf" aria-label="Recommended books">
+    <section className="featured-shelf" aria-label={t("Recommended books")}>
       {selected ? (
         <iframe
           ref={frame}
-          title="Interactive featured book collection"
+          title={t("Interactive featured book collection")}
           srcDoc={html}
           onLoad={syncFrameTheme}
         />
       ) : (
         <p className="featured-shelf-empty">
-          No matching recommendations right now.
+          {t("No matching recommendations right now.")}
         </p>
       )}
       <div className="featured-shelf-footer">
         {selected ? (
           <div>
             <PublicScore score={selected.publicScore} />
-            <p>{selected.reason}</p>
+            <p>{reasonText(selected.reason)}</p>
           </div>
         ) : null}
         <div className="featured-shelf-actions">
@@ -154,14 +157,14 @@ export function FeaturedShelf({
               disabled={busy}
               onClick={onRefresh}
             >
-              <Icon name="refresh" /> Refresh my picks
+              <Icon name="refresh" /> {t("Refresh my picks")}
             </button>
           ) : null}
           {selected ? (
             <a
               className="primary-btn"
               href={`#book/${selected.id}`}
-              aria-label={`View ${selected.title}`}
+              aria-label={`${t("View")} ${selected.title}`}
               onClick={(event) => {
                 if (
                   event.button !== 0 ||
@@ -175,11 +178,11 @@ export function FeaturedShelf({
                 onOpen(selected);
               }}
             >
-              View book <Icon name="arrowUpRight" />
+              {t("View book")} <Icon name="arrowUpRight" />
             </a>
           ) : null}
           <a className="outline-btn" href="#discover">
-            Discover books
+            {t("Discover books")}
           </a>
         </div>
       </div>

@@ -2,6 +2,10 @@
 
 Upcoming product updates are tracked in the [Shelves roadmap](REMAINING-WORK.md).
 
+Choose English or Български from the header or Account settings. The interface starts in Bulgarian for browsers set to Bulgarian, otherwise English. It remembers an explicit choice in this browser independently of the book language. Reader contributions and catalogue text stay in their original language. Add new interface strings to `src/bg.json` and use `t()` at render time. Keep form values, URLs and API identifiers unchanged.
+
+Run `npm run test:ui:browser` for English. For Bulgarian, run `$env:AUDIT_LANGUAGE="bg"` in PowerShell before the command. The Bulgarian run also checks switching languages, persistence and post reactions with motion enabled and reduced.
+
 Set `HARDCOVER_API_KEY` in the server environment to enable the optional Hardcover catalogue alongside Google Books. Search combines results and removes ISBN-equivalent editions within a page. Discovery uses both catalogues, and Groq suggestions can be verified by Hardcover when Google cannot confirm a matching edition. Keep the token in an ignored local `.env` file or the deployment's secret settings.
 
 Support is available from the footer at `#support`. Requests are stored privately and administrators can review, reply, resolve and reopen them from **Account settings → Admin dashboard** (`#admin`). Replies and review decisions are emailed through the existing Resend integration. The dashboard brings together reports, support, account bans/restoration, public content removal and decision/email history. Failed email attempts remain visible and retryable; provider acceptance is not a claim of inbox delivery. New submissions still receive an on-screen reference, not an automatic confirmation email.

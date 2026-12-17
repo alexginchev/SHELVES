@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, json } from "./api";
 import { Dialog, ErrorMessage, Form } from "./components";
@@ -41,14 +42,15 @@ export function AdminContent() {
   }, [kind, query, page, revision]);
   return (
     <section className="view-panel">
-      <h2>Community content</h2>
+      <h2>{t("Community content")}</h2>
       <p>
-        Review public posts, reviews and comments. Removing a post also removes
-        its comments and likes.
+        {t(
+          "Review public posts, reviews and comments. Removing a post also removes its comments and likes.",
+        )}
       </p>
       <div className="admin-filters">
         <label>
-          Content type
+          {t("Content type")}
           <select
             value={kind}
             onChange={(e) => {
@@ -56,13 +58,15 @@ export function AdminContent() {
               setPage(1);
             }}
           >
-            <option value="post">Posts & reviews</option>
-            <option value="comment">Post comments</option>
-            <option value="list_comment">Public collection comments</option>
+            <option value="post">{t("Posts & reviews")}</option>
+            <option value="comment">{t("Post comments")}</option>
+            <option value="list_comment">
+              {t("Public collection comments")}
+            </option>
           </select>
         </label>
         <label>
-          Find content or username
+          {t("Find content or username")}
           <input
             type="search"
             value={query}
@@ -79,17 +83,19 @@ export function AdminContent() {
           className="outline-btn"
           onClick={() => setRevision((n) => n + 1)}
         >
-          Try again
+          {t("Try again")}
         </button>
       )}
-      {notice && <p role="status">{notice}</p>}
-      {!data && !error && <p role="status">Loading content…</p>}
-      {data?.items.length === 0 && <p>No matching content.</p>}
+      {notice && <p role="status">{t(notice)}</p>}
+      {!data && !error && <p role="status">{t("Loading content…")}</p>}
+      {data?.items.length === 0 && <p>{t("No matching content.")}</p>}
       {data?.items.map((item) => (
         <article className="report-entry" key={item.id}>
           <a href={`#reader/${item.userId}`}>@{item.username}</a>
           <p className="admin-meta">
-            {new Date(item.createdAt).toLocaleString()}
+            {new Date(item.createdAt).toLocaleString(
+              uiLanguage() === "bg" ? "bg-BG" : undefined,
+            )}
           </p>
           <p className="preserve-lines">{item.body}</p>
           <button
@@ -99,41 +105,44 @@ export function AdminContent() {
               setError("");
             }}
           >
-            Review removal
+            {t("Review removal")}
           </button>
         </article>
       ))}
       {data && data.total > 20 && (
-        <nav className="safety-actions" aria-label="Content pages">
+        <nav className="safety-actions" aria-label={t("Content pages")}>
           <button
             className="outline-btn"
             disabled={page === 1}
             onClick={() => setPage((n) => n - 1)}
           >
-            Previous
+            {t("Previous")}
           </button>
-          <span>Page {page}</span>
+          <span>
+            {t("Page")} {page}
+          </span>
           <button
             className="outline-btn"
             disabled={page * 20 >= data.total}
             onClick={() => setPage((n) => n + 1)}
           >
-            Next
+            {t("Next")}
           </button>
         </nav>
       )}
       {selected && (
         <Dialog
-          title="Remove community content?"
+          title={t("Remove community content?")}
           onClose={() => {
             if (!busy) setSelected(null);
           }}
         >
-          <h2>Remove community content?</h2>
+          <h2>{t("Remove community content?")}</h2>
           <blockquote className="preserve-lines">{selected.body}</blockquote>
           <p>
-            This permanently removes the content. The author will receive your
-            explanation by email.
+            {t(
+              "This permanently removes the content. The author will receive your explanation by email.",
+            )}
           </p>
           <Form
             onSubmit={async (e) => {
@@ -165,7 +174,7 @@ export function AdminContent() {
             }}
           >
             <label>
-              Explanation to the author
+              {t("Explanation to the author")}
               <textarea
                 name="message"
                 required
@@ -183,10 +192,10 @@ export function AdminContent() {
                 disabled={busy}
                 onClick={() => setSelected(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button className="primary-btn" disabled={busy}>
-                {busy ? "Removing…" : "Remove and email author"}
+                {busy ? t("Removing…") : t("Remove and email author")}
               </button>
             </div>
           </Form>

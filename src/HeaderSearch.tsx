@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Book } from "../shared/types";
 import { api } from "./api";
@@ -130,13 +131,13 @@ export function HeaderSearch() {
         <input
           ref={input}
           type="search"
-          aria-label="Search books and authors"
+          aria-label={t("Search books and authors")}
           role="combobox"
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
           autoComplete="off"
-          placeholder="Search books, authors, ISBN…"
+          placeholder={t("Search books, authors, ISBN…")}
           value={query}
           maxLength={120}
           onFocus={() => setOpen(true)}
@@ -160,7 +161,7 @@ export function HeaderSearch() {
         {query && (
           <button
             className="header-search-clear"
-            aria-label="Clear book search"
+            aria-label={t("Clear book search")}
             onClick={() => {
               setQuery("");
               setOffset(0);
@@ -177,12 +178,12 @@ export function HeaderSearch() {
           className="quick-search-panel"
           id={panelId}
           role="dialog"
-          aria-label="Book search results"
+          aria-label={t("Book search results")}
         >
           <div className="quick-search-heading">
-            <strong>Find your next book</strong>
+            <strong>{t("Find your next book")}</strong>
             <button className="plain-link" onClick={close}>
-              Close search
+              {t("Close search")}
             </button>
           </div>
           <LanguageSelect
@@ -191,14 +192,14 @@ export function HeaderSearch() {
               setLanguage(value);
               setOffset(0);
             }}
-            label="Results language"
+            label={t("Results language")}
           />
           {term.length < 2 ? (
             <p className="quick-search-hint">
-              Search by title, author or ISBN. Results appear here.
+              {t("Search by title, author or ISBN. Results appear here.")}
             </p>
           ) : busy ? (
-            <BrandLoading label="Finding books…" />
+            <BrandLoading label={t("Finding books…")} />
           ) : (
             <>
               <ErrorMessage message={error} />
@@ -210,18 +211,18 @@ export function HeaderSearch() {
                     setRevision((n) => n + 1);
                   }}
                 >
-                  Retry search
+                  {t("Retry search")}
                 </button>
               )}
               {results?.warning && (
                 <p role="status" className="catalog-warning">
-                  {results.warning}
+                  {t(results.warning)}
                 </p>
               )}
               {results && (
                 <>
                   <p className="quick-search-count" role="status">
-                    {results.items.length} results · {results.source}
+                    {results.items.length} {t("results ·")} {results.source}
                   </p>
                   <div className="quick-search-results">
                     {results.items.map((book) => (
@@ -243,12 +244,12 @@ export function HeaderSearch() {
                     ))}
                   </div>
                   {!results.items.length && (
-                    <p>No books found. Try another title or author.</p>
+                    <p>{t("No books found. Try another title or author.")}</p>
                   )}
                   {(offset > 0 || results.items.length === 10) && (
                     <nav
                       className="quick-search-pages"
-                      aria-label="Search result pages"
+                      aria-label={t("Search result pages")}
                     >
                       <button
                         className="outline-btn"
@@ -258,9 +259,11 @@ export function HeaderSearch() {
                           setOffset((n) => n - 10);
                         }}
                       >
-                        Previous
+                        {t("Previous")}
                       </button>
-                      <span>Page {offset / 10 + 1}</span>
+                      <span>
+                        {t("Page")} {offset / 10 + 1}
+                      </span>
                       <button
                         className="outline-btn"
                         disabled={results.items.length < 10}
@@ -269,7 +272,7 @@ export function HeaderSearch() {
                           setOffset((n) => n + 10);
                         }}
                       >
-                        Next
+                        {t("Next")}
                       </button>
                     </nav>
                   )}

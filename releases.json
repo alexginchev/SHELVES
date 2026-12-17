@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.10.0",
+    "name": "Two Languages, One Shelf",
+    "date": "2026-12-17",
+    "changes": [
+      "Switch between English and Bulgarian from the header or Settings. Enjoy smoother heart animations when liking posts and reviews."
+    ]
+  },
+  {
     "version": "0.9.0",
     "name": "A Week in Books",
     "date": "2026-12-17",

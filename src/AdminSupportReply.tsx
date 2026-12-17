@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import type { SupportRequest } from "../shared/support";
 import { api, json } from "./api";
@@ -22,12 +23,14 @@ export function AdminSupportReply({
     [requestId, setRequestId] = useState(() => crypto.randomUUID());
   return (
     <Dialog
-      title={`Reply to ${item.name}`}
+      title={`${t("Reply to")} ${item.name}`}
       onClose={() => {
         if (!busy) onClose();
       }}
     >
-      <h2>Reply to {item.name}</h2>
+      <h2>
+        {t("Reply to")} {item.name}
+      </h2>
       <p>
         {item.id} · {item.email}
       </p>
@@ -61,7 +64,7 @@ export function AdminSupportReply({
         }}
       >
         <label>
-          Reply by email
+          {t("Reply by email")}
           <textarea
             required
             minLength={10}
@@ -76,7 +79,7 @@ export function AdminSupportReply({
           />
         </label>
         <label>
-          Request status
+          {t("Request status")}
           <select
             value={status}
             disabled={busy}
@@ -85,13 +88,15 @@ export function AdminSupportReply({
               setRequestId(crypto.randomUUID());
             }}
           >
-            <option value="open">Keep open</option>
-            <option value="closed">Resolve request</option>
+            <option value="open">{t("Keep open")}</option>
+            <option value="closed">{t("Resolve request")}</option>
           </select>
         </label>
-        <p>This message will be emailed to {item.email}.</p>
+        <p>
+          {t("This message will be emailed to")} {item.email}.
+        </p>
         <ErrorMessage message={error} />
-        {notice && <p role="status">{notice}</p>}
+        {notice && <p role="status">{t(notice)}</p>}
         <div className="safety-actions">
           <button
             className="outline-btn"
@@ -99,10 +104,10 @@ export function AdminSupportReply({
             disabled={busy}
             onClick={onClose}
           >
-            Close
+            {t("Close")}
           </button>
           <button className="primary-btn" disabled={busy}>
-            {busy ? "Sending…" : "Send reply"}
+            {busy ? t("Sending…") : t("Send reply")}
           </button>
         </div>
       </Form>

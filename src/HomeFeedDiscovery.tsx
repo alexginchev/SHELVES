@@ -1,3 +1,4 @@
+import { reasonText, t } from "./i18n";
 import { PublicScore } from "./StarRating";
 import type { Book, Reader, Recommendation } from "../shared/types";
 import { Avatar, Cover, Icon, RecommendationActions } from "./components";
@@ -25,31 +26,31 @@ export function HomeFeedDiscovery({
 }) {
   const nextPicks = recommendations.slice(3, 7);
   return (
-    <div className="home-discovery" aria-label="More to explore">
+    <div className="home-discovery" aria-label={t("More to explore")}>
       <div className="home-discovery-heading">
         <div>
-          <h2>A little further into the story</h2>
-          <p>Books and readers to explore between conversations.</p>
+          <h2>{t("A little further into the story")}</h2>
+          <p>{t("Books and readers to explore between conversations.")}</p>
         </div>
         <button
           type="button"
           className="home-discovery-post"
           onClick={onPost}
-          aria-label="Share a thought"
-          title="Share a thought"
+          aria-label={t("Share a thought")}
+          title={t("Share a thought")}
         >
-          <Icon name="journal" /> Share a thought
+          <Icon name="journal" /> {t("Share a thought")}
         </button>
       </div>
       {nextPicks.length ? (
         <section
           className="home-discovery-picks"
-          aria-label="Books picked for you"
+          aria-label={t("Books picked for you")}
         >
           <div className="home-discovery-section-heading">
-            <h3>Picked for your next chapter</h3>
+            <h3>{t("Picked for your next chapter")}</h3>
             <a href="#discover">
-              See all picks <Icon name="arrowUpRight" />
+              {t("See all picks")} <Icon name="arrowUpRight" />
             </a>
           </div>
           <div className="home-discovery-book-track">
@@ -58,7 +59,7 @@ export function HomeFeedDiscovery({
                 <a
                   href={`#book/${book.id}`}
                   className="home-discovery-book"
-                  aria-label={`Open ${book.title}`}
+                  aria-label={`${t("Open")} ${book.title}`}
                   onClick={(event) => {
                     if (
                       event.button !== 0 ||
@@ -77,7 +78,7 @@ export function HomeFeedDiscovery({
                     <strong>{book.title}</strong>
                     <small>{book.author}</small>
                     <PublicScore score={book.publicScore} />
-                    <em>{book.reason}</em>
+                    <em>{reasonText(book.reason)}</em>
                   </span>
                 </a>
                 <RecommendationActions
@@ -91,7 +92,7 @@ export function HomeFeedDiscovery({
         </section>
       ) : null}
       <ExploreShelf
-        title="Across the wider catalogue"
+        title={t("Across the wider catalogue")}
         genre={genre}
         savedIds={[...savedIds, ...nextPicks.map((book) => book.id)]}
         fallback={recommendations.slice(0, 8)}
@@ -100,12 +101,12 @@ export function HomeFeedDiscovery({
       {readers.length ? (
         <section
           className="home-discovery-readers"
-          aria-label="Readers to meet"
+          aria-label={t("Readers to meet")}
         >
           <div className="home-discovery-section-heading">
-            <h3>Readers to meet</h3>
+            <h3>{t("Readers to meet")}</h3>
             <a href="#readers">
-              Find more readers <Icon name="arrowUpRight" />
+              {t("Find more readers")} <Icon name="arrowUpRight" />
             </a>
           </div>
           <div className="home-discovery-reader-track">
@@ -132,9 +133,9 @@ export function HomeFeedDiscovery({
                   </strong>
                   <small>@{reader.username}</small>
                   <em>
-                    {reader.reason ||
+                    {reasonText(reader.reason) ||
                       reader.bio ||
-                      "Explore their reading corner"}
+                      t("Explore their reading corner")}
                   </em>
                 </span>
                 <Icon name="arrowUpRight" />

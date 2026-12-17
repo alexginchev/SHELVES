@@ -5,7 +5,11 @@ const { chromium } = require(
 const { spawn } = require("node:child_process");
 const { mkdirSync, writeFileSync } = require("node:fs");
 const { auditLayout } = require("./layout.cjs");
-const base = "http://127.0.0.1:3116";
+const bg = process.env.AUDIT_LANGUAGE === "bg";
+const translations = require("../src/bg.json");
+const copy = (text) => (bg ? translations[text] || text : text);
+const outDir = bg ? "test-results/ui-audit-bg" : "test-results/ui-audit";
+const base = "http://127.0.0.1:" + (bg ? 3127 : 3116);
 const routes = [
   "home",
   "discover",
@@ -42,7 +46,7 @@ async function setTheme(page, theme) {
   const button = page.locator(".theme-switch");
   if (
     (await button.getAttribute("aria-label")) ===
-    "Switch to " + theme + " mode"
+    copy("Switch to " + theme + " mode")
   )
     await button.evaluate((node) => node.click());
   await page.waitForFunction(
@@ -134,7 +138,7 @@ function textContrast() {
   ];
 }
 (async () => {
-  mkdirSync("test-results/ui-audit", { recursive: true });
+  mkdirSync(outDir, { recursive: true });
   const server = spawn(
     process.execPath,
     ["--import", "tsx", "tests/ui-audit-server.ts"],
@@ -164,7 +168,10 @@ function textContrast() {
         process.env.BROWSER_PATH ||
         "C:/Program Files/Google/Chrome/Application/chrome.exe",
     });
-    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const context = await browser.newContext({
+      locale: bg ? "bg-BG" : "en-US",
+      reducedMotion: "reduce",
+    });
     await context.addInitScript(() => {
       localStorage.setItem("shelvesCookieChoice", "essential");
     });
@@ -229,15 +236,78 @@ function textContrast() {
     );
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(e.message));
+    if (bg) {
+      const assert = require("node:assert/strict");
+      await page.goto(base + "/#home");
+      const choose = page.locator(".compact-language select");
+      await choose.waitFor();
+      assert.equal(await choose.inputValue(), "bg");
+      await page.evaluate(() => localStorage.setItem("bookLanguage", "en"));
+      await choose.selectOption("en");
+      await page.locator("html[lang=en]").waitFor({ state: "attached" });
+      await page.reload();
+      await page.getByRole("heading", { name: "The reading shelf" }).waitFor();
+      await choose.selectOption("bg");
+      await page.getByRole("heading", { name: "Книжен рафт" }).waitFor();
+      assert.equal(
+        await page.evaluate(() => localStorage.getItem("bookLanguage")),
+        "en",
+      );
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.evaluate(() => {
+        window.likeAnimations = [];
+        document.addEventListener("animationstart", (e) => {
+          if (e.animationName.startsWith("heart-"))
+            window.likeAnimations.push(e.animationName);
+        });
+      });
+      const heart = page.locator(".post-card .like-btn").first();
+      for (const name of ["heart-pop", "heart-release"]) {
+        await heart.click();
+        await page.waitForFunction(
+          (n) => window.likeAnimations.includes(n),
+          name,
+          { timeout: 5000 },
+        );
+        await page.waitForFunction(
+          () => !document.querySelector(".like-btn[data-pulse]"),
+        );
+      }
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const count = await page.evaluate(() => window.likeAnimations.length);
+      for (const pressed of ["true", "false"]) {
+        await heart.click();
+        await page.waitForFunction(
+          (v) =>
+            document
+              .querySelector(".post-card .like-btn")
+              ?.getAttribute("aria-pressed") === v,
+          pressed,
+          { timeout: 5000 },
+        );
+      }
+      assert.equal(
+        await page.evaluate(() => window.likeAnimations.length),
+        count,
+      );
+      console.log(
+        "Language switch, persistence, independent book language, like, unlike and reduced motion passed",
+      );
+    }
     for (const route of routes) {
       await page.goto(base + "/#" + route);
       await page.locator(".main-content").waitFor();
+      if (bg && route === "home")
+        await page.waitForFunction(
+          () => !document.querySelector(".toast.show"),
+        );
       if (route.includes("audit=search")) {
-        await page.getByLabel("Book title or author").fill("Stories");
+        await page.getByLabel(copy("Book title or author")).fill("Stories");
         await page.locator(".book-grid .book-tile").first().waitFor();
       }
       await page.waitForTimeout(140);
       await page.evaluate(() => document.fonts.ready);
+
       for (const width of [1440, 1024, 768, 390, 320]) {
         await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
         for (const theme of ["dark", "light"]) {
@@ -269,22 +339,21 @@ function textContrast() {
               contrast: await page.evaluate(textContrast),
             });
             await preview.screenshot({
-              path:
-                "test-results/ui-audit/bell-" + width + "-" + theme + ".png",
+              path: outDir + "/bell-" + width + "-" + theme + ".png",
             });
             await page.mouse.click(2, 2);
             await preview.waitFor({ state: "hidden" });
           }
           if (width === 1440 || width === 390)
             await page.screenshot({
-              path: `test-results/ui-audit/${route.replace(/[^a-z0-9]/gi, "-")}-${width}-${theme}.png`,
+              path: `${outDir}/${route.replace(/[^a-z0-9]/gi, "-")}-${width}-${theme}.png`,
               fullPage: true,
               animations: "disabled",
             });
         }
       }
       writeFileSync(
-        "test-results/ui-audit/partial-report.json",
+        outDir + "/partial-report.json",
         JSON.stringify(
           {
             checks: checks.length,
@@ -319,7 +388,7 @@ function textContrast() {
           checks.push(item);
           if (width === 390)
             await page.getByRole("dialog").screenshot({
-              path: "test-results/ui-audit/" + label + "-390-" + theme + ".png",
+              path: outDir + "/" + label + "-390-" + theme + ".png",
               animations: "disabled",
             });
         }
@@ -336,7 +405,9 @@ function textContrast() {
       await page.goto(base + "/?dialog=" + label + "#" + route);
       await page.waitForTimeout(120);
       await page
-        .getByRole("button", { name: new RegExp("^" + button + "(?: ↗)?$") })
+        .getByRole("button", {
+          name: new RegExp("^" + copy(button) + "(?: ↗)?$"),
+        })
         .click();
       await checkDialog(label);
     }
@@ -389,11 +460,11 @@ function textContrast() {
         await page.locator(".sign-in-button").click();
         if (mode === "signup")
           await page
-            .getByRole("button", { name: "New here? Create an account" })
+            .getByRole("button", { name: copy("New here? Create an account") })
             .click();
         if (mode === "forgot")
           await page
-            .getByRole("button", { name: "Forgot your password?" })
+            .getByRole("button", { name: copy("Forgot your password?") })
             .click();
       }
       await checkDialog("dialog-" + mode);
@@ -404,10 +475,7 @@ function textContrast() {
       failures: checks.filter((c) => c.layout.length || c.contrast.length),
       routes,
     };
-    writeFileSync(
-      "test-results/ui-audit/report.json",
-      JSON.stringify(report, null, 2),
-    );
+    writeFileSync(outDir + "/report.json", JSON.stringify(report, null, 2));
     console.log(
       JSON.stringify({
         checks: report.checks,

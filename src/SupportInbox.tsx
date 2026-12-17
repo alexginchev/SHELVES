@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { AdminSupportReply } from "./AdminSupportReply";
 import { useEffect, useState } from "react";
 import type { User } from "../shared/types";
@@ -60,7 +61,7 @@ export function SupportInbox({
   }
   return (
     <section className="view-panel support-inbox">
-      <h2>Support inbox</h2>
+      <h2>{t("Support inbox")}</h2>
       {selected && (
         <AdminSupportReply
           item={selected}
@@ -71,22 +72,27 @@ export function SupportInbox({
       {!user ? (
         <>
           <p>
-            Sign in with an administrator account to review support requests.
+            {t(
+              "Sign in with an administrator account to review support requests.",
+            )}
           </p>
           <button className="primary-btn" onClick={onAuth}>
-            Sign in
+            {t("Sign in")}
           </button>
         </>
       ) : !user.isAdmin ? (
-        <p>Support requests are only available to Shelves administrators.</p>
+        <p>
+          {t("Support requests are only available to Shelves administrators.")}
+        </p>
       ) : (
         <>
           <p>
-            Review private requests and send a reply directly to the reader's
-            email.
+            {t(
+              "Review private requests and send a reply directly to the reader's email.",
+            )}
           </p>
           <label className="support-inbox-filter">
-            <span id="support-filter-label">Show</span>
+            <span id="support-filter-label">{t("Show")}</span>
             <select
               aria-labelledby="support-filter-label"
               value={status}
@@ -95,9 +101,9 @@ export function SupportInbox({
                 setPage(1);
               }}
             >
-              <option value="open">Open requests</option>
-              <option value="closed">Resolved requests</option>
-              <option value="all">All requests</option>
+              <option value="open">{t("Open requests")}</option>
+              <option value="closed">{t("Resolved requests")}</option>
+              <option value="all">{t("All requests")}</option>
             </select>
           </label>
           <ErrorMessage message={error} />
@@ -106,30 +112,35 @@ export function SupportInbox({
               className="outline-btn"
               onClick={() => setRevision((n) => n + 1)}
             >
-              Try again
+              {t("Try again")}
             </button>
           ) : null}
           {!data && !error ? (
-            <p role="status">Loading support requests…</p>
+            <p role="status">{t("Loading support requests…")}</p>
           ) : null}
           {data && (
             <>
               <p>
-                {data.total} {data.total === 1 ? "request" : "requests"} · Page{" "}
-                {data.page}
+                {data.total} {data.total === 1 ? t("request") : t("requests")}{" "}
+                {t("· Page")} {data.page}
               </p>
               {!data.items.length ? (
                 <p>
-                  No {status === "open" ? "open " : ""}support requests here.
+                  {t("No")} {status === "open" ? t("open ") : ""}
+                  {t("support requests here.")}
                 </p>
               ) : null}
               <div className="support-request-list">
                 {data.items.map((item) => (
                   <article key={item.id} className="support-request">
                     <div className="support-request-heading">
-                      <h3>{supportTopics[item.topic]}</h3>
+                      <h3>{t(supportTopics[item.topic])}</h3>
                       <span>
-                        {item.status === "open" ? "Open" : "Resolved"}
+                        {item.status === "open"
+                          ? uiLanguage() === "bg"
+                            ? "Отворен"
+                            : "Open"
+                          : t("Resolved")}
                       </span>
                     </div>
                     <p>
@@ -139,20 +150,24 @@ export function SupportInbox({
                       </a>
                     </p>
                     <p className="support-request-meta">
-                      {item.id} · {new Date(item.createdAt).toLocaleString()} ·
-                      v{item.appVersion}
+                      {item.id} ·{" "}
+                      {new Date(item.createdAt).toLocaleString(
+                        uiLanguage() === "bg" ? "bg-BG" : undefined,
+                      )}{" "}
+                      {t("· v")}
+                      {item.appVersion}
                     </p>
                     <p className="support-request-message">{item.message}</p>
                     {item.context ? (
                       <p className="support-request-message">
-                        <strong>Book or page:</strong> {item.context}
+                        <strong>{t("Book or page:")}</strong> {item.context}
                       </p>
                     ) : null}
                     <button
                       className="primary-btn"
                       onClick={() => setSelected(item)}
                     >
-                      Review & reply
+                      {t("Review & reply")}
                     </button>
                     <button
                       className="outline-btn"
@@ -160,29 +175,29 @@ export function SupportInbox({
                       onClick={() => void update(item)}
                     >
                       {item.status === "open"
-                        ? "Mark as resolved"
-                        : "Reopen request"}
+                        ? t("Mark as resolved")
+                        : t("Reopen request")}
                     </button>
                   </article>
                 ))}
               </div>
               <nav
                 className="support-pagination"
-                aria-label="Support inbox pages"
+                aria-label={t("Support inbox pages")}
               >
                 <button
                   className="outline-btn"
                   disabled={busy || page <= 1}
                   onClick={() => setPage((n) => n - 1)}
                 >
-                  Previous
+                  {t("Previous")}
                 </button>
                 <button
                   className="outline-btn"
                   disabled={busy || page * data.pageSize >= data.total}
                   onClick={() => setPage((n) => n + 1)}
                 >
-                  Next
+                  {t("Next")}
                 </button>
               </nav>
             </>

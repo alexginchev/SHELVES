@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { Post } from "../shared/types";
 import { useCursorPages } from "./useCursorPages";
 type Page = { items: Post[]; nextCursor: string | null };
@@ -24,8 +25,8 @@ export function FeedMore({ feed }: { feed: ReturnType<typeof usePagedFeed> }) {
     <ActivityMore
       activity={feed}
       moreLabel="Load more posts"
-      loadingLabel="Loading posts…"
-      endLabel="You’re up to date with this feed."
+      loadingLabel={t("Loading posts…")}
+      endLabel={t("You’re up to date with this feed.")}
     />
   );
 }
@@ -62,7 +63,7 @@ export function ActivityMore({
           disabled={disabled}
           onClick={() => void feed.load()}
         >
-          {feed.error ? "Try again" : moreLabel}
+          {feed.error ? t("Try again") : t(moreLabel)}
         </button>
       ) : null}
       {!feed.nextCursor &&

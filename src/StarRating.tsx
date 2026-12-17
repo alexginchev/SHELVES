@@ -1,3 +1,4 @@
+import { formatRating, t } from "./i18n";
 import type { BookSummary } from "../shared/types";
 import { useId, useState, type CSSProperties } from "react";
 import "./star-rating.css";
@@ -78,7 +79,7 @@ export function RatingStars({
     <span
       className={`rating-stars ${className}`}
       role="img"
-      aria-label={`${value} out of 5 stars`}
+      aria-label={`${value} ${t("out of 5 stars")}`}
     >
       {Array.from({ length: 5 }, (_, index) => (
         <span className={index + 1 <= value ? "is-filled" : ""} key={index}>
@@ -102,7 +103,7 @@ export function PublicScore({ score }: { score?: BookSummary }) {
   return (
     <span className="public-score">
       <RatingStars rating={score.averageRating} />
-      <b>{score.averageRating.toFixed(1)}</b>
+      <b>{formatRating(score.averageRating)}</b>
       <span>({score.ratingCount})</span>
     </span>
   );
@@ -153,7 +154,7 @@ export function StarRatingInput({
       aria-describedby={`${id}-caption${error ? ` ${id}-error` : ""}`}
       aria-invalid={error ? true : undefined}
     >
-      <legend>{label}</legend>
+      <legend>{t(label)}</legend>
       <div
         className="star-rating-options animated-rating__stars"
         onPointerLeave={() => setPreview(null)}
@@ -172,7 +173,7 @@ export function StarRatingInput({
                 "--star-delay": `${Math.max(0, number - burst.from - 1) * 0.05}s`,
               } as CSSProperties
             }
-            title={`${number} ${number === 1 ? "star" : "stars"}`}
+            title={`${number} ${t(number === 1 ? "star" : "stars")}`}
             onPointerEnter={(event) => {
               if (!disabled && event.pointerType !== "touch")
                 setPreview(number);
@@ -197,7 +198,7 @@ export function StarRatingInput({
               checked={rating === number}
               onChange={() => choose(number)}
               onFocus={() => setPreview(number)}
-              aria-label={`${number} ${number === 1 ? "star" : "stars"}`}
+              aria-label={`${number} ${t(number === 1 ? "star" : "stars")}`}
             />
             <StarArtwork
               key={burst.stars.includes(number) ? burst.version : "still"}
@@ -210,15 +211,15 @@ export function StarRatingInput({
         {shown ? (
           <>
             <strong>{shown} / 5</strong>
-            <span>{descriptions[shown]}</span>
+            <span>{t(descriptions[shown])}</span>
           </>
         ) : (
-          "Choose your rating"
+          t("Choose your rating")
         )}
       </p>
       {error && (
         <p id={`${id}-error`} role="alert" className="form-error">
-          {error}
+          {t(error)}
         </p>
       )}
       {allowNone && (
@@ -234,7 +235,7 @@ export function StarRatingInput({
               setPreview(null);
             }}
           />
-          No rating
+          {t("No rating")}
         </label>
       )}
     </fieldset>

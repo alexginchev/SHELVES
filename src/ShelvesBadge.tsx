@@ -1,11 +1,12 @@
+import { t } from "./i18n";
 export function ShelvesBadge({ verified }: { verified?: boolean }) {
   if (!verified) return null;
   return (
     <span
       className="shelves-badge"
       role="img"
-      aria-label="Verified Shelves administrator"
-      title="Verified Shelves administrator"
+      aria-label={t("Verified Shelves administrator")}
+      title={t("Verified Shelves administrator")}
     >
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
         <circle cx="12" cy="12" r="10" fill="currentColor" />

@@ -1,5 +1,6 @@
+import { t, languageName } from "./i18n";
 import { useEffect, useState } from "react";
-import { bookLanguages, languageName } from "../shared/languages";
+import { bookLanguages } from "../shared/languages";
 import { api, json } from "./api";
 import { automaticLanguageLabel } from "./book-language";
 import { Icon } from "./components";
@@ -40,22 +41,24 @@ export function BookLanguageSettings({
   }
   return (
     <section className="view-panel book-language-settings">
-      <h2>Books in your language</h2>
+      <h2>{t("Books in your language")}</h2>
       <div className="language-graphic">
         <Icon name="globe" />
         <div>
           <strong>
             {language ? languageName(language) : automaticLanguageLabel()}
           </strong>
-          <span>Recommendation language</span>
+          <span>{t("Recommendation language")}</span>
         </div>
       </div>
       <p>
-        Choose the language for book recommendations. Automatic uses your
-        browser’s region as a hint. When there are no matching books, Shelves
-        shows English editions.
+        {t(
+          "Choose the language for book recommendations. Automatic uses your browser’s region as a hint. When there are no matching books, Shelves shows English editions.",
+        )}
       </p>
-      <label htmlFor="preferred-book-language">Preferred book language</label>
+      <label htmlFor="preferred-book-language">
+        {t("Preferred book language")}
+      </label>
       <div className="book-language-controls">
         <select
           id="preferred-book-language"
@@ -78,11 +81,11 @@ export function BookLanguageSettings({
           disabled={busy || language === value}
           onClick={() => void save()}
         >
-          {busy ? "Saving…" : "Save language"}
+          {busy ? t("Saving…") : t("Save language")}
         </button>
       </div>
-      {saved ? <p role="status">Book language saved.</p> : null}
-      {error ? <p role="alert">{error}</p> : null}
+      {saved ? <p role="status">{t("Book language saved.")}</p> : null}
+      {error ? <p role="alert">{t(error)}</p> : null}
     </section>
   );
 }

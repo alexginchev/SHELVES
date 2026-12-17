@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { useState, type FormEvent } from "react";
 import type { User } from "../shared/types";
 import { supportTopics } from "../shared/support";
@@ -45,50 +46,50 @@ export function SupportPage({ user }: { user: User | null }) {
       aria-labelledby="support-title"
     >
       <a className="plain-link support-back" href="#home">
-        Back to Home
+        {t("Back to Home")}
       </a>
       <div className="support-layout">
         <div className="support-intro">
           <h2 id="support-title">
-            Let’s turn <br />
-            the page.
+            {t("Let’s turn")} <br />
+            {t("the page.")}
           </h2>
           <p>
-            Stuck on something? Tell us what happened. We’ll help you find your
-            way back to the books.
+            {t(
+              "Stuck on something? Tell us what happened. We’ll help you find your way back to the books.",
+            )}
           </p>
           <div className="support-guides">
-            <h3>A good place to start</h3>
+            <h3>{t("A good place to start")}</h3>
             <details>
-              <summary>Can’t sign in?</summary>
+              <summary>{t("Can’t sign in?")}</summary>
               <p>
-                Use “Forgot your password?” in the sign-in form. If your email
-                still needs verification, you can request a new verification
-                link there too. Check your spam folder before sending another
-                request.
+                {t(
+                  "Use “Forgot your password?” in the sign-in form. If your email still needs verification, you can request a new verification link there too. Check your spam folder before sending another request.",
+                )}
               </p>
             </details>
             <details>
-              <summary>A book needs a correction?</summary>
+              <summary>{t("A book needs a correction?")}</summary>
               <p>
-                Include the title, author, and ISBN or a link to the book page.
-                Tell us which cover or detail looks wrong so we can identify the
-                right edition.
+                {t(
+                  "Include the title, author, and ISBN or a link to the book page. Tell us which cover or detail looks wrong so we can identify the right edition.",
+                )}
               </p>
             </details>
             <details>
-              <summary>Something feels wrong in the community?</summary>
+              <summary>{t("Something feels wrong in the community?")}</summary>
               <p>
-                Use Report on the post, comment, or reader profile. You can also
-                mute or block a reader. For an account access problem, use this
-                form.
+                {t(
+                  "Use Report on the post, comment, or reader profile. You can also mute or block a reader. For an account access problem, use this form.",
+                )}
               </p>
             </details>
           </div>
           <p className="support-privacy">
-            Your message goes privately to Shelves administrators. Include only
-            the details needed to help. Keep passwords, payment details, and
-            verification codes out of your message.
+            {t(
+              "Your message goes privately to Shelves administrators. Include only the details needed to help. Keep passwords, payment details, and verification codes out of your message.",
+            )}
           </p>
         </div>
         <section
@@ -105,33 +106,37 @@ export function SupportPage({ user }: { user: User | null }) {
               }}
             >
               <Icon name="check" />
-              <h3 id="support-form-title">Your request is on our shelf.</h3>
+              <h3 id="support-form-title">
+                {t("Your request is on our shelf.")}
+              </h3>
               <p>
-                It’s saved in our support inbox. Keep your reference number for
-                any follow-up.
+                {t(
+                  "It’s saved in our support inbox. Keep your reference number for any follow-up.",
+                )}
               </p>
               <p className="support-reference">{reference}</p>
               <p>
-                We’ll use the email you provided if we need to follow up. A
-                confirmation email is not sent automatically.
+                {t(
+                  "We’ll use the email you provided if we need to follow up. A confirmation email is not sent automatically.",
+                )}
               </p>
               <button
                 className="outline-btn"
                 type="button"
                 onClick={() => setReference("")}
               >
-                Send another message
+                {t("Send another message")}
               </button>
             </div>
           ) : (
             <>
-              <h3 id="support-form-title">Write to Shelves</h3>
-              <p>You don’t need an account to ask for help.</p>
+              <h3 id="support-form-title">{t("Write to Shelves")}</h3>
+              <p>{t("You don’t need an account to ask for help.")}</p>
               <Form onSubmit={submit} className="support-form">
                 <fieldset disabled={busy}>
                   <div className="support-field-pair">
                     <label>
-                      Your name
+                      {t("Your name")}
                       <input
                         name="name"
                         autoComplete="name"
@@ -141,7 +146,7 @@ export function SupportPage({ user }: { user: User | null }) {
                       />
                     </label>
                     <label>
-                      Email for a reply
+                      {t("Email for a reply")}
                       <input
                         name="email"
                         type="email"
@@ -152,7 +157,9 @@ export function SupportPage({ user }: { user: User | null }) {
                     </label>
                   </div>
                   <label>
-                    <span id="support-topic-label">What can we help with?</span>
+                    <span id="support-topic-label">
+                      {t("What can we help with?")}
+                    </span>
                     <select
                       name="topic"
                       defaultValue="account"
@@ -160,13 +167,13 @@ export function SupportPage({ user }: { user: User | null }) {
                     >
                       {Object.entries(supportTopics).map(([key, title]) => (
                         <option key={key} value={key}>
-                          {title}
+                          {t(title)}
                         </option>
                       ))}
                     </select>
                   </label>
                   <label>
-                    Tell us a little more
+                    {t("Tell us a little more")}
                     <textarea
                       name="message"
                       required
@@ -181,24 +188,33 @@ export function SupportPage({ user }: { user: User | null }) {
                     id="support-message-hint"
                     className="support-message-hint"
                   >
-                    <span>What happened, and what were you trying to do?</span>
-                    <span>{length.toLocaleString()} / 4,000</span>
+                    <span>
+                      {t("What happened, and what were you trying to do?")}
+                    </span>
+                    <span>
+                      {length.toLocaleString(
+                        uiLanguage() === "bg" ? "bg-BG" : undefined,
+                      )}{" "}
+                      / 4,000
+                    </span>
                   </div>
                   <label>
                     <span>
-                      Book or page link{" "}
-                      <span className="support-optional">(optional)</span>
+                      {t("Book or page link")}{" "}
+                      <span className="support-optional">
+                        {t("(optional)")}
+                      </span>
                     </span>
                     <input
                       name="context"
                       type="text"
                       maxLength={500}
-                      placeholder="A book link, title, or ISBN"
+                      placeholder={t("A book link, title, or ISBN")}
                     />
                   </label>
                   <div className="support-honeypot" aria-hidden="true">
                     <label>
-                      Leave this field empty
+                      {t("Leave this field empty")}
                       <input name="website" tabIndex={-1} autoComplete="off" />
                     </label>
                   </div>
@@ -219,12 +235,16 @@ export function SupportPage({ user }: { user: User | null }) {
                       (!!config.captchaRequired && !captchaToken)
                     }
                   >
-                    {busy ? "Saving your request…" : "Send support request"}
+                    {busy
+                      ? t("Saving your request…")
+                      : t("Send support request")}
                     <Icon name="arrow" />
                   </button>
                   <p className="support-form-note">
-                    Your contact details and message are stored for support
-                    review. <a href="#terms">Terms of use</a>
+                    {t(
+                      "Your contact details and message are stored for support review.",
+                    )}{" "}
+                    <a href="#terms">{t("Terms of use")}</a>
                   </p>
                 </fieldset>
               </Form>

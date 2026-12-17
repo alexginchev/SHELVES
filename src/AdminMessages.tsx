@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, json } from "./api";
 import { ErrorMessage } from "./components";
@@ -55,28 +56,33 @@ export function AdminMessages({
     return () => c.abort();
   }, [kind, caseId, page, refresh, revision]);
   return (
-    <section className="admin-history" aria-label="Decision and email history">
+    <section
+      className="admin-history"
+      aria-label={t("Decision and email history")}
+    >
       <div className="admin-section-heading">
-        <h3>Decision & email history</h3>
+        <h3>{t("Decision & email history")}</h3>
         <button className="plain-link" onClick={() => setRefresh((n) => n + 1)}>
-          Refresh history
+          {t("Refresh history")}
         </button>
       </div>
       <ErrorMessage message={error} />
-      {!data && !error && <p role="status">Loading history…</p>}
-      {data?.items.length === 0 && <p>No decisions or replies yet.</p>}
+      {!data && !error && <p role="status">{t("Loading history…")}</p>}
+      {data?.items.length === 0 && <p>{t("No decisions or replies yet.")}</p>}
       {data?.items.map((m) => (
         <article className="admin-history-entry" key={m.id}>
           <strong>{m.subject}</strong>
           <p className="admin-meta">
             {m.decision} · @{m.actorName} ·{" "}
-            {new Date(m.createdAt).toLocaleString()}
+            {new Date(m.createdAt).toLocaleString(
+              uiLanguage() === "bg" ? "bg-BG" : undefined,
+            )}
           </p>
           <p className="admin-meta">
-            To {m.recipient} · {m.caseId}
+            {t("To")} {m.recipient} · {m.caseId}
           </p>
           <p className="preserve-lines">{m.message}</p>
-          <p role="status">{deliveryLabels[m.delivery] || m.delivery}</p>
+          <p role="status">{t(deliveryLabels[m.delivery] || m.delivery)}</p>
           {["pending", "failed", "sending"].includes(m.delivery) && (
             <button
               className="outline-btn"
@@ -94,27 +100,29 @@ export function AdminMessages({
                 }
               }}
             >
-              {busy === m.id ? "Checking…" : "Retry email"}
+              {busy === m.id ? t("Checking…") : t("Retry email")}
             </button>
           )}
         </article>
       ))}
       {data && data.total > 20 && (
-        <nav className="safety-actions" aria-label="History pages">
+        <nav className="safety-actions" aria-label={t("History pages")}>
           <button
             className="outline-btn"
             disabled={page === 1}
             onClick={() => setPage((n) => n - 1)}
           >
-            Previous
+            {t("Previous")}
           </button>
-          <span>Page {page}</span>
+          <span>
+            {t("Page")} {page}
+          </span>
           <button
             className="outline-btn"
             disabled={page * 20 >= data.total}
             onClick={() => setPage((n) => n + 1)}
           >
-            Next
+            {t("Next")}
           </button>
         </nav>
       )}

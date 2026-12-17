@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { api } from "./api";
 
@@ -55,17 +56,17 @@ export function PageNavigation({
 }) {
   if (pages <= 1) return null;
   return (
-    <nav className="list-actions" aria-label="Pagination">
+    <nav className="list-actions" aria-label={t("Pagination")}>
       <button
         type="button"
         className="outline-btn"
         disabled={busy || page <= 1}
         onClick={() => onPage(page - 1)}
       >
-        Previous page
+        {t("Previous page")}
       </button>
       <span role="status">
-        Page {page} of {pages}
+        {t("Page")} {page} {t("of")} {pages}
       </span>
       <button
         type="button"
@@ -73,7 +74,7 @@ export function PageNavigation({
         disabled={busy || page >= pages}
         onClick={() => onPage(page + 1)}
       >
-        Next page
+        {t("Next page")}
       </button>
     </nav>
   );

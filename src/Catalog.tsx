@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Icon } from "./components";
 import { LanguageSelect } from "./LanguageSelect";
 import { useEffect, useState } from "react";
@@ -60,33 +61,36 @@ export function Catalog({
     >
       {author ? (
         <div className="collection-heading">
-          <h2>Books and editions</h2>
+          <h2>{t("Books and editions")}</h2>
           <a className="plain-link" href="#discover">
-            Discover more <Icon name="arrowUpRight" />
+            {t("Discover more")} <Icon name="arrowUpRight" />
           </a>
         </div>
       ) : (
         <>
-          <span className="section-kicker">FOLLOW YOUR CURIOSITY</span>
+          <span className="section-kicker">{t("FOLLOW YOUR CURIOSITY")}</span>
           <h2>
-            {author ? "Books and editions" : "Explore the book catalogue."}
+            {author
+              ? t("Books and editions")
+              : t("Explore the book catalogue.")}
           </h2>
           <p>
-            Browse books already in Shelves. For books beyond this collection,
-            use the live title or author search in Discover.
+            {t(
+              "Browse books already in Shelves. For books beyond this collection, use the live title or author search in Discover.",
+            )}
           </p>
           <a className="plain-link" href="#discover">
-            Back to Discover
+            {t("Back to Discover")}
           </a>
         </>
       )}
       <details className="catalog-filters" open={author ? undefined : true}>
         <summary>
-          Filters & sort
+          {t("Filters & sort")}
           {["q", "genre", "language", "from", "to", "sort"].filter((key) =>
             query.get(key),
           ).length
-            ? " · Active"
+            ? t(" · Active")
             : ""}
         </summary>
         <Form
@@ -113,7 +117,7 @@ export function Catalog({
         >
           <div className="library-tools">
             <label>
-              Catalogue title or author
+              {t("Catalogue title or author")}
               <input
                 name="q"
                 type="search"
@@ -122,29 +126,31 @@ export function Catalog({
               />
             </label>
             <label>
-              Catalogue genre
+              {t("Catalogue genre")}
               <select
                 name="genre"
-                aria-label="Catalogue genre"
+                aria-label={t("Catalogue genre")}
                 defaultValue={query.get("genre") || ""}
               >
-                <option value="">All genres</option>
+                <option value="">{t("All genres")}</option>
                 {[
                   ...new Set([
                     ...(result?.genres || []),
                     ...(query.get("genre") ? [query.get("genre")!] : []),
                   ]),
                 ].map((g) => (
-                  <option key={g}>{g}</option>
+                  <option value={g} key={g}>
+                    {t(g)}
+                  </option>
                 ))}
               </select>
             </label>
             <LanguageSelect
               value={query.get("language") || ""}
-              label="Catalogue language"
+              label={t("Catalogue language")}
             />
             <label>
-              Published from
+              {t("Published from")}
               <input
                 name="from"
                 type="number"
@@ -155,7 +161,7 @@ export function Catalog({
               />
             </label>
             <label>
-              Published through
+              {t("Published through")}
               <input
                 name="to"
                 type="number"
@@ -166,21 +172,21 @@ export function Catalog({
               />
             </label>
             <label>
-              Catalogue sort
+              {t("Catalogue sort")}
               <select
                 name="sort"
-                aria-label="Catalogue sort"
+                aria-label={t("Catalogue sort")}
                 defaultValue={query.get("sort") || "title"}
               >
-                <option value="title">Title A–Z</option>
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
+                <option value="title">{t("Title A–Z")}</option>
+                <option value="newest">{t("Newest first")}</option>
+                <option value="oldest">{t("Oldest first")}</option>
               </select>
             </label>
           </div>
           <div className="account-actions">
             <button className="primary-btn" disabled={loading}>
-              Apply filters
+              {t("Apply filters")}
             </button>
             <button
               type="button"
@@ -194,7 +200,7 @@ export function Catalog({
                 if (!params) setRetry(retry + 1);
               }}
             >
-              Clear filters
+              {t("Clear filters")}
             </button>
           </div>
         </Form>
@@ -202,16 +208,16 @@ export function Catalog({
       <ErrorMessage message={error} />
       {error ? (
         <button className="outline-btn" onClick={() => setRetry(retry + 1)}>
-          Try again
+          {t("Try again")}
         </button>
       ) : null}
       {loading ? (
-        <p role="status">Finding books…</p>
+        <p role="status">{t("Finding books…")}</p>
       ) : !error && result ? (
         <>
           <p className="search-source" role="status">
-            {result.total} {result.total === 1 ? "book" : "books"} · Page{" "}
-            {result.page} of {result.pages}
+            {result.total} {result.total === 1 ? t("book") : t("books")}{" "}
+            {t("· Page")} {result.page} {t("of")} {result.pages}
           </p>
           {result.items.length ? (
             <div className={`book-grid ${author ? "collection-books" : ""}`}>
@@ -221,24 +227,25 @@ export function Catalog({
             </div>
           ) : (
             <p className="empty-state">
-              No books match these filters. Try another genre or a wider year
-              range.
+              {t(
+                "No books match these filters. Try another genre or a wider year range.",
+              )}
             </p>
           )}
-          <nav className="account-actions" aria-label="Catalogue pages">
+          <nav className="account-actions" aria-label={t("Catalogue pages")}>
             <button
               className="outline-btn"
               disabled={result.page <= 1}
               onClick={() => go(result.page - 1)}
             >
-              Previous page
+              {t("Previous page")}
             </button>
             <button
               className="outline-btn"
               disabled={result.page >= result.pages}
               onClick={() => go(result.page + 1)}
             >
-              Next page
+              {t("Next page")}
             </button>
           </nav>
         </>

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import type { User } from "../shared/types";
 import { api, json } from "./api";
@@ -48,23 +49,23 @@ export function AccountSettings({
       <section className="view-panel account-settings">
         <div className="settings-section-heading">
           <Icon name="shield" />
-          <h2>Keep your reading life secure.</h2>
+          <h2>{t("Keep your reading life secure.")}</h2>
         </div>
         {success ? <p role="status">{success}</p> : null}
         {!user ? (
           <>
-            <p>Sign in to manage your account.</p>
+            <p>{t("Sign in to manage your account.")}</p>
             <button className="primary-btn" onClick={onAuth}>
-              Sign in
+              {t("Sign in")}
             </button>
           </>
         ) : (
           <>
             <a href="#profile" className="plain-link">
-              Back to my profile
+              {t("Back to my profile")}
             </a>
             <a href="#preferences" className="plain-link account-settings-link">
-              Reading preferences
+              {t("Reading preferences")}
             </a>
             <ErrorMessage message={error} />
             {error ? (
@@ -72,24 +73,26 @@ export function AccountSettings({
                 className="outline-btn"
                 onClick={() => setRetry(retry + 1)}
               >
-                Try again
+                {t("Try again")}
               </button>
             ) : !account ? (
-              <p role="status">Loading account details…</p>
+              <p role="status">{t("Loading account details…")}</p>
             ) : (
               <dl className="account-details">
                 <div>
                   <Icon name="mail" />
-                  <dt>Email</dt>
+                  <dt>{t("Email")}</dt>
                   <dd>{account.email}</dd>
                 </div>
                 <div>
                   <Icon name="monitor" />
-                  <dt>Active sessions</dt>
+                  <dt>{t("Active sessions")}</dt>
                   <dd>
-                    {account.activeSessions} signed-in{" "}
-                    {account.activeSessions === 1 ? "session" : "sessions"},
-                    including this browser
+                    {account.activeSessions} {t("signed-in")}{" "}
+                    {account.activeSessions === 1
+                      ? t("session")
+                      : t("sessions")}
+                    {t(", including this browser")}
                   </dd>
                 </div>
               </dl>
@@ -97,10 +100,11 @@ export function AccountSettings({
             <div className="account-section">
               <Icon name="lock" />
               <div>
-                <h3>Password</h3>
+                <h3>{t("Password")}</h3>
                 <p>
-                  Use your current password to choose a new one. You’ll sign in
-                  again on every device afterward.
+                  {t(
+                    "Use your current password to choose a new one. You’ll sign in again on every device afterward.",
+                  )}
                 </p>
                 <button
                   className="outline-btn"
@@ -109,17 +113,18 @@ export function AccountSettings({
                     setAction("password");
                   }}
                 >
-                  Change password
+                  {t("Change password")}
                 </button>
               </div>
             </div>
             <div className="account-section">
               <Icon name="monitor" />
               <div>
-                <h3>Signed-in devices</h3>
+                <h3>{t("Signed-in devices")}</h3>
                 <p>
-                  Sign out every active session, including this browser. Your
-                  books and notes stay saved.
+                  {t(
+                    "Sign out every active session, including this browser. Your books and notes stay saved.",
+                  )}
                 </p>
                 <button
                   className="outline-btn"
@@ -128,18 +133,18 @@ export function AccountSettings({
                     setAction("sessions");
                   }}
                 >
-                  Sign out all devices
+                  {t("Sign out all devices")}
                 </button>
               </div>
             </div>
             <div className="account-section account-delete">
               <Icon name="trash" />
               <div>
-                <h3>Delete your account</h3>
+                <h3>{t("Delete your account")}</h3>
                 <p>
-                  Permanently remove your profile, library, notes, shelves,
-                  lists, posts, reviews, comments, and social activity. This
-                  cannot be undone.
+                  {t(
+                    "Permanently remove your profile, library, notes, shelves, lists, posts, reviews, comments, and social activity. This cannot be undone.",
+                  )}
                 </p>
                 <button
                   className="outline-btn"
@@ -148,7 +153,7 @@ export function AccountSettings({
                     setAction("delete");
                   }}
                 >
-                  Delete account
+                  {t("Delete account")}
                 </button>
               </div>
             </div>
@@ -198,10 +203,16 @@ function AccountAction({
       <h2>{titles[action]}</h2>
       <p>
         {action === "delete"
-          ? "This permanently deletes your Shelves account and its content. Enter your password and type DELETE to confirm."
+          ? t(
+              "This permanently deletes your Shelves account and its content. Enter your password and type DELETE to confirm.",
+            )
           : action === "password"
-            ? "Choose a password with at least 10 characters. Saving it signs you out on every device."
-            : "Confirm your password to sign out everywhere, including here."}
+            ? t(
+                "Choose a password with at least 10 characters. Saving it signs you out on every device.",
+              )
+            : t(
+                "Confirm your password to sign out everywhere, including here.",
+              )}
       </p>
       <Form
         noValidate
@@ -251,7 +262,7 @@ function AccountAction({
       >
         <fieldset className="account-fields" disabled={busy}>
           <label>
-            Current password
+            {t("Current password")}
             <input
               name="password"
               type="password"
@@ -263,7 +274,7 @@ function AccountAction({
           {action === "password" ? (
             <>
               <label>
-                New password
+                {t("New password")}
                 <input
                   name="newPassword"
                   type="password"
@@ -274,7 +285,7 @@ function AccountAction({
                 />
               </label>
               <label>
-                Confirm new password
+                {t("Confirm new password")}
                 <input
                   name="confirmPassword"
                   type="password"
@@ -288,7 +299,7 @@ function AccountAction({
           ) : null}
           {action === "delete" ? (
             <label>
-              Type DELETE to confirm
+              {t("Type DELETE to confirm")}
               <input
                 name="confirmation"
                 required
@@ -306,16 +317,16 @@ function AccountAction({
               autoFocus
               onClick={onClose}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button className="primary-btn" type="submit">
               {busy
-                ? "Please wait…"
+                ? t("Please wait…")
                 : action === "delete"
-                  ? "Permanently delete my account"
+                  ? t("Permanently delete my account")
                   : action === "password"
-                    ? "Save new password"
-                    : "Sign out everywhere"}
+                    ? t("Save new password")
+                    : t("Sign out everywhere")}
             </button>
           </div>
         </fieldset>

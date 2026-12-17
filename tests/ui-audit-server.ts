@@ -199,8 +199,10 @@ if (process.env.ADMIN_MAIL_FIXTURE === "true") {
 }
 const app = createApp(db);
 app.use(express.static(resolve("dist")));
-const server = app.listen(3116, "127.0.0.1", () =>
-  console.log("UI audit fixture ready"),
+const server = app.listen(
+  process.env.AUDIT_LANGUAGE === "bg" ? 3127 : 3116,
+  "127.0.0.1",
+  () => console.log("UI audit fixture ready"),
 );
 process.on("SIGTERM", () =>
   server.close(async () => {

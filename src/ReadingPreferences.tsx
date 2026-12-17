@@ -1,3 +1,4 @@
+import { reasonText, t } from "./i18n";
 import { BookStrip } from "./BookStrip";
 import { readingGenres } from "../shared/genres";
 import { useEffect, useRef, useState } from "react";
@@ -38,7 +39,7 @@ function OrbitScene({ books, notice }: { books: Book[]; notice: string }) {
     <section
       ref={scene}
       className={`taste-orbit-scene ${visible ? "" : "is-paused"}`}
-      aria-label="Your completed reading orbit"
+      aria-label={t("Your completed reading orbit")}
     >
       <div className="taste-orbit-motion" aria-hidden="true">
         <div className="taste-orbit-track" />
@@ -52,18 +53,19 @@ function OrbitScene({ books, notice }: { books: Book[]; notice: string }) {
           </div>
         ))}
         <div className="taste-orbit-core">
-          <span>YOUR READING ORBIT</span>
+          <span>{t("YOUR READING ORBIT")}</span>
           <strong>
-            Three stories.
-            <br />A world of next reads.
+            {t("Three stories.")}
+            <br />
+            {t("A world of next reads.")}
           </strong>
         </div>
       </div>
       <div className="taste-orbit-caption">
-        <p role="status">{notice}</p>
+        <p role="status">{t(notice)}</p>
         <span>{books.map((book) => book.title).join(" · ")}</span>
         <a href="#discover" className="outline-btn">
-          Explore your picks <Icon name="arrow" />
+          {t("Explore your picks")} <Icon name="arrow" />
         </a>
       </div>
     </section>
@@ -253,26 +255,27 @@ export function ReadingPreferences({
     <section className="view-panel taste-page">
       <div className="taste-intro">
         <div>
-          <h2>Find your people through books.</h2>
+          <h2>{t("Find your people through books.")}</h2>
           {user && !completed ? (
             <a href="#home" className="plain-link">
-              Skip for now
+              {t("Skip for now")}
             </a>
           ) : null}
           <p>
-            Pick three books you love. We’ll shape your next reads, readers to
-            know, and the conversations you see.
+            {t(
+              "Pick three books you love. We’ll shape your next reads, readers to know, and the conversations you see.",
+            )}
           </p>
         </div>
         <div
           className="taste-progress"
-          aria-label={`${chosen.length} of 3 books chosen`}
+          aria-label={`${chosen.length} ${t("of 3 books chosen")}`}
         >
           <strong>
             {chosen.length}
             <span>/3</span>
           </strong>
-          <span>books in your orbit</span>
+          <span>{t("books in your orbit")}</span>
         </div>
       </div>
       <ErrorMessage message={error} />
@@ -283,22 +286,22 @@ export function ReadingPreferences({
       </div>
       {notice && completed && picks.length > 0 ? (
         <section className="companion-books">
-          <h3>Your first picks</h3>
+          <h3>{t("Your first picks")}</h3>
           <BookStrip books={picks} />
         </section>
       ) : null}
       {notice && readerMatches.length ? (
         <section
           className="taste-reader-next"
-          aria-label="Readers for your orbit"
+          aria-label={t("Readers for your orbit")}
         >
           <div className="taste-reader-next-heading">
             <div>
-              <span className="section-kicker">NEXT IN YOUR ORBIT</span>
-              <h3>Readers who share your taste</h3>
+              <span className="section-kicker">{t("NEXT IN YOUR ORBIT")}</span>
+              <h3>{t("Readers who share your taste")}</h3>
             </div>
             <a href="#readers">
-              Explore the reading circle <Icon name="arrowUpRight" />
+              {t("Explore the reading circle")} <Icon name="arrowUpRight" />
             </a>
           </div>
           <div className="taste-reader-next-track">
@@ -324,7 +327,7 @@ export function ReadingPreferences({
                     />
                   </strong>
                   <small>@{reader.username}</small>
-                  <em>{reader.reason}</em>
+                  <em>{reasonText(reader.reason)}</em>
                 </span>
                 <Icon name="arrowUpRight" />
               </a>
@@ -340,13 +343,14 @@ export function ReadingPreferences({
             ))}
           </div>
           <div>
-            <strong>Your shelf starts here.</strong>
+            <strong>{t("Your shelf starts here.")}</strong>
             <p>
-              Choose the stories that stayed with you, then meet readers on the
-              same wavelength.
+              {t(
+                "Choose the stories that stayed with you, then meet readers on the same wavelength.",
+              )}
             </p>
             <button className="primary-btn" onClick={onAuth}>
-              Sign in to choose books <Icon name="arrow" />
+              {t("Sign in to choose books")} <Icon name="arrow" />
             </button>
           </div>
         </div>
@@ -356,10 +360,10 @@ export function ReadingPreferences({
             className="outline-btn"
             onClick={() => setRetry((value) => value + 1)}
           >
-            Try again
+            {t("Try again")}
           </button>
         ) : (
-          <p role="status">Opening your reading orbit…</p>
+          <p role="status">{t("Opening your reading orbit…")}</p>
         )
       ) : (
         <>
@@ -382,8 +386,8 @@ export function ReadingPreferences({
                         type="button"
                         className="taste-remove"
                         onClick={() => toggle(book)}
-                        aria-label={`Remove ${book.title}`}
-                        title={`Remove ${book.title}`}
+                        aria-label={`${t("Remove")} ${book.title}`}
+                        title={`${t("Remove")} ${book.title}`}
                       >
                         <Icon name="close" />
                       </button>
@@ -393,7 +397,7 @@ export function ReadingPreferences({
                       <span className="taste-slot-number">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <span>One you’d recommend to a friend</span>
+                      <span>{t("One you’d recommend to a friend")}</span>
                     </>
                   )}
                 </div>
@@ -401,36 +405,38 @@ export function ReadingPreferences({
             })}
           </div>
           <div className="taste-search">
-            <label htmlFor="taste-book-search">Find a book you love</label>
+            <label htmlFor="taste-book-search">
+              {t("Find a book you love")}
+            </label>
             <div className="taste-search-field">
               <Icon name="search" />
               <input
                 id="taste-book-search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Title, author, or ISBN"
+                placeholder={t("Title, author, or ISBN")}
                 autoComplete="off"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
+                  aria-label={t("Clear search")}
                 >
                   <Icon name="close" />
                 </button>
               )}
             </div>
-            {searching && <span role="status">Looking for books…</span>}
+            {searching && <span role="status">{t("Looking for books…")}</span>}
             {searchError && (
               <p role="alert">
-                {searchError}{" "}
+                {t(searchError)}{" "}
                 <button
                   type="button"
                   className="plain-link"
                   onClick={() => setQuery((value) => `${value} `)}
                 >
-                  Try again
+                  {t("Try again")}
                 </button>
               </p>
             )}
@@ -438,13 +444,13 @@ export function ReadingPreferences({
           <div className="taste-picks-heading">
             <h3>
               {query.trim().length >= 2
-                ? "Search results"
-                : "A few to get you started"}
+                ? t("Search results")
+                : t("A few to get you started")}
             </h3>
             <span>
               {chosen.length === 3
-                ? "Your three are set"
-                : "Tap a cover to add it"}
+                ? t("Your three are set")
+                : t("Tap a cover to add it")}
             </span>
           </div>
           <div className="taste-book-grid">
@@ -458,7 +464,7 @@ export function ReadingPreferences({
                   onClick={() => toggle(book)}
                   disabled={!selected && chosen.length === 3}
                   aria-pressed={selected}
-                  aria-label={`${selected ? "Remove" : "Choose"} ${book.title} by ${book.author}`}
+                  aria-label={`${t(selected ? "Remove" : "Choose")} ${book.title} ${t("by")} ${book.author}`}
                 >
                   <span className="taste-cover">
                     <Cover book={book} />
@@ -476,17 +482,19 @@ export function ReadingPreferences({
             !searching &&
             !searchError &&
             !results.length && (
-              <p>No books found. Try a different title or author.</p>
+              <p>{t("No books found. Try a different title or author.")}</p>
             )}
           <details className="taste-genres">
             <summary>
-              Fine-tune with genres{" "}
+              {t("Fine-tune with genres")}{" "}
               <span>
-                {genres.length ? `${genres.length} selected` : "Optional"}
+                {genres.length
+                  ? `${genres.length} ${t("selected")}`
+                  : t("Optional")}
               </span>
             </summary>
             <fieldset className="genre-options" disabled={busy}>
-              <legend>Choose up to five</legend>
+              <legend>{t("Choose up to five")}</legend>
               {readingGenres.map((genre) => (
                 <label key={genre}>
                   <input
@@ -501,7 +509,7 @@ export function ReadingPreferences({
                       )
                     }
                   />
-                  {genre}
+                  {t(genre)}
                 </label>
               ))}
             </fieldset>
@@ -512,10 +520,11 @@ export function ReadingPreferences({
                 <Icon name="sparkles" />
               </span>
               <span>
-                <strong>Find books beyond this shelf</strong>
+                <strong>{t("Find books beyond this shelf")}</strong>
                 <small>
-                  Use your Orbit to suggest real books, then check each one
-                  against book catalogues.
+                  {t(
+                    "Use your Orbit to suggest real books, then check each one against book catalogues.",
+                  )}
                 </small>
               </span>
               <input
@@ -527,17 +536,18 @@ export function ReadingPreferences({
               />
             </label>
             <p>
-              When on, Shelves sends your chosen book titles and authors,
-              genres, ratings and More/Pass choices to Groq. Your name, email
-              and private notes are never sent. Turn this off to remove your
-              saved AI picks.
+              {t(
+                "When on, Shelves sends your chosen book titles and authors, genres, ratings and More/Pass choices to Groq. Your name, email and private notes are never sent. Turn this off to remove your saved AI picks.",
+              )}
             </p>
           </div>
           <div className="taste-footer">
             <p>
               {aiEnabled
-                ? "Your Orbit stays yours. You can turn these suggestions off any time."
-                : "Your choices stay private. You can change them any time."}
+                ? t(
+                    "Your Orbit stays yours. You can turn these suggestions off any time.",
+                  )
+                : t("Your choices stay private. You can change them any time.")}
             </p>
             <div>
               <button
@@ -547,15 +557,15 @@ export function ReadingPreferences({
                 onClick={() => void save()}
               >
                 {busy
-                  ? "Saving…"
+                  ? t("Saving…")
                   : completed
-                    ? "Update my orbit"
-                    : "Show my orbit"}{" "}
+                    ? t("Update my orbit")
+                    : t("Show my orbit")}{" "}
                 <Icon name="arrow" />
               </button>
               {completed && (
                 <a className="outline-btn" href="#discover">
-                  Explore your picks
+                  {t("Explore your picks")}
                 </a>
               )}
               {completed && aiEnabled && (
@@ -565,7 +575,7 @@ export function ReadingPreferences({
                   disabled={busy}
                   onClick={() => void refreshPicks()}
                 >
-                  Check new book picks <Icon name="refresh" />
+                  {t("Check new book picks")} <Icon name="refresh" />
                 </button>
               )}
             </div>

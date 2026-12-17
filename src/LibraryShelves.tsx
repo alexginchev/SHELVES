@@ -1,3 +1,4 @@
+import { reasonText, t, uiLanguage } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import type {
   Book,
@@ -76,7 +77,7 @@ function ShelfBook({
       <a
         className="shelf-book-link"
         href={`#book/${book.id}`}
-        aria-label={`Open ${book.title}`}
+        aria-label={`${t("Open")} ${book.title}`}
         onClick={(event) => {
           if (
             event.button !== 0 ||
@@ -101,16 +102,16 @@ function ShelfBook({
       ) : status === "Currently reading" && page > 0 ? (
         <span
           className="shelf-book-progress"
-          aria-label={`Page ${page}${book.pages ? ` of ${book.pages}` : ""}`}
+          aria-label={`${t("Page")} ${page}${book.pages ? ` ${t("of")} ${book.pages}` : ""}`}
         >
           <span style={{ width: `${progress}%` }} />
           <small>
-            Page {page}
+            {t("Page")} {page}
             {book.pages ? ` of ${book.pages}` : ""}
           </small>
         </span>
       ) : showStatus ? (
-        <small className="shelf-book-state">{status}</small>
+        <small className="shelf-book-state">{t(status)}</small>
       ) : null}
     </article>
   );
@@ -137,7 +138,10 @@ export function LibraryShelf({
       behavior: "smooth",
     });
   return (
-    <section className="library-shelf" aria-label={`${title} shelf`}>
+    <section
+      className="library-shelf"
+      aria-label={uiLanguage() === "bg" ? "Рафт " + title : `${title} shelf`}
+    >
       <div className="library-shelf-heading">
         <h3>
           {title} <span>{records.length}</span>
@@ -145,7 +149,7 @@ export function LibraryShelf({
         <div className="library-shelf-controls">
           {onViewAll ? (
             <button type="button" className="plain-link" onClick={onViewAll}>
-              Full shelf <Icon name="arrowUpRight" />
+              {t("Full shelf")} <Icon name="arrowUpRight" />
             </button>
           ) : null}
           {records.length > 4 ? (
@@ -153,14 +157,22 @@ export function LibraryShelf({
               <button
                 type="button"
                 onClick={() => move(-1)}
-                aria-label={`Scroll ${title} left`}
+                aria-label={
+                  uiLanguage() === "bg"
+                    ? "Превърти наляво " + title
+                    : `Scroll ${title} left`
+                }
               >
                 <Icon name="back" />
               </button>
               <button
                 type="button"
                 onClick={() => move(1)}
-                aria-label={`Scroll ${title} right`}
+                aria-label={
+                  uiLanguage() === "bg"
+                    ? "Превърти надясно " + title
+                    : `Scroll ${title} right`
+                }
               >
                 <Icon name="arrow" />
               </button>
@@ -212,7 +224,7 @@ export function LibraryShelves({
         .map((section) => (
           <LibraryShelf
             key={section.status}
-            title={section.title}
+            title={t(section.title)}
             records={records.filter(
               (record) => record.status === section.status,
             )}
@@ -275,27 +287,27 @@ export function ExploreShelf({
       return true;
     });
   return (
-    <section className="explore-shelf" aria-label="Discover more books">
+    <section className="explore-shelf" aria-label={t("Discover more books")}>
       <div className="library-shelf-heading">
-        <h3>{title}</h3>
+        <h3>{t(title)}</h3>
         <a href="#discover" className="plain-link">
-          Explore books <Icon name="arrowUpRight" />
+          {t("Explore books")} <Icon name="arrowUpRight" />
         </a>
       </div>
       {busy ? (
         <p role="status" className="shelf-loading">
-          Finding books for your next chapter…
+          {t("Finding books for your next chapter…")}
         </p>
       ) : null}
       {error ? (
         <p role="status" className="shelf-loading">
-          {error}{" "}
+          {t(error)}{" "}
           <button
             type="button"
             className="plain-link"
             onClick={() => setRetry((value) => value + 1)}
           >
-            Retry
+            {t("Retry")}
           </button>
         </p>
       ) : null}
@@ -305,7 +317,7 @@ export function ExploreShelf({
             href={`#book/${book.id}`}
             key={book.id}
             className="explore-shelf-book"
-            aria-label={`Open ${book.title}`}
+            aria-label={`${t("Open")} ${book.title}`}
             onClick={(event) => {
               if (
                 event.button !== 0 ||
@@ -323,14 +335,16 @@ export function ExploreShelf({
             <strong>{book.title}</strong>
             <small>{book.author}</small>
             {"reason" in book && typeof book.reason === "string" ? (
-              <em className="explore-shelf-reason">{book.reason}</em>
+              <em className="explore-shelf-reason">
+                {reasonText(book.reason)}
+              </em>
             ) : null}
           </a>
         ))}
       </div>
       {!busy && !error && items.length === 0 && !visible.length ? (
         <p className="shelf-loading">
-          No suitable novels on this page. Try another page.
+          {t("No suitable novels on this page. Try another page.")}
         </p>
       ) : null}
       {!busy && !error && (page > 0 || hasMore) ? (
@@ -341,16 +355,18 @@ export function ExploreShelf({
             disabled={page === 0}
             onClick={() => setPage((value) => value - 1)}
           >
-            Previous
+            {t("Previous")}
           </button>
-          <span>Page {page + 1}</span>
+          <span>
+            {t("Page")} {page + 1}
+          </span>
           <button
             type="button"
             className="outline-btn"
             disabled={!hasMore}
             onClick={() => setPage((value) => value + 1)}
           >
-            More books <Icon name="arrow" />
+            {t("More books")} <Icon name="arrow" />
           </button>
         </div>
       ) : null}

@@ -1,4 +1,5 @@
-import { bookLanguages, languageName } from "../shared/languages";
+import { t, languageName } from "./i18n";
+import { bookLanguages } from "../shared/languages";
 export function LanguageSelect({
   value,
   onChange,
@@ -15,10 +16,10 @@ export function LanguageSelect({
   ].sort((a, b) => languageName(a).localeCompare(languageName(b)));
   return (
     <label>
-      {label}
+      {t(label)}
       <select
         name={name}
-        aria-label={label}
+        aria-label={t(label)}
         {...(onChange
           ? {
               value,
@@ -27,7 +28,7 @@ export function LanguageSelect({
             }
           : { defaultValue: value })}
       >
-        <option value="">All languages</option>
+        <option value="">{t("All languages")}</option>
         {options.map((code) => (
           <option value={code} key={code}>
             {languageName(code)}

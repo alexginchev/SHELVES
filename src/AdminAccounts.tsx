@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { AdminMessages } from "./AdminMessages";
 import { useEffect, useState, useRef } from "react";
 import type { User } from "../shared/types";
@@ -80,23 +81,23 @@ export function AdminAccounts({ user }: { user: User | null }) {
   if (!user?.isAdmin)
     return (
       <section className="view-panel">
-        <h2>Account moderation</h2>
-        <p>Administrator access required.</p>
+        <h2>{t("Account moderation")}</h2>
+        <p>{t("Administrator access required.")}</p>
       </section>
     );
   return (
     <section className="view-panel">
-      <h2>Account moderation</h2>
+      <h2>{t("Account moderation")}</h2>
       <p>
-        A ban signs a reader out and hides their public activity. Restoring
-        access preserves their books and requires a new sign-in. Administrator
-        accounts are protected.
+        {t(
+          "A ban signs a reader out and hides their public activity. Restoring access preserves their books and requires a new sign-in. Administrator accounts are protected.",
+        )}
       </p>
       <a className="plain-link" href="#moderation">
-        Back to reports
+        {t("Back to reports")}
       </a>
       <label>
-        Find a username
+        {t("Find a username")}
         <input
           ref={searchRef}
           type="search"
@@ -116,12 +117,12 @@ export function AdminAccounts({ user }: { user: User | null }) {
             searchRef.current?.focus();
           }}
         >
-          Clear search
+          {t("Clear search")}
         </button>
       ) : null}
       {notice && (
         <p role="status">
-          {notice} <a href="#admin-history">Check email status</a>.
+          {t(notice)} <a href="#admin-history">{t("Check email status")}</a>.
         </p>
       )}
       <ErrorMessage message={error} />
@@ -130,12 +131,12 @@ export function AdminAccounts({ user }: { user: User | null }) {
           className="outline-btn"
           onClick={() => setRevision((x) => x + 1)}
         >
-          Try again
+          {t("Try again")}
         </button>
       ) : null}
-      {!data && !error ? <p role="status">Loading accounts…</p> : null}
+      {!data && !error ? <p role="status">{t("Loading accounts…")}</p> : null}
       {data?.items.length === 0 ? (
-        <p>No accounts match this username.</p>
+        <p>{t("No accounts match this username.")}</p>
       ) : null}
       {data?.items.map((a) => (
         <article className="safety-entry" key={a.id}>
@@ -143,12 +144,16 @@ export function AdminAccounts({ user }: { user: User | null }) {
             <a href={`#reader/${a.id}`}>{a.displayName}</a>
             <p>
               @{a.username} ·{" "}
-              {a.reason ? "Banned" : a.protected ? "Administrator" : "Active"}
+              {a.reason
+                ? t("Banned")
+                : a.protected
+                  ? t("Administrator")
+                  : t("Active")}
             </p>
             {a.reason ? <p className="preserve-lines">{a.reason}</p> : null}
           </div>
           <button className="outline-btn" onClick={() => setSelected(a)}>
-            Review account
+            {t("Review account")}
           </button>
         </article>
       ))}
@@ -159,17 +164,17 @@ export function AdminAccounts({ user }: { user: User | null }) {
             disabled={data.page === 1}
             onClick={() => setPage(data.page - 1)}
           >
-            Previous
+            {t("Previous")}
           </button>
           <span>
-            Page {data.page} of {data.pages}
+            {t("Page")} {data.page} {t("of")} {data.pages}
           </span>
           <button
             className="outline-btn"
             disabled={data.page === data.pages}
             onClick={() => setPage(data.page + 1)}
           >
-            Next
+            {t("Next")}
           </button>
         </div>
       ) : null}
@@ -180,20 +185,28 @@ export function AdminAccounts({ user }: { user: User | null }) {
             if (!busy) setSelected(null);
           }}
         >
-          <h2>Review @{selected.username}</h2>
-          <h3>Action history</h3>
+          <h2>
+            {t("Review @")}
+            {selected.username}
+          </h2>
+          <h3>{t("Action history")}</h3>
           {!history && !actionError ? (
-            <p role="status">Loading history…</p>
+            <p role="status">{t("Loading history…")}</p>
           ) : null}
-          {history?.length === 0 ? <p>No previous account actions.</p> : null}
+          {history?.length === 0 ? (
+            <p>{t("No previous account actions.")}</p>
+          ) : null}
           <div className="moderation-history">
             {history?.map((h, i) => (
               <div className="report-entry" key={i}>
                 <strong>
-                  {h.action === "suspend" ? "Banned" : "Restored"}
+                  {h.action === "suspend" ? t("Banned") : t("Restored")}
                 </strong>
                 <p>
-                  @{h.actorName} · {new Date(h.createdAt).toLocaleString()}
+                  @{h.actorName} ·{" "}
+                  {new Date(h.createdAt).toLocaleString(
+                    uiLanguage() === "bg" ? "bg-BG" : undefined,
+                  )}
                 </p>
                 <p className="preserve-lines">{h.reason}</p>
               </div>
@@ -235,11 +248,15 @@ export function AdminAccounts({ user }: { user: User | null }) {
             >
               <p>
                 {selected.reason
-                  ? "Restore this reader’s ability to sign in and make their activity visible again."
-                  : "Ban this account, revoke its sessions, and hide its public activity until restored. The reason is emailed to the reader."}
+                  ? t(
+                      "Restore this reader’s ability to sign in and make their activity visible again.",
+                    )
+                  : t(
+                      "Ban this account, revoke its sessions, and hide its public activity until restored. The reason is emailed to the reader.",
+                    )}
               </p>
               <label>
-                Reason emailed to the reader
+                {t("Reason emailed to the reader")}
                 <textarea
                   className="resize-none"
                   name="reason"
@@ -257,19 +274,19 @@ export function AdminAccounts({ user }: { user: User | null }) {
                   disabled={busy}
                   onClick={() => setSelected(null)}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button className="primary-btn" disabled={busy || !history}>
                   {busy
-                    ? "Saving…"
+                    ? t("Saving…")
                     : selected.reason
-                      ? "Restore account"
-                      : "Ban account"}
+                      ? t("Restore account")
+                      : t("Ban account")}
                 </button>
               </div>
             </Form>
           ) : (
-            <p>Administrator accounts cannot be suspended here.</p>
+            <p>{t("Administrator accounts cannot be suspended here.")}</p>
           )}
           <AdminMessages kind="account" caseId={selected.id} />
           <ErrorMessage message={actionError} />

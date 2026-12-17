@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { usePagedFeed, FeedMore } from "./PagedFeed";
 import { ReaderControls } from "./SocialSafety";
 import { ProfileIdentity } from "./ProfileIdentity";
@@ -54,20 +55,20 @@ export function ReaderPage({
   if (error)
     return (
       <section className="view-panel">
-        <h2>We could not open this reading corner.</h2>
-        <p role="alert">{error}</p>
+        <h2>{t("We could not open this reading corner.")}</h2>
+        <p role="alert">{t(error)}</p>
         <button className="outline-btn" onClick={() => setRetry(retry + 1)}>
-          Try again
+          {t("Try again")}
         </button>{" "}
         <a className="plain-link" href="#community">
-          Back to reading circle
+          {t("Back to reading circle")}
         </a>
       </section>
     );
   if (!profile)
     return (
       <section className="view-panel" role="status">
-        <h2>Opening this reading corner…</h2>
+        <h2>{t("Opening this reading corner…")}</h2>
       </section>
     );
   const { reader } = profile,
@@ -85,7 +86,7 @@ export function ReaderPage({
               <div className="profile-follow-actions">
                 {reader.id === user?.id ? (
                   <a className="outline-btn" href="#profile">
-                    Edit my profile
+                    {t("Edit my profile")}
                   </a>
                 ) : (
                   <button
@@ -94,17 +95,17 @@ export function ReaderPage({
                     onClick={() => onFollow(reader.following)}
                   >
                     {reader.interactionBlocked
-                      ? "Interactions unavailable"
+                      ? t("Interactions unavailable")
                       : reader.following
-                        ? "Following"
-                        : "Follow reader"}
+                        ? t("Following")
+                        : t("Follow reader")}
                   </button>
                 )}
                 {user && user.id !== reader.id ? (
                   <details className="profile-action-menu">
                     <summary
-                      aria-label="More reader actions"
-                      title="More reader actions"
+                      aria-label={t("More reader actions")}
+                      title={t("More reader actions")}
                     >
                       <Icon name="more" />
                     </summary>
@@ -121,7 +122,7 @@ export function ReaderPage({
       <section className="view-panel profile-wall">
         <div className="feed-heading">
           <h2>
-            {wallOnly ? "Your profile wall" : "From their reading corner"}
+            {wallOnly ? t("Your profile wall") : t("From their reading corner")}
           </h2>
           <div className="feed-filters">
             {[
@@ -134,13 +135,13 @@ export function ReaderPage({
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
         </div>
         <p className="view-intro">
-          Public thoughts and book reviews shared with the circle.
+          {t("Public thoughts and book reviews shared with the circle.")}
         </p>
         <div className="feed-list">
           {posts.map((post) => (
@@ -159,10 +160,12 @@ export function ReaderPage({
           <div className="empty-state">
             <p>
               {reader.activityHidden
-                ? "This reader’s activity is hidden by your reading circle controls."
+                ? t(
+                    "This reader’s activity is hidden by your reading circle controls.",
+                  )
                 : filter === "reviews"
-                  ? "No public reviews here yet."
-                  : "Their first public story is still to come."}
+                  ? t("No public reviews here yet.")
+                  : t("Their first public story is still to come.")}
             </p>
           </div>
         ) : null}

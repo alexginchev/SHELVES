@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import "./auth-recovery.css";
 import { credentialCharacterError } from "../shared/credentials";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -108,14 +109,14 @@ export function Captcha({
       if (widget) window.turnstile?.remove(widget);
     };
   }, [config, action, onToken, size]);
-  if (!config) return <p role="status">Loading security check…</p>;
+  if (!config) return <p role="status">{t("Loading security check…")}</p>;
   if (!config.captchaRequired) return null;
   return (
     <div className="auth-security-check">
       <div ref={node} className="auth-captcha-host" />
       {failed || !config.siteKey ? (
         <p role="alert">
-          Security check unavailable. Close this form and try again.
+          {t("Security check unavailable. Close this form and try again.")}
         </p>
       ) : null}
     </div>
@@ -251,19 +252,19 @@ export function AuthRecovery({
     }
   }
   return (
-    <Dialog title={title} onClose={onClose} className="auth-recovery-dialog">
+    <Dialog title={t(title)} onClose={onClose} className="auth-recovery-dialog">
       <header className="auth-recovery-brand">
         <img
           className="auth-recovery-logo auth-recovery-logo-light"
           src="/branding/shelves-static.svg"
-          alt="Shelves"
+          alt={t("Shelves")}
           width="148"
           height="40"
         />
         <img
           className="auth-recovery-logo auth-recovery-logo-dark"
           src="/branding/shelves-static-dark.svg"
-          alt="Shelves"
+          alt={t("Shelves")}
           width="148"
           height="40"
         />
@@ -276,21 +277,22 @@ export function AuthRecovery({
           <Icon name={done ? "check" : mode === "reset" ? "lock" : "mail"} />
         </div>
         <h2 ref={heading} tabIndex={-1}>
-          {title}
+          {t(title)}
         </h2>
         {sent ? (
           <>
             <p className="auth-recovery-intro" role="status">
-              {message}
+              {t(message)}
             </p>
             {email ? (
               <div className="auth-recovery-address">
-                <span>Email address</span>
+                <span>{t("Email address")}</span>
                 <strong>{email}</strong>
               </div>
             ) : null}
             <p className="auth-recovery-hint">
-              <Icon name="clock" /> Links expire after {expiry} and work once.
+              <Icon name="clock" /> {t("Links expire after")} {t(expiry)}{" "}
+              {t("and work once.")}
             </p>
             <div className="auth-recovery-actions">
               <button
@@ -298,7 +300,7 @@ export function AuthRecovery({
                 className="primary-btn auth-recovery-submit"
                 onClick={onSignIn}
               >
-                <span>Back to sign in</span>
+                <span>{t("Back to sign in")}</span>
                 <Icon name="arrow" />
               </button>
               <div className="auth-recovery-secondary">
@@ -309,15 +311,15 @@ export function AuthRecovery({
                   onClick={() => editEmail()}
                 >
                   {remaining > 0
-                    ? `Resend in ${remaining}s`
-                    : "Send another email"}
+                    ? `${t("Resend in")} ${remaining}${t("s")}`
+                    : t("Send another email")}
                 </button>
                 <button
                   className="plain-link"
                   type="button"
                   onClick={() => editEmail(true)}
                 >
-                  Use a different email
+                  {t("Use a different email")}
                 </button>
               </div>
             </div>
@@ -325,13 +327,13 @@ export function AuthRecovery({
         ) : done ? (
           <>
             <p className="auth-recovery-intro" role="status">
-              {message}
+              {t(message)}
             </p>
             <button
               className="primary-btn auth-recovery-submit"
               onClick={onSignIn}
             >
-              <span>Back to sign in</span>
+              <span>{t("Back to sign in")}</span>
               <Icon name="arrow" />
             </button>
           </>
@@ -339,25 +341,33 @@ export function AuthRecovery({
           <Form className="auth-recovery-form" onSubmit={submit}>
             <p className="auth-recovery-intro">
               {mode === "forgot"
-                ? "Enter the email you use for Shelves. We’ll send you a secure link to choose a new password."
+                ? t(
+                    "Enter the email you use for Shelves. We’ll send you a secure link to choose a new password.",
+                  )
                 : mode === "resend"
-                  ? "One quick confirmation before you settle in. Enter your account email and we’ll send you a fresh verification link."
+                  ? t(
+                      "One quick confirmation before you settle in. Enter your account email and we’ll send you a fresh verification link.",
+                    )
                   : mode === "reset"
-                    ? "Use at least 10 characters. Your books and notes will stay right where you left them."
-                    : "Confirm this email address to finish setting up your account and start exploring Shelves."}
+                    ? t(
+                        "Use at least 10 characters. Your books and notes will stay right where you left them.",
+                      )
+                    : t(
+                        "Confirm this email address to finish setting up your account and start exploring Shelves.",
+                      )}
             </p>
             {message ? (
               <p className="auth-recovery-notice" role="status">
-                {message}
+                {t(message)}
               </p>
             ) : null}
             {emailRequest ? (
               <label>
-                Email address
+                {t("Email address")}
                 <input
                   name="email"
                   disabled={busy}
-                  aria-label="Email"
+                  aria-label={t("Email")}
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -378,7 +388,7 @@ export function AuthRecovery({
             {mode === "reset" ? (
               <>
                 <label>
-                  New password
+                  {t("New password")}
                   <input
                     name="password"
                     disabled={busy}
@@ -391,7 +401,7 @@ export function AuthRecovery({
                   />
                 </label>
                 <label>
-                  Confirm new password
+                  {t("Confirm new password")}
                   <input
                     name="confirmPassword"
                     disabled={busy}
@@ -408,7 +418,7 @@ export function AuthRecovery({
             <p className="auth-recovery-hint">
               <Icon name="clock" />
               {mode === "reset"
-                ? "Updating your password signs out all devices."
+                ? t("Updating your password signs out all devices.")
                 : `This one-use link expires in ${expiry}.`}
             </p>
             {emailRequest ? (
@@ -436,14 +446,14 @@ export function AuthRecovery({
             >
               <span>
                 {busy
-                  ? "Please wait…"
+                  ? t("Please wait…")
                   : mode === "forgot"
-                    ? "Send reset link"
+                    ? t("Send reset link")
                     : mode === "resend"
-                      ? "Send verification email"
+                      ? t("Send verification email")
                       : mode === "reset"
-                        ? "Save new password"
-                        : "Verify email"}
+                        ? t("Save new password")
+                        : t("Verify email")}
               </span>
               <Icon name="arrow" />
             </button>
@@ -456,7 +466,7 @@ export function AuthRecovery({
                   setError("");
                 }}
               >
-                Request a new link
+                {t("Request a new link")}
               </button>
             ) : null}
             <button
@@ -465,14 +475,14 @@ export function AuthRecovery({
               onClick={onSignIn}
               disabled={busy}
             >
-              Back to sign in
+              {t("Back to sign in")}
             </button>
           </Form>
         )}
       </div>
       <footer className="auth-recovery-footer">
         <Icon name="shelves" />
-        <span>Your reading life, all in one place.</span>
+        <span>{t("Your reading life, all in one place.")}</span>
       </footer>
     </Dialog>
   );

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Icon } from "./components";
 import { useEffect, useState } from "react";
 import {
@@ -29,7 +30,7 @@ export function CookieConsent() {
     <aside
       className="cookie-consent"
       role="region"
-      aria-label="Cookie and region choices"
+      aria-label={t("Cookie and region choices")}
     >
       <div className="cookie-art" aria-hidden="true">
         <span />
@@ -37,16 +38,17 @@ export function CookieConsent() {
         <span />
       </div>
       <div className="cookie-consent-copy">
-        <span className="section-kicker">A NOTE FROM SHELVES</span>
-        <h2>A little local color?</h2>
+        <span className="section-kicker">{t("A NOTE FROM SHELVES")}</span>
+        <h2>{t("A little local color?")}</h2>
         <p>
-          We can use your browser’s approximate region to suggest books in a
-          local language. If there are no matches, we show English books. No
-          precise location permission is needed.
+          {t(
+            "We can use your browser’s approximate region to suggest books in a local language. If there are no matches, we show English books. No precise location permission is needed.",
+          )}
         </p>
         <p className="cookie-consent-small">
-          A sign-in cookie keeps accounts working. We do not use advertising or
-          analytics cookies.
+          {t(
+            "A sign-in cookie keeps accounts working. We do not use advertising or analytics cookies.",
+          )}
         </p>
       </div>
       <div className="cookie-consent-actions">
@@ -55,7 +57,7 @@ export function CookieConsent() {
           className="primary-btn"
           onClick={() => choose("region")}
         >
-          Use my region{" "}
+          {t("Use my region")}{" "}
           <span aria-hidden="true">
             <Icon name="arrowUpRight" />
           </span>
@@ -65,9 +67,9 @@ export function CookieConsent() {
           className="outline-btn"
           onClick={() => choose("essential")}
         >
-          English by default
+          {t("English by default")}
         </button>
-        <a href="#cookies">How Shelves uses storage</a>
+        <a href="#cookies">{t("How Shelves uses storage")}</a>
       </div>
     </aside>
   );
@@ -79,13 +81,13 @@ export function CookieChoices() {
       className="cookie-choice-panel"
       aria-labelledby="cookie-choice-heading"
     >
-      <h3 id="cookie-choice-heading">Your region choice</h3>
+      <h3 id="cookie-choice-heading">{t("Your region choice")}</h3>
       <p>
         {choice === "region"
-          ? "Approximate region is on for book recommendations."
+          ? t("Approximate region is on for book recommendations.")
           : choice === "essential"
-            ? "English is the default recommendation language."
-            : "Choose how Shelves picks your default book language."}
+            ? t("English is the default recommendation language.")
+            : t("Choose how Shelves picks your default book language.")}
       </p>
       <div className="cookie-choice-actions">
         <button
@@ -94,7 +96,7 @@ export function CookieChoices() {
           aria-pressed={choice === "region"}
           onClick={() => choose("region")}
         >
-          Use my region
+          {t("Use my region")}
         </button>
         <button
           type="button"
@@ -102,7 +104,7 @@ export function CookieChoices() {
           aria-pressed={choice === "essential"}
           onClick={() => choose("essential")}
         >
-          English by default
+          {t("English by default")}
         </button>
       </div>
     </section>

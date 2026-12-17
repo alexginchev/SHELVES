@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import type { Book, BookList, User } from "../shared/types";
 import { api, json } from "./api";
@@ -101,7 +102,7 @@ export function Lists({
           <div>
             <h2>
               {current?.title ||
-                (id ? "A reader’s collection" : "Book collections")}
+                t(id ? "A reader’s collection" : "Book collections")}
             </h2>
             {current?.description && (
               <p className="view-intro">{current.description}</p>
@@ -113,8 +114,8 @@ export function Lists({
             <a
               className="visual-icon-action"
               href="#lists"
-              aria-label="All book lists"
-              title="All book lists"
+              aria-label={t("All book lists")}
+              title={t("All book lists")}
             >
               <Icon name="back" />
             </a>
@@ -123,7 +124,7 @@ export function Lists({
               className="primary-btn"
               onClick={() => (user ? setEditing("new") : onAuth())}
             >
-              <Icon name="plus" /> Create a list
+              <Icon name="plus" /> {t("Create a list")}
             </button>
           )}
           {!id && user ? (
@@ -133,16 +134,16 @@ export function Lists({
               onClick={() => go(1, !mine)}
             >
               <Icon name={mine ? "community" : "profile"} />
-              {mine ? "Show all lists" : "Show my lists"}
+              {mine ? t("Show all lists") : t("Show my lists")}
             </button>
           ) : null}
           {current ? (
             <span>
               {current.visibility === "private"
-                ? "Private · Only you"
-                : "Public"}{" "}
+                ? t("Private · Only you")
+                : t("Public")}{" "}
               · {current.books.length}{" "}
-              {current.books.length === 1 ? "book" : "books"} ·{" "}
+              {current.books.length === 1 ? t("book") : t("books")} ·{" "}
               {current.displayName}
             </span>
           ) : null}
@@ -150,16 +151,16 @@ export function Lists({
             <>
               <button
                 className="visual-icon-action"
-                aria-label="Edit list"
-                title="Edit list"
+                aria-label={t("Edit list")}
+                title={t("Edit list")}
                 onClick={() => setEditing(current)}
               >
                 <Icon name="journal" />
               </button>
               <button
                 className="visual-icon-action"
-                aria-label="Delete list"
-                title="Delete list"
+                aria-label={t("Delete list")}
+                title={t("Delete list")}
                 onClick={() => setDeleting(true)}
               >
                 <Icon name="trash" />
@@ -169,8 +170,8 @@ export function Lists({
           {current?.visibility === "public" ? (
             <button
               className="visual-icon-action"
-              aria-label="Copy share link"
-              title="Copy share link"
+              aria-label={t("Copy share link")}
+              title={t("Copy share link")}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(location.href);
@@ -186,29 +187,29 @@ export function Lists({
             </button>
           ) : null}
         </div>
-        {notice ? <p role="status">{notice}</p> : null}
+        {notice ? <p role="status">{t(notice)}</p> : null}
         <ErrorMessage message={error} />
         {error && !deleting ? (
           <button
             className="outline-btn"
             onClick={() => setRevision(revision + 1)}
           >
-            Try again
+            {t("Try again")}
           </button>
         ) : null}
         {(id ? loading : browsing.busy) ? (
-          <p role="status">Opening book lists…</p>
+          <p role="status">{t("Opening book lists…")}</p>
         ) : current ? (
           current.books.length ? (
             <ol
               className="list-detail-books"
-              aria-label="Books in this collection"
+              aria-label={t("Books in this collection")}
             >
               {current.books.map((book, index) => (
                 <li key={book.id}>
                   <span
                     className="list-book-number"
-                    aria-label={`Position ${index + 1}`}
+                    aria-label={`${t("Position")} ${index + 1}`}
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
@@ -218,7 +219,9 @@ export function Lists({
             </ol>
           ) : (
             <p className="empty-state">
-              No books yet. This collection is waiting for its first story.
+              {t(
+                "No books yet. This collection is waiting for its first story.",
+              )}
             </p>
           )
         ) : !id ? (
@@ -247,13 +250,15 @@ export function Lists({
                         item.visibility === "private" ? "lock" : "community"
                       }
                     />{" "}
-                    {item.visibility} · {item.books.length} books
+                    {item.visibility} · {item.books.length} {t("books")}
                   </span>
                   <h3>
                     <a href={`#list/${item.id}`}>{item.title}</a>
                   </h3>
                   {item.description ? <p>{item.description}</p> : null}
-                  <small>Collected by {item.displayName}</small>
+                  <small>
+                    {t("Collected by")} {item.displayName}
+                  </small>
                 </div>
               </article>
             ))}
@@ -265,8 +270,8 @@ export function Lists({
                   width="180"
                   height="140"
                 />
-                <h3>Your next collection starts here</h3>
-                <p>Use Create a list to gather your first books.</p>
+                <h3>{t("Your next collection starts here")}</h3>
+                <p>{t("Use Create a list to gather your first books.")}</p>
               </div>
             ) : null}
           </div>
@@ -276,7 +281,7 @@ export function Lists({
             <ErrorMessage message={browsing.error} />
             {browsing.error && (
               <button className="outline-btn" onClick={browsing.retry}>
-                Try again
+                {t("Try again")}
               </button>
             )}
             {browsing.data && (
@@ -311,15 +316,17 @@ export function Lists({
       ) : null}
       {deleting && current ? (
         <Dialog
-          title="Delete this list?"
+          title={t("Delete this list?")}
           onClose={() => {
             if (!busy) setDeleting(false);
           }}
         >
-          <h2>Delete this list?</h2>
+          <h2>{t("Delete this list?")}</h2>
           <p>
-            “{current.title}” will be permanently removed. Books in your
-            personal shelves will stay there.
+            “{current.title}
+            {t(
+              "” will be permanently removed. Books in your personal shelves will stay there.",
+            )}
           </p>
           <ErrorMessage message={error} />
           <div className="list-actions">
@@ -329,14 +336,14 @@ export function Lists({
               disabled={busy}
               onClick={() => setDeleting(false)}
             >
-              Keep list
+              {t("Keep list")}
             </button>
             <button
               className="primary-btn"
               disabled={busy}
               onClick={() => void remove()}
             >
-              {busy ? "Deleting…" : "Delete permanently"}
+              {busy ? t("Deleting…") : t("Delete permanently")}
             </button>
           </div>
         </Dialog>
@@ -368,13 +375,13 @@ export function ListEditor({
       JSON.stringify((list?.books || []).map((b) => b.id));
   return (
     <Dialog
-      title={list ? "Edit book list" : "Create a book list"}
+      title={list ? t("Edit book list") : t("Create a book list")}
       dirty={!busy && dirty}
       onClose={() => {
         if (!busy) onClose();
       }}
     >
-      <h2>{list ? "Edit list" : "Create a list"}</h2>
+      <h2>{list ? t("Edit list") : t("Create a list")}</h2>
       <Form
         onChange={(e) => {
           if (
@@ -412,7 +419,7 @@ export function ListEditor({
       >
         <fieldset disabled={busy} className="list-fields">
           <label>
-            List title
+            {t("List title")}
             <input
               name="title"
               required
@@ -421,7 +428,7 @@ export function ListEditor({
             />
           </label>
           <label>
-            Description
+            {t("Description")}
             <textarea
               className="resize-none"
               name="description"
@@ -431,22 +438,27 @@ export function ListEditor({
             />
           </label>
           <label>
-            Who can see this list?
+            {t("Who can see this list?")}
             <select
               name="visibility"
               defaultValue={list?.visibility || "private"}
             >
-              <option value="private">Private — only me</option>
+              <option value="private">{t("Private — only me")}</option>
               <option value="public">
-                Public — anyone with access to Shelves
+                {t("Public — anyone with access to Shelves")}
               </option>
             </select>
           </label>
-          <p>Public lists are visible to everyone.</p>
-          <h3>Books in order ({books.length}/50)</h3>
+          <p>{t("Public lists are visible to everyone.")}</p>
+          <h3>
+            {t("Books in order (")}
+            {books.length}/50)
+          </h3>
           <SortableBooks books={books} onChange={setBooks} disabled={busy} />
           {!books.length ? (
-            <p>Add books below, or save an empty collection for later.</p>
+            <p>
+              {t("Add books below, or save an empty collection for later.")}
+            </p>
           ) : null}
           <ListBookPicker
             books={books}
@@ -460,7 +472,7 @@ export function ListEditor({
           />
           <ErrorMessage message={error} />
           <button className="primary-btn" type="submit">
-            {busy ? "Saving…" : "Save list"}
+            {busy ? t("Saving…") : t("Save list")}
           </button>
         </fieldset>
       </Form>

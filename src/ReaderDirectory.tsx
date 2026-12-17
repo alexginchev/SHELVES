@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import type { Reader, User } from "../shared/types";
 import { api } from "./api";
@@ -88,22 +89,22 @@ export function ReaderDirectory({
           <Icon name="community" />
         </span>
         <div>
-          <h2>{data?.heading || "Find your reading people"}</h2>
-          <p>Find readers by name or username.</p>
+          <h2>{data?.heading || t("Find your reading people")}</h2>
+          <p>{t("Find readers by name or username.")}</p>
         </div>
       </div>
       <div className="account-actions">
         <a
           href="#community"
           className="visual-icon-action"
-          aria-label="Reading circle"
-          title="Reading circle"
+          aria-label={t("Reading circle")}
+          title={t("Reading circle")}
         >
           <Icon name="back" />
         </a>
         {query.get("scope") && query.get("scope") !== "all" ? (
           <a href="#readers" className="plain-link">
-            All readers
+            {t("All readers")}
           </a>
         ) : null}
       </div>
@@ -124,7 +125,7 @@ export function ReaderDirectory({
         }}
       >
         <label>
-          Find readers
+          {t("Find readers")}
           <input
             type="search"
             name="q"
@@ -135,8 +136,8 @@ export function ReaderDirectory({
         <div className="account-actions">
           <button
             className="visual-icon-action"
-            aria-label="Search readers"
-            title="Search readers"
+            aria-label={t("Search readers")}
+            title={t("Search readers")}
             disabled={loading}
           >
             <Icon name="search" />
@@ -144,8 +145,8 @@ export function ReaderDirectory({
           <button
             type="button"
             className="visual-icon-action"
-            aria-label="Clear reader search"
-            title="Clear reader search"
+            aria-label={t("Clear reader search")}
+            title={t("Clear reader search")}
             disabled={loading}
             onClick={(e) => {
               e.currentTarget.form?.reset();
@@ -166,17 +167,17 @@ export function ReaderDirectory({
           className="outline-btn"
           onClick={() => setRevision(revision + 1)}
         >
-          Try again
+          {t("Try again")}
         </button>
       ) : null}
-      {notice ? <p role="status">{notice}</p> : null}
+      {notice ? <p role="status">{t(notice)}</p> : null}
       {loading ? (
-        <p role="status">Finding readers…</p>
+        <p role="status">{t("Finding readers…")}</p>
       ) : data ? (
         <>
           <p className="search-source">
-            {data.total} {data.total === 1 ? "reader" : "readers"} · Page{" "}
-            {data.page} of {data.pages}
+            {data.total} {data.total === 1 ? t("reader") : t("readers")}{" "}
+            {t("· Page")} {data.page} {t("of")} {data.pages}
           </p>
           {data.items.map((reader) => (
             <div className="person-row community-row" key={reader.id}>
@@ -198,40 +199,40 @@ export function ReaderDirectory({
                   </strong>
                 </a>
                 <small>@{reader.username}</small>
-                <p>{reader.bio || "A new chapter on Shelves."}</p>
+                <p>{reader.bio || t("A new chapter on Shelves.")}</p>
               </div>
               {reader.id === user?.id ? (
-                <span>You</span>
+                <span>{t("You")}</span>
               ) : (
                 <button
                   className={`follow-btn ${reader.following ? "following" : ""}`}
                   disabled={busy}
                   onClick={() => void follow(reader)}
                 >
-                  {reader.following ? "Following" : "Follow"}
+                  {reader.following ? t("Following") : t("Follow")}
                 </button>
               )}
             </div>
           ))}
           {!data.items.length ? (
             <p className="empty-state">
-              No readers found. Try another name or explore all readers.
+              {t("No readers found. Try another name or explore all readers.")}
             </p>
           ) : null}
-          <nav className="account-actions" aria-label="Reader pages">
+          <nav className="account-actions" aria-label={t("Reader pages")}>
             <button
               className="outline-btn"
               disabled={data.page <= 1 || busy}
               onClick={() => page(data.page - 1)}
             >
-              Previous readers
+              {t("Previous readers")}
             </button>
             <button
               className="outline-btn"
               disabled={data.page >= data.pages || busy}
               onClick={() => page(data.page + 1)}
             >
-              Next readers
+              {t("Next readers")}
             </button>
           </nav>
         </>

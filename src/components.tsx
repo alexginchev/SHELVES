@@ -1,3 +1,4 @@
+import { reasonText, t, uiLanguage } from "./i18n";
 import { PublicScore } from "./StarRating";
 import "./icons.css";
 import { api } from "./api";
@@ -210,7 +211,7 @@ export function Avatar({ name, src }: { name: string; src?: string }) {
       className={`avatar avatar-you avatar-tone-${Array.from(name).reduce((sum, c) => sum + c.charCodeAt(0), 0) % 5}`}
       aria-hidden="true"
     >
-      {name[0]?.toUpperCase() || "R"}
+      {name[0]?.toUpperCase() || t("R")}
     </span>
   );
 }
@@ -264,26 +265,29 @@ export function Dialog({
         <button
           className="app-dialog-close"
           onClick={requestClose}
-          aria-label="Close dialog"
+          aria-label={t("Close dialog")}
         >
           <Icon name="close" />
         </button>
       </div>
       {children}
       {confirmClose && (
-        <Dialog title="Discard changes?" onClose={() => setConfirmClose(false)}>
-          <h2>Discard changes?</h2>
-          <p>Your unsaved changes will be lost.</p>
+        <Dialog
+          title={t("Discard changes?")}
+          onClose={() => setConfirmClose(false)}
+        >
+          <h2>{t("Discard changes?")}</h2>
+          <p>{t("Your unsaved changes will be lost.")}</p>
           <div className="list-actions">
             <button
               className="outline-btn"
               autoFocus
               onClick={() => setConfirmClose(false)}
             >
-              Keep editing
+              {t("Keep editing")}
             </button>
             <button className="primary-btn" onClick={onClose}>
-              Discard changes
+              {t("Discard changes")}
             </button>
           </div>
         </Dialog>
@@ -305,7 +309,7 @@ export function Cover({
     <img
       className={small ? "real-cover small-cover" : "real-cover"}
       src={book.cover}
-      alt={`${book.title} cover`}
+      alt={`${book.title} ${t("cover")}`}
       loading="lazy"
       onError={() => setFailed(true)}
     />
@@ -327,7 +331,7 @@ export function PaperCover({
       className={`${small ? "mini-cover" : "large-cover"} paper-cover color-${book.color} ${hidden ? "cover-hidden" : ""}`}
       aria-hidden="true"
     >
-      <span className="cover-small">A SHELVES PICK</span>
+      <span className="cover-small">{t("A SHELVES PICK")}</span>
       <strong title={book.title}>{book.title.toUpperCase()}</strong>
       <span className="cover-flower">
         <Icon name="flower" />
@@ -366,17 +370,17 @@ export function BookCard({
           event.preventDefault();
           onOpen(book);
         }}
-        aria-label={`Open ${book.title}`}
+        aria-label={`${t("Open")} ${book.title}`}
       >
         <Cover book={book} />
         <h3>{book.title}</h3>
       </a>
       <p>{book.author}</p>
       <PublicScore score={book.publicScore} />
-      <span className="tag tag-sage">{book.genre}</span>
+      <span className="tag tag-sage">{t(book.genre)}</span>
       {reason ? (
         <p className="recommendation-reason">
-          <Icon name="sparkles" /> {reason}
+          <Icon name="sparkles" /> {reasonText(reason)}
         </p>
       ) : null}
       {onFeedback ? (
@@ -401,25 +405,25 @@ export function RecommendationActions({
   return (
     <div
       className="recommendation-actions"
-      aria-label={`Tune picks like ${book.title}`}
+      aria-label={`${t("Tune picks like")} ${book.title}`}
     >
       <button
         type="button"
         disabled={disabled}
         onClick={() => onFeedback(book, "more")}
-        aria-label={`More like ${book.title}`}
-        title={`More like ${book.title}`}
+        aria-label={`${t("More like")} ${book.title}`}
+        title={`${t("More like")} ${book.title}`}
       >
-        <Icon name="sparkles" /> <span>More</span>
+        <Icon name="sparkles" /> <span>{t("More")}</span>
       </button>
       <button
         type="button"
         disabled={disabled}
         onClick={() => onFeedback(book, "less")}
-        aria-label={`Not for me: ${book.title}`}
-        title={`Not for me: ${book.title}`}
+        aria-label={`${t("Not for me:")} ${book.title}`}
+        title={`${t("Not for me:")} ${book.title}`}
       >
-        <Icon name="close" /> <span>Pass</span>
+        <Icon name="close" /> <span>{t("Pass")}</span>
       </button>
     </div>
   );
@@ -441,6 +445,14 @@ export function PostCard({
   onEdit?: (p: Post) => void;
   compact?: boolean;
 }) {
+  const intent = useRef<boolean | null>(null);
+  const [pulse, setPulse] = useState<"like" | "unlike" | undefined>();
+  useEffect(() => {
+    if (intent.current === post.liked) {
+      setPulse(post.liked ? "like" : "unlike");
+      intent.current = null;
+    }
+  }, [post.liked]);
   const [comments, setComments] = useState(post.comments);
   const [nextComments, setNextComments] = useState(post.commentsCursor),
     [commentCount, setCommentCount] = useState(
@@ -524,10 +536,10 @@ export function PostCard({
       ))}
       <ErrorMessage message={commentsError} />
       {commentsBusy ? (
-        <p role="status">Loading older notes…</p>
+        <p role="status">{t("Loading older notes…")}</p>
       ) : nextComments ? (
         <button className="outline-btn" onClick={() => void olderComments()}>
-          {commentsError ? "Try again" : "Load older notes"}
+          {commentsError ? t("Try again") : t("Load older notes")}
         </button>
       ) : null}
     </>
@@ -541,8 +553,8 @@ export function PostCard({
         commentCount > 0 ? (
           <details className="post-conversation">
             <summary>
-              {commentCount} {commentCount === 1 ? "note" : "notes"} in this
-              conversation
+              {commentCount} {commentCount === 1 ? t("note") : t("notes")}{" "}
+              {t("in this conversation")}
             </summary>
             {conversation}
           </details>
@@ -557,7 +569,7 @@ export function PostCard({
       {compact && post.feedReason ? (
         <p className="post-feed-reason">
           <Icon name="sparkles" />
-          {post.feedReason}
+          {t(post.feedReason)}
         </p>
       ) : null}
       <div className="post-head">
@@ -576,25 +588,28 @@ export function PostCard({
             </strong>
           </a>
           <small>
-            @{post.username} · {new Date(post.createdAt).toLocaleDateString()}
+            @{post.username} ·{" "}
+            {new Date(post.createdAt).toLocaleDateString(
+              uiLanguage() === "bg" ? "bg-BG" : undefined,
+            )}
           </small>
         </div>
-        <span className="tag tag-sage">{post.kind}</span>
+        <span className="tag tag-sage">{t(post.kind)}</span>
       </div>
       {post.rating > 0 ? (
         <p
           className="review-rating"
-          aria-label={`${post.rating} out of 5 stars`}
+          aria-label={`${post.rating} ${t("out of 5 stars")}`}
         >
           <RatingStars rating={post.rating} />{" "}
           <span>
-            {post.rating}/5{post.editedAt ? " · edited" : ""}
+            {post.rating}/5{post.editedAt ? t(" · edited") : ""}
           </span>
         </p>
       ) : null}
       {post.containsSpoilers ? (
         <details className="spoiler-review">
-          <summary>Contains spoilers — reveal review and notes</summary>
+          <summary>{t("Contains spoilers — reveal review and notes")}</summary>
           {content}
         </details>
       ) : (
@@ -602,7 +617,7 @@ export function PostCard({
       )}
       {post.bookTitle ? (
         <div className={`post-book-chip ${compact ? "post-book-preview" : ""}`}>
-          {compact ? null : <>Reading alongside: </>}
+          {compact ? null : <>{t("Reading alongside:")} </>}
           {post.bookId ? (
             <a href={`#book/${post.bookId}`}>
               {compact && post.bookCover ? (
@@ -632,26 +647,46 @@ export function PostCard({
       <div className="post-actions">
         <button
           className={`like-btn ${post.liked ? "liked" : ""}`}
-          onClick={() => onLike(post)}
+          data-pulse={pulse}
+          onClick={() => {
+            if (
+              user &&
+              !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            )
+              intent.current = !post.liked;
+            onLike(post);
+          }}
+          onAnimationEnd={(event) => {
+            if (
+              event.animationName === "heart-pop" ||
+              event.animationName === "heart-release"
+            )
+              setPulse(undefined);
+          }}
           aria-pressed={post.liked}
           aria-label={
             compact
-              ? `${post.liked ? "Remove appreciation" : "Appreciate post"} (${post.likes})`
+              ? `${t(post.liked ? "Remove appreciation" : "Appreciate post")} (${post.likes})`
               : undefined
           }
-          title={compact ? "Appreciate post" : undefined}
+          title={t(post.liked ? "Remove appreciation" : "Appreciate post")}
         >
-          <Icon name="heart" />
-          <b>{post.likes}</b> {compact ? null : "appreciations"}
+          <span className="like-mark" aria-hidden="true">
+            <Icon name="heart" />
+            <i />
+          </span>
+          <b>{post.likes}</b> {compact ? null : t("appreciations")}
         </button>
         <button
           className="comment-btn"
           onClick={() => onComment(post)}
-          aria-label={compact ? `Add a note (${commentCount})` : undefined}
-          title={compact ? "Add a note" : undefined}
+          aria-label={
+            compact ? `${t("Add a note")} (${commentCount})` : undefined
+          }
+          title={compact ? t("Add a note") : undefined}
         >
           {compact ? <Icon name="comment" /> : null}
-          {commentCount} {compact ? null : "notes"}
+          {commentCount} {compact ? null : t("notes")}
         </button>
         {user && user.id !== post.userId ? (
           <ReportButton kind="post" targetId={post.id} compact={compact} />
@@ -660,11 +695,11 @@ export function PostCard({
           <>
             {post.kind === "review" && post.bookId && onEdit ? (
               <button className="edit-review" onClick={() => onEdit(post)}>
-                Edit review
+                {t("Edit review")}
               </button>
             ) : null}
             <button className="delete-post" onClick={() => onDelete(post)}>
-              Delete post
+              {t("Delete post")}
             </button>
           </>
         ) : null}
@@ -675,7 +710,7 @@ export function PostCard({
 export function ErrorMessage({ message }: { message: string }) {
   return message ? (
     <p className="form-error" role="alert">
-      {message}
+      {t(message)}
     </p>
   ) : null;
 }
@@ -719,7 +754,18 @@ export function Form({
           e.preventDefault();
           invalid.setAttribute("aria-invalid", "true");
           invalid.setAttribute("aria-describedby", errorId);
-          setMessage(invalid.validationMessage);
+          setMessage(
+            uiLanguage() === "bg"
+              ? invalid.validity.valueMissing
+                ? "Попълни това поле."
+                : invalid.type === "email"
+                  ? "Въведи валиден имейл адрес."
+                  : invalid.validity.rangeOverflow ||
+                      invalid.validity.rangeUnderflow
+                    ? "Стойността е извън допустимите граници."
+                    : "Провери въведената стойност."
+              : invalid.validationMessage,
+          );
           invalid.focus();
           invalid.scrollIntoView({ block: "center" });
         } else {
@@ -730,7 +776,7 @@ export function Form({
     >
       {message ? (
         <p id={errorId} className="form-error" role="alert">
-          {message}
+          {t(message)}
         </p>
       ) : null}
       {children}

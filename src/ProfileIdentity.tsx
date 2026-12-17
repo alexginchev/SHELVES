@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { ReaderName } from "./ShelvesBadge";
 import { useRef, useState, type ReactNode } from "react";
 import type { User, Reader } from "../shared/types";
@@ -96,7 +97,9 @@ export function ProfileIdentity({
           <button
             type="button"
             className="profile-image-open profile-banner-open"
-            aria-label={bannerSrc ? "View banner full screen" : "Add banner"}
+            aria-label={
+              bannerSrc ? t("View banner full screen") : t("Add banner")
+            }
             disabled={!bannerSrc && !!busy}
             onClick={() => (bannerSrc ? setViewer("banner") : choose("banner"))}
           >
@@ -107,7 +110,7 @@ export function ProfileIdentity({
             )}
             <span className="profile-banner-hint">
               <Icon name={bannerSrc ? "expand" : "camera"} />
-              {bannerSrc ? "View banner" : "Add banner"}
+              {bannerSrc ? t("View banner") : t("Add banner")}
             </span>
           </button>
         ) : (
@@ -120,8 +123,8 @@ export function ProfileIdentity({
                 <button
                   type="button"
                   className="profile-banner-remove"
-                  aria-label="Remove banner"
-                  title="Remove banner"
+                  aria-label={t("Remove banner")}
+                  title={t("Remove banner")}
                   disabled={!!busy}
                   onClick={() => {
                     setError("");
@@ -134,13 +137,15 @@ export function ProfileIdentity({
               <button
                 type="button"
                 className="profile-banner-edit"
-                aria-label={bannerSrc ? "Change banner" : "Add banner image"}
-                title={bannerSrc ? "Change banner" : "Add banner"}
+                aria-label={
+                  bannerSrc ? t("Change banner") : t("Add banner image")
+                }
+                title={bannerSrc ? t("Change banner") : t("Add banner")}
                 disabled={!!busy}
                 onClick={() => choose("banner")}
               >
                 <Icon name="camera" />{" "}
-                <span>{bannerSrc ? "Change" : "Add"}</span>
+                <span>{bannerSrc ? t("Change") : t("Add")}</span>
               </button>
             </div>
             <input
@@ -148,7 +153,7 @@ export function ProfileIdentity({
               className="profile-image-file"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              aria-label="Upload new banner"
+              aria-label={t("Upload new banner")}
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file) void change("banner", file);
@@ -166,8 +171,8 @@ export function ProfileIdentity({
               className="profile-image-open profile-avatar-open"
               aria-label={
                 avatarSrc
-                  ? "View profile picture full screen"
-                  : "Add profile picture"
+                  ? t("View profile picture full screen")
+                  : t("Add profile picture")
               }
               disabled={!avatarSrc && !!busy}
               onClick={() =>
@@ -188,8 +193,8 @@ export function ProfileIdentity({
                 <button
                   type="button"
                   className="profile-avatar-remove"
-                  aria-label="Remove profile picture"
-                  title="Remove profile picture"
+                  aria-label={t("Remove profile picture")}
+                  title={t("Remove profile picture")}
                   disabled={!!busy}
                   onClick={() => {
                     setError("");
@@ -204,11 +209,13 @@ export function ProfileIdentity({
                 className="profile-avatar-edit"
                 aria-label={
                   avatarSrc
-                    ? "Change profile picture"
-                    : "Add profile picture image"
+                    ? t("Change profile picture")
+                    : t("Add profile picture image")
                 }
                 title={
-                  avatarSrc ? "Change profile picture" : "Add profile picture"
+                  avatarSrc
+                    ? t("Change profile picture")
+                    : t("Add profile picture")
                 }
                 disabled={!!busy}
                 onClick={() => choose("avatar")}
@@ -220,7 +227,7 @@ export function ProfileIdentity({
                 className="profile-image-file"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                aria-label="Upload new profile picture"
+                aria-label={t("Upload new profile picture")}
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (file) void change("avatar", file);
@@ -239,7 +246,7 @@ export function ProfileIdentity({
           </div>
           {reader.isAdmin ? (
             <span className="rounded-full border border-solid border-line bg-paper px-3 py-1 text-xs font-medium text-muted">
-              Shelves team
+              {t("Shelves team")}
             </span>
           ) : null}
         </div>
@@ -254,24 +261,26 @@ export function ProfileIdentity({
               className="plain-link"
               href={`#readers?scope=followers&reader=${reader.id}`}
             >
-              <b>{followers}</b> followers
+              <b>{followers}</b> {t("followers")}
             </a>
             <a
               className="plain-link"
               href={`#readers?scope=following&reader=${reader.id}`}
             >
-              <b>{following}</b> following
+              <b>{following}</b> {t("following")}
             </a>
           </div>
           {actions}
         </div>
-        {busy ? <p role="status">Updating image…</p> : null}
+        {busy ? <p role="status">{t("Updating image…")}</p> : null}
         {!removeKind ? <ErrorMessage message={error} /> : null}
-        {notice ? <p role="status">{notice}</p> : null}
+        {notice ? <p role="status">{t(notice)}</p> : null}
       </div>
       {viewer && (viewer === "avatar" ? avatarSrc : bannerSrc) ? (
         <Dialog
-          title={viewer === "avatar" ? "Profile picture" : "Profile banner"}
+          title={
+            viewer === "avatar" ? t("Profile picture") : t("Profile banner")
+          }
           className="profile-photo-dialog"
           onClose={() => setViewer(null)}
         >
@@ -282,25 +291,27 @@ export function ProfileIdentity({
           <div className="profile-photo-caption">
             <span>
               {reader.displayName} ·{" "}
-              {viewer === "avatar" ? "Profile picture" : "Banner"}
+              {viewer === "avatar" ? t("Profile picture") : t("Banner")}
             </span>
           </div>
         </Dialog>
       ) : null}
       {removeKind ? (
         <Dialog
-          title={`Remove ${removeKind === "avatar" ? "profile picture" : "banner"}?`}
+          title={`${t("Remove")} ${t(removeKind === "avatar" ? "profile picture" : "banner")}?`}
           onClose={() => {
             setRemoveKind(null);
             setError("");
           }}
         >
           <h2>
-            Remove {removeKind === "avatar" ? "profile picture" : "banner"}?
+            {t("Remove")}{" "}
+            {removeKind === "avatar" ? t("profile picture") : t("banner")}?
           </h2>
           <p>
-            The image will disappear from your profile. You can add another one
-            later.
+            {t(
+              "The image will disappear from your profile. You can add another one later.",
+            )}
           </p>
           <ErrorMessage message={error} />
           <div className="profile-remove-actions">
@@ -313,7 +324,7 @@ export function ProfileIdentity({
                 setError("");
               }}
             >
-              Keep image
+              {t("Keep image")}
             </button>
             <button
               type="button"
@@ -321,7 +332,7 @@ export function ProfileIdentity({
               disabled={!!busy}
               onClick={() => void remove()}
             >
-              <Icon name="trash" /> Remove image
+              <Icon name="trash" /> {t("Remove image")}
             </button>
           </div>
         </Dialog>
@@ -337,33 +348,38 @@ export function ProfileManagement({ user }: { user: User }) {
     >
       <div className="settings-section-heading">
         <Icon name="community" />
-        <h2 id="profile-management-title">Community controls</h2>
+        <h2 id="profile-management-title">{t("Community controls")}</h2>
       </div>
       <p className="view-intro">
-        Manage the readers and conversations in your space.
+        {t("Manage the readers and conversations in your space.")}
       </p>
-      <nav className="profile-management-links" aria-label="Profile management">
+      <nav
+        className="profile-management-links"
+        aria-label={t("Profile management")}
+      >
         <a href="#safety">
           <Icon name="shield" />
           <strong>
-            Muted and blocked readers{" "}
+            {t("Muted and blocked readers")}{" "}
             <span aria-hidden="true">
               <Icon name="arrowUpRight" />
             </span>
           </strong>
-          <span>Review your list and unmute or unblock accounts.</span>
+          <span>{t("Review your list and unmute or unblock accounts.")}</span>
         </a>
         {user.isAdmin ? (
           <a href="#admin">
             <Icon name="chart" />
             <strong>
-              Admin dashboard{" "}
+              {t("Admin dashboard")}{" "}
               <span aria-hidden="true">
                 <Icon name="arrowUpRight" />
               </span>
             </strong>
             <span>
-              Review reports, support requests, accounts and community content.
+              {t(
+                "Review reports, support requests, accounts and community content.",
+              )}
             </span>
           </a>
         ) : null}

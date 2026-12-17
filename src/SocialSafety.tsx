@@ -1,3 +1,4 @@
+import { reasonText, t, uiLanguage } from "./i18n";
 import { AdminMessages } from "./AdminMessages";
 import { useEffect, useState } from "react";
 import type { User } from "../shared/types";
@@ -22,31 +23,32 @@ export function ReportButton({
     <>
       <button
         className="plain-link"
-        aria-label={`Report ${label}`}
-        title={compact ? `Report ${label}` : undefined}
+        aria-label={t("Report " + label)}
+        title={compact ? t("Report " + label) : undefined}
         onClick={() => {
           setError("");
           setOpen(true);
         }}
       >
-        {compact ? <Icon name="flag" /> : `Report ${label}`}
+        {compact ? <Icon name="flag" /> : t("Report " + label)}
       </button>
       {open ? (
         <Dialog
-          title={sent ? "Report received" : "Report " + label}
+          title={sent ? t("Report received") : t("Report " + label)}
           onClose={() => {
             if (!busy) setOpen(false);
           }}
         >
-          <h2>{sent ? "Report received" : "Report " + label}</h2>
+          <h2>{sent ? t("Report received") : t("Report " + label)}</h2>
           {sent ? (
             <>
               <p role="status">
-                Your report was sent to the Shelves administrators. Your
-                identity is not shared with the reported reader.
+                {t(
+                  "Your report was sent to the Shelves administrators. Your identity is not shared with the reported reader.",
+                )}
               </p>
               <button className="outline-btn" onClick={() => setOpen(false)}>
-                Close
+                {t("Close")}
               </button>
             </>
           ) : (
@@ -79,12 +81,13 @@ export function ReportButton({
               }}
             >
               <p>
-                Tell us what needs review. Reporting does not automatically
-                remove content.
+                {t(
+                  "Tell us what needs review. Reporting does not automatically remove content.",
+                )}
               </p>
               <label>
-                Reason
-                <select name="reason" aria-label="Reason" disabled={busy}>
+                {t("Reason")}
+                <select name="reason" aria-label={t("Reason")} disabled={busy}>
                   {[
                     "Spam",
                     "Harassment",
@@ -92,12 +95,14 @@ export function ReportButton({
                     "Inappropriate content",
                     "Other",
                   ].map((r) => (
-                    <option key={r}>{r}</option>
+                    <option value={r} key={r}>
+                      {t(r)}
+                    </option>
                   ))}
                 </select>
               </label>
               <label>
-                Additional details (optional)
+                {t("Additional details (optional)")}
                 <textarea
                   className="resize-none"
                   name="details"
@@ -108,7 +113,7 @@ export function ReportButton({
               </label>
               <ErrorMessage message={error} />
               <button className="primary-btn" disabled={busy}>
-                {busy ? "Sending…" : "Send report"}
+                {busy ? t("Sending…") : t("Send report")}
               </button>
             </Form>
           )}
@@ -173,7 +178,7 @@ export function ReaderControls({ targetId }: { targetId: string }) {
           disabled={busy || !items}
           onClick={() => void save("mute", !!muted)}
         >
-          {muted ? "Unmute reader" : "Mute reader"}
+          {muted ? t("Unmute reader") : t("Mute reader")}
         </button>
         <button
           className="plain-link"
@@ -182,16 +187,16 @@ export function ReaderControls({ targetId }: { targetId: string }) {
             blocked ? void save("block", true) : setConfirm(true)
           }
         >
-          {blocked ? "Unblock reader" : "Block reader"}
+          {blocked ? t("Unblock reader") : t("Block reader")}
         </button>
         <ReportButton kind="reader" targetId={targetId} />
       </div>
       <p>
         {blocked
-          ? "You blocked this reader. Unblocking will not restore follows."
+          ? t("You blocked this reader. Unblocking will not restore follows.")
           : muted
-            ? "This reader’s activity is hidden for you."
-            : "Mute to hide activity, or block to stop direct interactions."}
+            ? t("This reader’s activity is hidden for you.")
+            : t("Mute to hide activity, or block to stop direct interactions.")}
       </p>
       <ErrorMessage message={error} />
       {error && !items ? (
@@ -199,21 +204,21 @@ export function ReaderControls({ targetId }: { targetId: string }) {
           className="plain-link"
           onClick={() => setRevision((x) => x + 1)}
         >
-          Try again
+          {t("Try again")}
         </button>
       ) : null}
       {confirm ? (
         <Dialog
-          title="Block this reader?"
+          title={t("Block this reader?")}
           onClose={() => {
             if (!busy) setConfirm(false);
           }}
         >
-          <h2>Block this reader?</h2>
+          <h2>{t("Block this reader?")}</h2>
           <p>
-            This removes follows in both directions and prevents likes,
-            comments, and new follows between your accounts. Public content can
-            still be seen when signed out.
+            {t(
+              "This removes follows in both directions and prevents likes, comments, and new follows between your accounts. Public content can still be seen when signed out.",
+            )}
           </p>
           <div className="safety-actions">
             <button
@@ -221,14 +226,14 @@ export function ReaderControls({ targetId }: { targetId: string }) {
               disabled={busy}
               onClick={() => setConfirm(false)}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               className="primary-btn"
               disabled={busy}
               onClick={() => void save("block", false)}
             >
-              Block reader
+              {t("Block reader")}
             </button>
           </div>
           <ErrorMessage message={error} />
@@ -258,13 +263,14 @@ export function SafetySettings({ user }: { user: User | null }) {
   }, [user?.id, revision]);
   return (
     <section className="view-panel">
-      <h2>Your reading circle controls</h2>
+      <h2>{t("Your reading circle controls")}</h2>
       <p>
-        Manage readers you have muted or blocked. Unblocking does not restore
-        follows.
+        {t(
+          "Manage readers you have muted or blocked. Unblocking does not restore follows.",
+        )}
       </p>
       {!user ? (
-        <p>Sign in to manage your controls.</p>
+        <p>{t("Sign in to manage your controls.")}</p>
       ) : (
         <>
           <ErrorMessage message={error} />
@@ -273,16 +279,17 @@ export function SafetySettings({ user }: { user: User | null }) {
               className="outline-btn"
               onClick={() => setRevision((x) => x + 1)}
             >
-              Try again
+              {t("Try again")}
             </button>
           ) : null}
           {!items && !error ? (
-            <p role="status">Loading reader controls…</p>
+            <p role="status">{t("Loading reader controls…")}</p>
           ) : null}
           {items?.length === 0 ? (
             <div className="empty-state">
-              No muted or blocked readers. Open a reader’s profile to manage
-              interactions.
+              {t(
+                "No muted or blocked readers. Open a reader’s profile to manage interactions.",
+              )}
             </div>
           ) : null}
           {items?.map((r) => (
@@ -290,7 +297,8 @@ export function SafetySettings({ user }: { user: User | null }) {
               <div>
                 <a href={`#reader/${r.id}`}>{r.displayName}</a>
                 <p>
-                  @{r.username} · {r.kind === "block" ? "Blocked" : "Muted"}
+                  @{r.username} ·{" "}
+                  {r.kind === "block" ? t("Blocked") : t("Muted")}
                 </p>
               </div>
               <button
@@ -316,7 +324,7 @@ export function SafetySettings({ user }: { user: User | null }) {
                   }
                 }}
               >
-                {r.kind === "block" ? "Unblock" : "Unmute"}
+                {r.kind === "block" ? t("Unblock") : t("Unmute")}
               </button>
             </div>
           ))}
@@ -374,38 +382,40 @@ export function AdminReports({ user }: { user: User | null }) {
   }, [user?.id, user?.isAdmin, status, page, revision]);
   return (
     <section className="view-panel">
-      <h2>Community reports</h2>
+      <h2>{t("Community reports")}</h2>
       {notice && (
         <p role="status">
-          {notice} <a href="#admin-history">Check email status</a>.
+          {t(notice)} <a href="#admin-history">{t("Check email status")}</a>.
         </p>
       )}
       {!user?.isAdmin ? (
-        <p>Administrator access is required.</p>
+        <p>{t("Administrator access is required.")}</p>
       ) : (
         <>
           <p>
-            Review reports privately. Remove posts or comments only after
-            reviewing the content. Use account moderation to suspend or restore
-            a reader’s access.
+            {t(
+              "Review reports privately. Remove posts or comments only after reviewing the content. Use account moderation to suspend or restore a reader’s access.",
+            )}
           </p>
           <a className="outline-btn" href="#moderation-accounts">
-            Account moderation
+            {t("Account moderation")}
           </a>
           <label>
-            Report status
+            {t("Report status")}
             <select
-              aria-label="Report status"
+              aria-label={t("Report status")}
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value);
                 setPage(1);
               }}
             >
-              <option value="open">Open</option>
-              <option value="dismissed">Dismissed</option>
-              <option value="removed">Removed</option>
-              <option value="resolved">Resolved</option>
+              <option value="open">
+                {uiLanguage() === "bg" ? "Отворен" : "Open"}
+              </option>
+              <option value="dismissed">{t("Dismissed")}</option>
+              <option value="removed">{t("Removed")}</option>
+              <option value="resolved">{t("Resolved")}</option>
             </select>
           </label>
           <ErrorMessage message={error} />
@@ -414,32 +424,39 @@ export function AdminReports({ user }: { user: User | null }) {
               className="outline-btn"
               onClick={() => setRevision((x) => x + 1)}
             >
-              Try again
+              {t("Try again")}
             </button>
           ) : null}
-          {!data && !error ? <p role="status">Loading reports…</p> : null}
+          {!data && !error ? (
+            <p role="status">{t("Loading reports…")}</p>
+          ) : null}
           {data?.items.length === 0 ? (
-            <p className="empty-state">No {status} reports.</p>
+            <p className="empty-state">
+              {t("No")} {t(status)} {t("reports.")}
+            </p>
           ) : null}
           {data?.items.map((r) => (
             <article className="report-entry" key={r.id}>
               <h3>
-                {r.reason} ·{" "}
-                {r.kind === "list_comment" ? "list comment" : r.kind}
+                {reasonText(r.reason)} ·{" "}
+                {r.kind === "list_comment" ? t("list comment") : r.kind}
               </h3>
               <p>
-                Reported by @{r.reporter} ·{" "}
-                {new Date(r.createdAt).toLocaleString()}
+                {t("Reported by @")}
+                {r.reporter} ·{" "}
+                {new Date(r.createdAt).toLocaleString(
+                  uiLanguage() === "bg" ? "bg-BG" : undefined,
+                )}
               </p>
               {r.targetUsername && (
                 <p>
-                  Reported account:{" "}
+                  {t("Reported account:")}{" "}
                   <a href={`#reader/${r.targetUserId}`}>@{r.targetUsername}</a>{" "}
                   ·{" "}
                   <a
                     href={`#moderation-accounts?username=${encodeURIComponent(r.targetUsername)}`}
                   >
-                    Review account
+                    {t("Review account")}
                   </a>
                 </p>
               )}
@@ -447,7 +464,7 @@ export function AdminReports({ user }: { user: User | null }) {
               {r.details ? <p className="preserve-lines">{r.details}</p> : null}
               {r.status !== "open" && (
                 <details>
-                  <summary>Decision & email history</summary>
+                  <summary>{t("Decision & email history")}</summary>
                   <AdminMessages kind="report" caseId={r.id} />
                 </details>
               )}
@@ -457,7 +474,7 @@ export function AdminReports({ user }: { user: User | null }) {
                     className="plain-link"
                     href={`#${r.kind === "reader" ? "reader" : "post"}/${r.targetId}`}
                   >
-                    View {r.kind}
+                    {t("View")} {r.kind}
                   </a>
                 ) : null}
                 {r.status === "open" ? (
@@ -469,7 +486,7 @@ export function AdminReports({ user }: { user: User | null }) {
                         setAction({ report: r, action: "resolve" });
                       }}
                     >
-                      Resolve report
+                      {t("Resolve report")}
                     </button>
                     <button
                       className="outline-btn"
@@ -478,7 +495,7 @@ export function AdminReports({ user }: { user: User | null }) {
                         setAction({ report: r, action: "dismiss" })
                       )}
                     >
-                      Dismiss report
+                      {t("Dismiss report")}
                     </button>
                     {r.kind !== "reader" ? (
                       <button
@@ -488,8 +505,8 @@ export function AdminReports({ user }: { user: User | null }) {
                           setAction({ report: r, action: "remove" })
                         )}
                       >
-                        Remove{" "}
-                        {r.kind === "list_comment" ? "list comment" : r.kind}
+                        {t("Remove")}{" "}
+                        {r.kind === "list_comment" ? t("list comment") : r.kind}
                       </button>
                     ) : null}
                   </>
@@ -504,17 +521,17 @@ export function AdminReports({ user }: { user: User | null }) {
                 disabled={data.page === 1}
                 onClick={() => setPage(data.page - 1)}
               >
-                Previous
+                {t("Previous")}
               </button>
               <span>
-                Page {data.page} of {data.pages}
+                {t("Page")} {data.page} {t("of")} {data.pages}
               </span>
               <button
                 className="outline-btn"
                 disabled={data.page === data.pages}
                 onClick={() => setPage(data.page + 1)}
               >
-                Next
+                {t("Next")}
               </button>
             </div>
           ) : null}
@@ -522,10 +539,10 @@ export function AdminReports({ user }: { user: User | null }) {
             <Dialog
               title={
                 action.action === "remove"
-                  ? "Remove reported content?"
+                  ? t("Remove reported content?")
                   : action.action === "resolve"
-                    ? "Resolve this report?"
-                    : "Dismiss this report?"
+                    ? t("Resolve this report?")
+                    : t("Dismiss this report?")
               }
               onClose={() => {
                 if (!busy) setAction(null);
@@ -533,10 +550,10 @@ export function AdminReports({ user }: { user: User | null }) {
             >
               <h2>
                 {action.action === "remove"
-                  ? "Remove reported content?"
+                  ? t("Remove reported content?")
                   : action.action === "resolve"
-                    ? "Resolve this report?"
-                    : "Dismiss this report?"}
+                    ? t("Resolve this report?")
+                    : t("Dismiss this report?")}
               </h2>
               <p>
                 {action.action === "remove"
@@ -546,11 +563,13 @@ export function AdminReports({ user }: { user: User | null }) {
                       : action.report.kind) +
                     ". Removing a post also removes its comments and likes."
                   : action.action === "resolve"
-                    ? "Record the outcome of your review. Use account moderation first if a ban is needed; resolving this report does not change account access."
-                    : "This closes the report without removing content."}
+                    ? t(
+                        "Record the outcome of your review. Use account moderation first if a ban is needed; resolving this report does not change account access.",
+                      )
+                    : t("This closes the report without removing content.")}
               </p>
               <label>
-                Decision emailed to the reporter
+                {t("Decision emailed to the reporter")}
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -561,8 +580,9 @@ export function AdminReports({ user }: { user: User | null }) {
                 />
               </label>
               <p>
-                Explain the outcome without sharing private account details.
-                Removed content's author receives a separate removal notice.
+                {t(
+                  "Explain the outcome without sharing private account details. Removed content's author receives a separate removal notice.",
+                )}
               </p>
               <div className="safety-actions">
                 <button
@@ -570,7 +590,7 @@ export function AdminReports({ user }: { user: User | null }) {
                   disabled={busy}
                   onClick={() => setAction(null)}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   className="primary-btn"
@@ -599,10 +619,10 @@ export function AdminReports({ user }: { user: User | null }) {
                   }}
                 >
                   {action.action === "remove"
-                    ? "Remove content"
+                    ? t("Remove content")
                     : action.action === "resolve"
-                      ? "Resolve report"
-                      : "Dismiss report"}
+                      ? t("Resolve report")
+                      : t("Dismiss report")}
                 </button>
               </div>
               <ErrorMessage message={error} />

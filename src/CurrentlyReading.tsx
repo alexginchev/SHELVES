@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Icon } from "./components";
 import { useState } from "react";
 import type { Reading } from "../shared/types";
@@ -15,13 +16,15 @@ export function CurrentlyReading({
   return (
     <section className="view-panel current-reading">
       <div className="collection-heading">
-        <h2>Currently reading</h2>
+        <h2>{t("Currently reading")}</h2>
         <a className="plain-link" href="#shelves">
-          Open my shelves <Icon name="arrowUpRight" />
+          {t("Open my shelves")} <Icon name="arrowUpRight" />
         </a>
       </div>
       <p className="reading-privacy">
-        Your place in each book. Progress stays private unless you share it.
+        {t(
+          "Your place in each book. Progress stays private unless you share it.",
+        )}
       </p>
       {books.length ? (
         books.map((record) => (
@@ -33,12 +36,12 @@ export function CurrentlyReading({
               </a>
               <p>{record.book.author}</p>
               <p>
-                Page {record.page}
+                {t("Page")} {record.page}
                 {record.book.pages ? ` of ${record.book.pages}` : ""}
               </p>
               {record.book.pages ? (
                 <progress
-                  aria-label={`Progress in ${record.book.title}`}
+                  aria-label={`${t("Progress in")} ${record.book.title}`}
                   value={record.page}
                   max={record.book.pages}
                 />
@@ -47,23 +50,25 @@ export function CurrentlyReading({
                 className="outline-btn"
                 onClick={() => setSelected(record)}
               >
-                Update progress
+                {t("Update progress")}
               </button>
             </div>
           </div>
         ))
       ) : (
         <div className="reading-start">
-          <h3>What are you reading?</h3>
+          <h3>{t("What are you reading?")}</h3>
           <p>
-            Open a book and choose Currently reading to track your place here.
+            {t(
+              "Open a book and choose Currently reading to track your place here.",
+            )}
           </p>
           <div className="account-actions">
             <a className="primary-btn" href="#discover">
-              Find a book
+              {t("Find a book")}
             </a>
             <a className="plain-link" href="#shelves">
-              Choose from my shelves
+              {t("Choose from my shelves")}
             </a>
           </div>
         </div>
@@ -92,12 +97,12 @@ function ProgressDialog({
     [share, setShare] = useState(false);
   return (
     <Dialog
-      title="Update reading progress"
+      title={t("Update reading progress")}
       onClose={() => {
         if (!busy) onClose();
       }}
     >
-      <h2>Another page turned.</h2>
+      <h2>{t("Another page turned.")}</h2>
       <p>{record.book.title}</p>
       <Form
         noValidate
@@ -128,7 +133,7 @@ function ProgressDialog({
         }}
       >
         <label>
-          Current page
+          {t("Current page")}
           <input
             type="number"
             name="page"
@@ -144,19 +149,19 @@ function ProgressDialog({
             checked={share}
             onChange={(e) => setShare(e.target.checked)}
           />
-          Share this update on my wall
+          {t("Share this update on my wall")}
         </label>
         {share ? (
           <label>
-            Add a public note (optional)
+            {t("Add a public note (optional)")}
             <textarea className="resize-none" name="note" maxLength={600} />
           </label>
         ) : (
-          <p className="local-note">Only you can see this update.</p>
+          <p className="local-note">{t("Only you can see this update.")}</p>
         )}
         <ErrorMessage message={error} />
         <button className="primary-btn" disabled={busy}>
-          {busy ? "Saving…" : "Save progress"}
+          {busy ? t("Saving…") : t("Save progress")}
         </button>
       </Form>
     </Dialog>

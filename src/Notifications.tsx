@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { Icon } from "./components";
 import { useCursorPages } from "./useCursorPages";
 import { ActivityMore } from "./PagedFeed";
@@ -85,24 +86,24 @@ export function Notifications({
             >
               <strong>{item.displayName}</strong>{" "}
               {item.kind === "follow"
-                ? "started following you."
+                ? t("started following you.")
                 : item.kind === "like"
-                  ? "appreciated your post."
-                  : "left a note on your post."}
+                  ? t("appreciated your post.")
+                  : t("left a note on your post.")}
             </a>
             <small>
               {new Date(
                 item.createdAt.includes("T")
                   ? item.createdAt
                   : item.createdAt.replace(" ", "T") + "Z",
-              ).toLocaleString(undefined, {
+              ).toLocaleString(uiLanguage() === "bg" ? "bg-BG" : undefined, {
                 month: "short",
                 day: "numeric",
                 year: "numeric",
                 hour: "numeric",
                 minute: "2-digit",
               })}
-              {item.readAt ? "" : " · Unread"}
+              {item.readAt ? "" : t(" · Unread")}
             </small>
           </div>
           {!closePreview && !item.readAt ? (
@@ -111,7 +112,7 @@ export function Notifications({
               disabled={busy || inbox.busy}
               onClick={() => void read(item)}
             >
-              Mark read
+              {t("Mark read")}
             </button>
           ) : null}
         </article>
@@ -121,10 +122,10 @@ export function Notifications({
   const switcher = (
     <div className="activity-toggle">
       <button aria-pressed={!friends} onClick={() => setFriends(false)}>
-        Notifications
+        {t("Notifications")}
       </button>
       <button aria-pressed={friends} onClick={() => setFriends(true)}>
-        Friends’ posts
+        {t("Friends’ posts")}
       </button>
     </div>
   );
@@ -142,7 +143,7 @@ export function Notifications({
         <ErrorMessage message={error || inbox.error} />
         {inbox.error ? (
           <button className="plain-link" onClick={() => setRetry((r) => r + 1)}>
-            Try again
+            {t("Try again")}
           </button>
         ) : null}
         {items.length ? (
@@ -150,19 +151,22 @@ export function Notifications({
         ) : !inbox.error ? (
           <p role="status">
             {inbox.busy
-              ? "Loading activity…"
-              : "No activity yet. New followers, notes and appreciations will appear here."}
+              ? t("Loading activity…")
+              : t(
+                  "No activity yet. New followers, notes and appreciations will appear here.",
+                )}
           </p>
         ) : null}
       </div>
     );
   return (
     <section className="view-panel">
-      <span className="section-kicker">FROM YOUR READING CIRCLE</span>
-      <h2>A little bookish activity.</h2>
+      <span className="section-kicker">{t("FROM YOUR READING CIRCLE")}</span>
+      <h2>{t("A little bookish activity.")}</h2>
       <p className="view-intro">
-        New follows, appreciations, and notes on your public posts. Only you can
-        see this inbox.
+        {t(
+          "New follows, appreciations, and notes on your public posts. Only you can see this inbox.",
+        )}
       </p>
       {switcher}
       <div className="notification-tools">
@@ -178,7 +182,7 @@ export function Notifications({
                 setUnreadOnly(value);
               }}
             >
-              {value ? "Unread" : "All activity"}
+              {value ? t("Unread") : t("All activity")}
             </button>
           ))}
         </div>
@@ -189,7 +193,7 @@ export function Notifications({
             setRetry(retry + 1);
           }}
         >
-          Refresh activity
+          {t("Refresh activity")}
         </button>
         {inbox?.unread ? (
           <button
@@ -197,7 +201,7 @@ export function Notifications({
             disabled={busy || inbox.busy}
             onClick={() => void read()}
           >
-            Mark all as read
+            {t("Mark all as read")}
           </button>
         ) : null}
       </div>
@@ -205,31 +209,34 @@ export function Notifications({
       {
         <>
           <p className="search-source">
-            {inbox.unread} unread · {inbox.items.length}{" "}
-            {inbox.items.length === 1 ? "notification" : "notifications"} loaded
+            {inbox.unread} {t("unread ·")} {inbox.items.length}{" "}
+            {inbox.items.length === 1 ? t("notification") : t("notifications")}{" "}
+            {t("loaded")}
           </p>
           {list}
           <ActivityMore
             activity={inbox}
             moreLabel="Load older notifications"
-            loadingLabel="Loading notifications…"
-            endLabel="You’ve reached the end of this activity."
+            loadingLabel={t("Loading notifications…")}
+            endLabel={t("You’ve reached the end of this activity.")}
             disabled={busy}
           />
           {!items.length && !inbox.busy && !inbox.error ? (
             <div className="empty-state">
               <h3>
                 {unreadOnly
-                  ? "You are all caught up."
-                  : "Your next conversation starts here."}
+                  ? t("You are all caught up.")
+                  : t("Your next conversation starts here.")}
               </h3>
               <p>
                 {unreadOnly
-                  ? "There are no unread notifications."
-                  : "New activity on your posts and new followers will appear here."}
+                  ? t("There are no unread notifications.")
+                  : t(
+                      "New activity on your posts and new followers will appear here.",
+                    )}
               </p>
               <a className="outline-btn" href="#community">
-                Visit your reading circle
+                {t("Visit your reading circle")}
               </a>
             </div>
           ) : null}
@@ -283,20 +290,22 @@ export function PostPage({
     <>
       <section className="view-panel">
         <a className="plain-link" href="#notifications">
-          <Icon name="back" /> Notifications
+          <Icon name="back" /> {t("Notifications")}
         </a>
-        <h2>A conversation worth keeping.</h2>
+        <h2>{t("A conversation worth keeping.")}</h2>
         {error ? (
           <>
             <ErrorMessage message={error} />
             <button className="outline-btn" onClick={() => setRetry(retry + 1)}>
-              Retry post
+              {t("Retry post")}
             </button>
           </>
         ) : !post ? (
-          <p role="status">Opening this conversation…</p>
+          <p role="status">{t("Opening this conversation…")}</p>
         ) : (
-          <p className="view-intro">Public notes from your reading circle.</p>
+          <p className="view-intro">
+            {t("Public notes from your reading circle.")}
+          </p>
         )}
       </section>
       {post && !error ? (
@@ -336,39 +345,39 @@ function FriendPosts({
           <span>
             <strong>{p.displayName}</strong>{" "}
             {p.kind === "review"
-              ? "reviewed"
+              ? t("reviewed")
               : p.kind === "progress"
-                ? "shared progress on"
+                ? t("shared progress on")
                 : p.kind === "quote"
-                  ? "shared a quote"
-                  : "posted a thought"}{" "}
+                  ? t("shared a quote")
+                  : t("posted a thought")}{" "}
             {p.bookTitle || ""}
             <small>
               {new Date(
                 p.createdAt.includes("T")
                   ? p.createdAt
                   : p.createdAt.replace(" ", "T") + "Z",
-              ).toLocaleDateString()}
+              ).toLocaleDateString(uiLanguage() === "bg" ? "bg-BG" : undefined)}
             </small>
           </span>
         </a>
       ))}
       {!activity.busy && !activity.error && !activity.items.length ? (
         <p>
-          Public posts from readers you follow will appear here.{" "}
+          {t("Public posts from readers you follow will appear here.")}{" "}
           <a href="#readers" onClick={close}>
-            Find readers
+            {t("Find readers")}
           </a>
         </p>
       ) : null}
       {close && !activity.error ? (
-        <>{activity.busy ? <p role="status">Loading posts…</p> : null}</>
+        <>{activity.busy ? <p role="status">{t("Loading posts…")}</p> : null}</>
       ) : (
         <ActivityMore
           activity={activity}
           moreLabel="Older posts"
-          loadingLabel="Loading posts…"
-          endLabel="You’re up to date."
+          loadingLabel={t("Loading posts…")}
+          endLabel={t("You’re up to date.")}
         />
       )}
     </div>

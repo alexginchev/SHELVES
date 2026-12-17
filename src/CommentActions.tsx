@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import type { Comment } from "../shared/types";
 import { api, json } from "./api";
@@ -42,7 +43,7 @@ export function CommentActions({
             setAction("edit");
           }}
         >
-          Edit comment
+          {t("Edit comment")}
         </button>
         <button
           className="plain-link"
@@ -51,17 +52,19 @@ export function CommentActions({
             setAction("delete");
           }}
         >
-          Delete comment
+          {t("Delete comment")}
         </button>
       </div>
       {action ? (
         <Dialog
-          title={action === "edit" ? "Edit comment" : "Delete comment?"}
+          title={action === "edit" ? t("Edit comment") : t("Delete comment?")}
           onClose={() => {
             if (!busy) setAction(null);
           }}
         >
-          <h2>{action === "edit" ? "Edit comment" : "Delete comment?"}</h2>
+          <h2>
+            {action === "edit" ? t("Edit comment") : t("Delete comment?")}
+          </h2>
           {action === "edit" ? (
             <Form
               noValidate
@@ -73,7 +76,7 @@ export function CommentActions({
               }}
             >
               <label>
-                Your comment
+                {t("Your comment")}
                 <textarea
                   className="resize-none"
                   name="body"
@@ -85,13 +88,15 @@ export function CommentActions({
               </label>
               <ErrorMessage message={error} />
               <button className="primary-btn" disabled={busy}>
-                {busy ? "Saving…" : "Save comment"}
+                {busy ? t("Saving…") : t("Save comment")}
               </button>
             </Form>
           ) : (
             <>
               <p>
-                This permanently removes your comment from the conversation.
+                {t(
+                  "This permanently removes your comment from the conversation.",
+                )}
               </p>
               <div className="safety-actions">
                 <button
@@ -99,14 +104,14 @@ export function CommentActions({
                   disabled={busy}
                   onClick={() => setAction(null)}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   className="primary-btn"
                   disabled={busy}
                   onClick={() => void save()}
                 >
-                  Delete comment
+                  {t("Delete comment")}
                 </button>
               </div>
               <ErrorMessage message={error} />

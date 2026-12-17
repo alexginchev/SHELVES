@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import {
   editorialGenres,
@@ -10,6 +11,15 @@ import { BookCard, Cover, ErrorMessage, Icon } from "./components";
 import type { Book } from "../shared/types";
 import "./monthly-editions.css";
 
+function monthText(month: string) {
+  return uiLanguage() === "en"
+    ? editionLabel(month)
+    : new Date(month + "-01T12:00Z").toLocaleDateString("bg-BG", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+}
 export function MonthlyEditions({
   onBook,
   variant = "article",
@@ -102,7 +112,7 @@ export function MonthlyEditions({
         onClick={() => setRevision((n) => n + 1)}
         disabled={busy}
       >
-        {busy ? "Trying again…" : "Try again"}
+        {busy ? t("Trying again…") : t("Try again")}
       </button>
     </div>
   ) : null;
@@ -125,30 +135,32 @@ export function MonthlyEditions({
         aria-busy={busy}
       >
         <header className="monthly-rail-masthead">
-          <span>SHELVES / MONTHLY</span>
+          <span>{t("SHELVES / MONTHLY")}</span>
           <span>
             {data
               ? new Date(`${data.month}-01T12:00:00Z`).toLocaleDateString(
-                  "en",
+                  uiLanguage() === "bg" ? "bg-BG" : "en",
                   { month: "short", year: "numeric", timeZone: "UTC" },
                 )
-              : "THE NEXT ISSUE"}
+              : t("THE NEXT ISSUE")}
           </span>
         </header>
         <div className="monthly-rail-heading">
           <h2 id="monthly-rail-title" tabIndex={-1}>
-            The reading
+            {t("The reading")}
             <br />
-            edit<span>.</span>
+            {t("edit")}
+            <span>.</span>
           </h2>
           <p>
-            Good books.
-            <br />A fresh perspective.
+            {t("Good books.")}
+            <br />
+            {t("A fresh perspective.")}
           </p>
         </div>
         {busy && !data && (
           <p className="monthly-rail-status" role="status">
-            Opening this month’s editions…
+            {t("Opening this month’s editions…")}
           </p>
         )}
         {retry}
@@ -172,11 +184,11 @@ export function MonthlyEditions({
               const content = (
                 <span className="monthly-rail-genre-heading">
                   <span className="monthly-rail-genre-copy">
-                    <strong>{genre.name}</strong>
+                    <strong>{t(genre.name)}</strong>
                     <small>
                       {item
-                        ? `${item.bookCount ?? item.books.length} books · ${editionLabel(item.month)}`
-                        : "First edition coming soon"}
+                        ? `${item.bookCount ?? item.books.length} ${t("books")} · ${monthText(item.month)}`
+                        : t("First edition coming soon")}
                     </small>
                   </span>
                   {item ? (
@@ -195,7 +207,7 @@ export function MonthlyEditions({
                   data-genre={genre.id}
                   data-preview-active={previewGenre === genre.id || undefined}
                   href={`#home?edition=${genre.id}&month=${item.month}`}
-                  aria-label={`Read ${genre.name}: ${item.title}`}
+                  aria-label={`${t("Read")} ${t(genre.name)}: ${item.title}`}
                   onPointerEnter={(event) => {
                     if (
                       event.pointerType === "mouse" ||
@@ -231,8 +243,8 @@ export function MonthlyEditions({
                         <div className="monthly-rail-feature-copy">
                           <h3>{item.title}</h3>
                           <span className="monthly-rail-feature-foot">
-                            {item.bookCount ?? item.books.length} books to
-                            explore
+                            {item.bookCount ?? item.books.length}{" "}
+                            {t("books to explore")}
                           </span>
                         </div>
                       </div>
@@ -253,12 +265,12 @@ export function MonthlyEditions({
         )}
         <footer className="monthly-rail-footer">
           <span className="monthly-rail-colophon" aria-hidden="true">
-            S.
+            {t("S.")}
           </span>
           <p>
-            A new month. A new shelf.
+            {t("A new month. A new shelf.")}
             <br />
-            <span>20–30 books in every genre edit.</span>
+            <span>{t("20–30 books in every genre edit.")}</span>
           </p>
         </footer>
       </section>
@@ -274,40 +286,44 @@ export function MonthlyEditions({
       <header className="monthly-edit-heading">
         <div>
           <p className="monthly-edit-eyebrow">
-            THE SHELVES MONTHLY /{" "}
+            {t("THE SHELVES MONTHLY /")}{" "}
             {editorialGenres.find((g) => g.id === selected)?.name ||
-              "READING EDITIONS"}
+              t("READING EDITIONS")}
           </p>
           <h2 id="monthly-edit-title" ref={heading} tabIndex={-1}>
-            {edition ? edition.title : "Opening the reading edit"}
+            {edition ? edition.title : t("Opening the reading edit")}
           </h2>
         </div>
         {data && (
           <span className="monthly-edit-date">
-            {editionLabel(edition?.month || data.month)}
+            {monthText(edition?.month || data.month)}
           </span>
         )}
       </header>
       <p className="monthly-edit-intro">
         {edition
           ? edition.introduction
-          : "A monthly reading edit: the books gathering attention, one genre at a time."}
+          : t(
+              "A monthly reading edit: the books gathering attention, one genre at a time.",
+            )}
       </p>
-      {busy && !data && <p role="status">Opening the monthly editions…</p>}
+      {busy && !data && (
+        <p role="status">{t("Opening the monthly editions…")}</p>
+      )}
       {retry}
       {edition ? (
         <>
           <a className="monthly-edit-back" href="#home">
-            <Icon name="back" /> All genre editions
+            <Icon name="back" /> {t("All genre editions")}
           </a>
           <div className="monthly-edit-byline">
-            A Shelves reading edit · {edition.books.length} books · Refreshed
-            monthly
+            {t("A Shelves reading edit ·")} {edition.books.length}{" "}
+            {t("books · Refreshed monthly")}
           </div>
           {edition.month !== editionMonth() && (
             <p className="monthly-edit-archive" role="status">
-              From {editionLabel(edition.month)}. The new edition has not been
-              published yet.
+              {t("From")} {monthText(edition.month)}
+              {t(". The new edition has not been published yet.")}
             </p>
           )}
           <div className="monthly-edit-article">
@@ -317,7 +333,7 @@ export function MonthlyEditions({
           </div>
           <ol
             className="monthly-edit-books"
-            aria-label={`${edition.books.length} ${editorialGenres.find((g) => g.id === edition.genre)?.name} books`}
+            aria-label={`${edition.books.length} ${t(editorialGenres.find((g) => g.id === edition.genre)?.name || "")} ${t("books")}`}
           >
             {edition.books.map(({ book, reason, sourceUrl }) => (
               <li key={book.id}>
@@ -328,21 +344,26 @@ export function MonthlyEditions({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Why it’s in this edition <Icon name="arrowUpRight" />
+                  {t("Why it’s in this edition")} <Icon name="arrowUpRight" />
                 </a>
               </li>
             ))}
           </ol>
           <details className="monthly-edit-sources">
-            <summary>Sources & research notes</summary>
+            <summary>{t("Sources & research notes")}</summary>
             <p>
-              Selections reflect interest in the linked reporting. Each source
-              supplies its own dates and market.
+              {t(
+                "Selections reflect interest in the linked reporting. Each source supplies its own dates and market.",
+              )}
             </p>
             <p>
-              Book details are checked against the catalogue, and selections
-              link to dated reporting. Reading notes are AI-assisted. Published{" "}
-              {new Date(edition.publishedAt).toLocaleDateString("en")}.
+              {t(
+                "Book details are checked against the catalogue, and selections link to dated reporting. Reading notes are AI-assisted. Published",
+              )}{" "}
+              {new Date(edition.publishedAt).toLocaleDateString(
+                uiLanguage() === "bg" ? "bg-BG" : "en",
+              )}
+              .
             </p>
             <ul>
               {edition.sources.map((source) => (
@@ -362,8 +383,9 @@ export function MonthlyEditions({
         </>
       ) : data && !busy && !error ? (
         <p role="status">
-          That edition is not available yet. Choose a published genre from the
-          reading edit.
+          {t(
+            "That edition is not available yet. Choose a published genre from the reading edit.",
+          )}
         </p>
       ) : null}
     </section>

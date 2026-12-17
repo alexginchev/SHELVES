@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { ReportButton } from "./SocialSafety";
 import { useEffect, useRef, useState } from "react";
 import type { BookList, User } from "../shared/types";
@@ -53,12 +54,16 @@ export function ListDiscussion({
   }, [list.id, list.visibility, user?.id, page, revision]);
   return (
     <section className="view-panel list-discussion">
-      <span className="section-kicker">BETWEEN READERS</span>
-      <h2>Talk about this collection.</h2>
+      <span className="section-kicker">{t("BETWEEN READERS")}</span>
+      <h2>{t("Talk about this collection.")}</h2>
       <p>
         {list.visibility === "public"
-          ? "Share a recommendation or ask about a book. Comments are public; please avoid spoilers."
-          : "This list is private. Earlier comments are visible only to you. Publish the list to reopen the conversation."}
+          ? t(
+              "Share a recommendation or ask about a book. Comments are public; please avoid spoilers.",
+            )
+          : t(
+              "This list is private. Earlier comments are visible only to you. Publish the list to reopen the conversation.",
+            )}
       </p>
       {list.visibility === "public" ? (
         user ? (
@@ -97,7 +102,7 @@ export function ListDiscussion({
             }}
           >
             <label>
-              Your comment
+              {t("Your comment")}
               <textarea
                 className="resize-none"
                 required
@@ -108,12 +113,12 @@ export function ListDiscussion({
               />
             </label>
             <button className="primary-btn" disabled={busy || loading}>
-              {busy ? "Adding…" : "Add comment"}
+              {busy ? t("Adding…") : t("Add comment")}
             </button>
           </Form>
         ) : (
           <button className="outline-btn" onClick={onAuth}>
-            Sign in to comment
+            {t("Sign in to comment")}
           </button>
         )
       ) : null}
@@ -123,17 +128,17 @@ export function ListDiscussion({
           className="outline-btn"
           onClick={() => setRevision((r) => r + 1)}
         >
-          Refresh conversation
+          {t("Refresh conversation")}
         </button>
       ) : null}
-      {notice ? <p role="status">{notice}</p> : null}
+      {notice ? <p role="status">{t(notice)}</p> : null}
       {loading ? (
-        <p role="status">Loading conversation…</p>
+        <p role="status">{t("Loading conversation…")}</p>
       ) : data ? (
         <>
           <p className="discussion-count">
-            {data.total} {data.total === 1 ? "comment" : "comments"} · Newest
-            first
+            {data.total} {data.total === 1 ? t("comment") : t("comments")}{" "}
+            {t("· Newest first")}
           </p>
           {data.items.length ? (
             <div className="discussion-comments">
@@ -148,7 +153,9 @@ export function ListDiscussion({
                       {comment.displayName}
                     </a>
                     <time dateTime={comment.createdAt}>
-                      {new Date(comment.createdAt).toLocaleDateString()}
+                      {new Date(comment.createdAt).toLocaleDateString(
+                        uiLanguage() === "bg" ? "bg-BG" : undefined,
+                      )}
                     </time>
                   </div>
                   <p className="discussion-body">{comment.body}</p>
@@ -165,7 +172,7 @@ export function ListDiscussion({
                         setDeleting(comment);
                       }}
                     >
-                      Delete comment
+                      {t("Delete comment")}
                     </button>
                   ) : null}
                 </article>
@@ -173,40 +180,43 @@ export function ListDiscussion({
             </div>
           ) : (
             <p className="empty-state">
-              No comments yet. Start the conversation with a book
-              recommendation.
+              {t(
+                "No comments yet. Start the conversation with a book recommendation.",
+              )}
             </p>
           )}
-          <nav className="account-actions" aria-label="Conversation pages">
+          <nav className="account-actions" aria-label={t("Conversation pages")}>
             <button
               className="outline-btn"
               disabled={busy || data.page <= 1}
               onClick={() => setPage(data.page - 1)}
             >
-              Newer comments
+              {t("Newer comments")}
             </button>
             <span>
-              Page {data.page} of {data.pages}
+              {t("Page")} {data.page} {t("of")} {data.pages}
             </span>
             <button
               className="outline-btn"
               disabled={busy || data.page >= data.pages}
               onClick={() => setPage(data.page + 1)}
             >
-              Older comments
+              {t("Older comments")}
             </button>
           </nav>
         </>
       ) : null}
       {deleting ? (
         <Dialog
-          title="Delete comment"
+          title={t("Delete comment")}
           onClose={() => {
             if (!busy) setDeleting(null);
           }}
         >
-          <h2>Delete this comment?</h2>
-          <p>This permanently removes the comment from the collection.</p>
+          <h2>{t("Delete this comment?")}</h2>
+          <p>
+            {t("This permanently removes the comment from the collection.")}
+          </p>
           <ErrorMessage message={deleteError} />
           <div className="account-actions">
             <button
@@ -215,7 +225,7 @@ export function ListDiscussion({
               disabled={busy}
               onClick={() => setDeleting(null)}
             >
-              Keep comment
+              {t("Keep comment")}
             </button>
             <button
               className="primary-btn"
@@ -244,7 +254,7 @@ export function ListDiscussion({
                 }
               }}
             >
-              {busy ? "Deleting…" : "Delete permanently"}
+              {busy ? t("Deleting…") : t("Delete permanently")}
             </button>
           </div>
         </Dialog>

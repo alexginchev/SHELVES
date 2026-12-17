@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { useEffect, useState } from "react";
 import type { Reading } from "../shared/types";
 import { api } from "./api";
@@ -30,10 +31,10 @@ export function ReadingWeek({
   if (failed)
     return (
       <button className="plain-link" onClick={() => setRetry((r) => r + 1)}>
-        Retry weekly summary
+        {t("Retry weekly summary")}
       </button>
     );
-  if (!data) return <p role="status">Loading your week…</p>;
+  if (!data) return <p role="status">{t("Loading your week…")}</p>;
   const pages = data.week.reduce((n, d) => n + d.pages, 0),
     finished = data.week.reduce((n, d) => n + d.finished, 0);
   const peak = Math.max(1, ...data.week.map((d) => d.pages));
@@ -44,17 +45,23 @@ export function ReadingWeek({
     ["A shelf of ten", total, 10, "books finished"],
   ];
   return (
-    <section className="reading-week" aria-label="Private weekly summary">
+    <section className="reading-week" aria-label={t("Private weekly summary")}>
       <div className="week-heading">
         <div>
-          <span className="section-kicker">LAST SEVEN DAYS · UTC</span>
-          <h3>Your week in books</h3>
+          <span className="section-kicker">{t("LAST SEVEN DAYS · UTC")}</span>
+          <h3>{t("Your week in books")}</h3>
         </div>
-        <strong>{data.streak}-day streak</strong>
+        <strong>
+          {data.streak}
+          {uiLanguage() === "bg" && data.streak === 1
+            ? " ден"
+            : t("-day streak")}
+        </strong>
       </div>
       <p>
-        {pages} pages logged · {finished} {finished === 1 ? "book" : "books"}{" "}
-        finished
+        {pages} {t("pages logged ·")} {finished}{" "}
+        {finished === 1 ? t("book") : t("books")}{" "}
+        {uiLanguage() === "bg" && finished === 1 ? "прочетена" : t("finished")}
       </p>
       <div className="week-plot">
         {data.week.map((d) => (
@@ -69,29 +76,33 @@ export function ReadingWeek({
               />
             </div>
             <span>
-              {new Date(d.day + "T12:00Z").toLocaleDateString("en", {
-                weekday: "short",
-                timeZone: "UTC",
-              })}
+              {new Date(d.day + "T12:00Z").toLocaleDateString(
+                uiLanguage() === "bg" ? "bg-BG" : "en",
+                {
+                  weekday: "short",
+                  timeZone: "UTC",
+                },
+              )}
             </span>
           </div>
         ))}
       </div>
       <small>
-        Log pages or finish a book to keep your streak. Progress starts with
-        your first update after this release.
+        {t(
+          "Log pages or finish a book to keep your streak. Progress starts with your first update after this release.",
+        )}
       </small>
-      <h4>Achievements</h4>
+      <h4>{t("Achievements")}</h4>
       <ul>
         {achievements.map(([name, n, target, unit]) => (
           <li key={name} className={n >= target ? "earned" : ""}>
             <Icon name={n >= target ? "check" : "star"} />
             <span>
-              {name}
+              {t(name)}
               <small>
                 {n >= target
-                  ? "Earned"
-                  : Math.min(n, target) + " / " + target + " " + unit}
+                  ? t("Earned")
+                  : Math.min(n, target) + " / " + target + " " + t(unit)}
               </small>
             </span>
           </li>

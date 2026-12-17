@@ -1,3 +1,4 @@
+import { t, uiLanguage } from "./i18n";
 import { useEffect, useState } from "react";
 import type { AdminUsage } from "../shared/admin-usage";
 import { api } from "./api";
@@ -10,13 +11,17 @@ const series = [
   ["reviews", "Reviews"],
   ["readingUpdates", "Reading updates"],
 ] as const;
-const number = (value: number) => value.toLocaleString();
+const number = (value: number) =>
+  value.toLocaleString(uiLanguage() === "bg" ? "bg-BG" : undefined);
 const dateLabel = (value: string) =>
-  new Date(value + "T00:00:00Z").toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+  new Date(value + "T00:00:00Z").toLocaleDateString(
+    uiLanguage() === "bg" ? "bg-BG" : undefined,
+    {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    },
+  );
 
 export function AdminUsagePanel({ revision }: { revision: number }) {
   const [days, setDays] = useState<7 | 30>(7);
@@ -53,11 +58,15 @@ export function AdminUsagePanel({ revision }: { revision: number }) {
         <div className="usage-heading">
           <Icon name="chart" />
           <div>
-            <h2 id="usage-title">Life on Shelves</h2>
-            <p>Registrations and recorded community activity.</p>
+            <h2 id="usage-title">{t("Life on Shelves")}</h2>
+            <p>{t("Registrations and recorded community activity.")}</p>
           </div>
         </div>
-        <div className="usage-period" role="group" aria-label="Usage period">
+        <div
+          className="usage-period"
+          role="group"
+          aria-label={t("Usage period")}
+        >
           {([7, 30] as const).map((value) => (
             <button
               key={value}
@@ -66,7 +75,7 @@ export function AdminUsagePanel({ revision }: { revision: number }) {
               aria-pressed={days === value}
               onClick={() => setDays(value)}
             >
-              {value} days
+              {value} {t("days")}
             </button>
           ))}
         </div>
@@ -77,25 +86,28 @@ export function AdminUsagePanel({ revision }: { revision: number }) {
           className="outline-btn"
           onClick={() => setRetry((value) => value + 1)}
         >
-          Retry statistics
+          {t("Retry statistics")}
         </button>
       ) : !data ? (
-        <p role="status">Loading app statistics…</p>
+        <p role="status">{t("Loading app statistics…")}</p>
       ) : (
         <>
           <p className="admin-meta">
-            {dateLabel(data.from)} – {dateLabel(data.to)} · UTC · Updated{" "}
-            {new Date(data.generatedAt).toLocaleTimeString(undefined, {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+            {dateLabel(data.from)} – {dateLabel(data.to)} {t("· UTC · Updated")}{" "}
+            {new Date(data.generatedAt).toLocaleTimeString(
+              uiLanguage() === "bg" ? "bg-BG" : undefined,
+              {
+                hour: "2-digit",
+                minute: "2-digit",
+              },
+            )}
           </p>
           <div className="usage-layout">
             <div className="usage-chart-panel">
               <div
                 className="usage-metrics"
                 role="group"
-                aria-label="Chart activity"
+                aria-label={t("Chart activity")}
               >
                 {series.map(([key, title]) => (
                   <button
@@ -104,7 +116,7 @@ export function AdminUsagePanel({ revision }: { revision: number }) {
                     aria-pressed={metric === key}
                     onClick={() => setMetric(key)}
                   >
-                    {title}
+                    {t(title)}
                     <strong>
                       {number(
                         data.daily.reduce((total, day) => total + day[key], 0),
@@ -114,17 +126,26 @@ export function AdminUsagePanel({ revision }: { revision: number }) {
                 ))}
               </div>
               <div className="usage-chart-title">
-                <h3>{label} per day</h3>
-                <span>{number(sum)} in this period</span>
+                <h3>
+                  {t(label)} {t("per day")}
+                </h3>
+                <span>
+                  {number(sum)} {t("in this period")}
+                </span>
               </div>
               <svg
                 className="usage-chart"
                 viewBox="0 0 640 220"
                 role="img"
-                aria-label={`${label} per day: ${sum} in ${days} days. Exact values are in the daily breakdown.`}
+                aria-label={
+                  uiLanguage() === "bg"
+                    ? `${t(label)} по дни. Общо ${sum} за ${days} дни. Точните стойности са в таблицата по дни.`
+                    : `${t(label)} per day: ${sum} in ${days} days. Exact values are in the daily breakdown.`
+                }
               >
                 <title>
-                  {label} per day, {data.from} to {data.to}, UTC
+                  {t(label)} {t("per day,")} {data.from} {t("to")} {data.to}
+                  {t(", UTC")}
                 </title>
                 {[0, 1, 2].map((n) => (
                   <g key={n}>
@@ -173,20 +194,21 @@ export function AdminUsagePanel({ revision }: { revision: number }) {
               </svg>
               {sum === 0 && (
                 <p className="usage-empty">
-                  No {label.toLowerCase()} recorded in this period.
+                  {t("No")} {label.toLowerCase()}{" "}
+                  {t("recorded in this period.")}
                 </p>
               )}
               <details className="usage-table">
-                <summary>Daily breakdown</summary>
+                <summary>{t("Daily breakdown")}</summary>
                 <div className="usage-table-scroll">
                   <table>
-                    <caption>Daily recorded activity · UTC</caption>
+                    <caption>{t("Daily recorded activity · UTC")}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">Date</th>
+                        <th scope="col">{t("Date")}</th>
                         {series.map(([key, title]) => (
                           <th key={key} scope="col">
-                            {title}
+                            {t(title)}
                           </th>
                         ))}
                       </tr>
@@ -205,49 +227,50 @@ export function AdminUsagePanel({ revision }: { revision: number }) {
                 </div>
               </details>
             </div>
-            <aside className="usage-community" aria-label="Community totals">
+            <aside
+              className="usage-community"
+              aria-label={t("Community totals")}
+            >
               <Icon name="community" />
-              <h3>Your reading community</h3>
+              <h3>{t("Your reading community")}</h3>
               <p className="usage-reader-total">
-                <strong>{number(data.totals.readers)}</strong> readers
+                <strong>{number(data.totals.readers)}</strong> {t("readers")}
               </p>
               <div className="usage-verification">
                 <progress
-                  aria-label="Email-verified readers"
+                  aria-label={t("Email-verified readers")}
                   value={data.totals.verifiedReaders}
                   max={Math.max(1, data.totals.readers)}
                 />
                 <p>
-                  {number(data.totals.verifiedReaders)} email verified ·{" "}
+                  {number(data.totals.verifiedReaders)} {t("email verified ·")}{" "}
                   {verified}%
                 </p>
               </div>
               <dl>
                 <div>
-                  <dt>Readers with saved activity</dt>
+                  <dt>{t("Readers with saved activity")}</dt>
                   <dd>{number(data.period.activeReaders)}</dd>
                 </div>
                 <div>
-                  <dt>Readers with unexpired sessions</dt>
+                  <dt>{t("Readers with unexpired sessions")}</dt>
                   <dd>{number(data.totals.signedInReaders)}</dd>
                 </div>
                 <div>
-                  <dt>Books in the catalog</dt>
+                  <dt>{t("Books in the catalog")}</dt>
                   <dd>{number(data.totals.catalogBooks)}</dd>
                 </div>
                 <div>
-                  <dt>Books in reader libraries</dt>
+                  <dt>{t("Books in reader libraries")}</dt>
                   <dd>{number(data.totals.libraryEntries)}</dd>
                 </div>
               </dl>
             </aside>
           </div>
           <p className="admin-note">
-            Saved activity counts distinct readers who posted, commented, or
-            updated a reading record in this period. Reading updates count
-            current records by their latest update, rather than every edit.
-            These figures exclude page views and deleted records; unexpired
-            sessions do not indicate who is online.
+            {t(
+              "Saved activity counts distinct readers who posted, commented, or updated a reading record in this period. Reading updates count current records by their latest update, rather than every edit. These figures exclude page views and deleted records; unexpired sessions do not indicate who is online.",
+            )}
           </p>
         </>
       )}

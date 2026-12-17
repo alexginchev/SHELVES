@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Icon } from "./components";
 import { useEffect, useState } from "react";
 import type { User } from "../shared/types";
@@ -47,11 +48,11 @@ export function AdminDashboard({
   if (!user?.isAdmin)
     return (
       <section className="view-panel">
-        <h2>Administrator access required</h2>
-        <p>This workspace is available to the Shelves administrator.</p>
+        <h2>{t("Administrator access required")}</h2>
+        <p>{t("This workspace is available to the Shelves administrator.")}</p>
         {!user && (
           <button className="primary-btn" onClick={onAuth}>
-            Sign in
+            {t("Sign in")}
           </button>
         )}
       </section>
@@ -61,13 +62,13 @@ export function AdminDashboard({
       <header className="admin-heading">
         <div>
           <Icon name="shield" />
-          <h2>Community care</h2>
+          <h2>{t("Community care")}</h2>
         </div>
         <p>
           @{user.username} <ShelvesBadge verified />
         </p>
       </header>
-      <nav className="admin-nav" aria-label="Administration">
+      <nav className="admin-nav" aria-label={t("Administration")}>
         {tabs.map(([route, label, icon]) => (
           <a
             key={route}
@@ -75,7 +76,7 @@ export function AdminDashboard({
             aria-current={view === route ? "page" : undefined}
           >
             <Icon name={icon} />
-            {label}
+            {t(label)}
           </a>
         ))}
       </nav>
@@ -83,16 +84,18 @@ export function AdminDashboard({
         <>
           <section className="view-panel">
             <div className="admin-section-heading">
-              <h2>Needs your attention</h2>
+              <h2>{t("Needs your attention")}</h2>
               <button
                 className="plain-link"
                 onClick={() => setRevision((n) => n + 1)}
               >
-                Refresh overview
+                {t("Refresh overview")}
               </button>
             </div>
             <ErrorMessage message={error} />
-            {!overview && !error && <p role="status">Loading dashboard…</p>}
+            {!overview && !error && (
+              <p role="status">{t("Loading dashboard…")}</p>
+            )}
             {overview && (
               <div className="admin-overview">
                 {[
@@ -115,7 +118,7 @@ export function AdminDashboard({
                   <a key={key} href={`#${route}`}>
                     <Icon name={icon} />
                     <strong>{overview[key]}</strong>
-                    <span>{label}</span>
+                    <span>{t(label)}</span>
                     <span aria-hidden="true">
                       <Icon name="arrowUpRight" />
                     </span>
@@ -124,9 +127,9 @@ export function AdminDashboard({
               </div>
             )}
             <p className="admin-note">
-              Review each case, explain the decision, and follow its email
-              status in Decision history. Bans revoke active sessions and hide
-              public activity until access is restored.
+              {t(
+                "Review each case, explain the decision, and follow its email status in Decision history. Bans revoke active sessions and hide public activity until access is restored.",
+              )}
             </p>
           </section>
           <AdminUsagePanel revision={revision} />
